@@ -1,7 +1,7 @@
 import { createContext, ReactNode, useContext, useEffect, useState } from "react";
 import { User } from "../types/auth/User";
 import { auth } from "../../firebaseConfig";
-import { onAuthStateChanged, signInWithEmailAndPassword } from "@firebase/auth";
+import { onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword } from "@firebase/auth";
 
 const AuthContext = createContext<any | null>(null);
 
@@ -32,10 +32,25 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
         if(!firebaseUser){
           setAuthUser(null);
           console.log(`[AuthContext] onAuthStateChanged: user is not logged in`);
+
+          // Aucune session Firebase, pas même anonyme : l'app doit rester utilisable à 100% sans
+          // compte (ex: /weather, /weather/astro, /weather/radar exigent un token Firebase, voir
+          // weather.ts). `signInAnonymously` redéclenche ce même callback avec un utilisateur
+          // anonyme une fois résolu, qui tombe dans la branche `isAnonymous` ci-dessous.
+          await signInAnonymously(auth);
           return;
         }
 
-        // Session Firebase existante, on récupère un token frais
+        if (firebaseUser.isAnonymous) {
+          // Session anonyme : aucun profil Astroshare associé à un compte réel, /auth/login n'est
+          // pas appelée. Même état "non connecté" côté UI (`authUser` reste `null`), mais
+          // `auth.currentUser` existe déjà : les appels API qui exigent un token Firebase passent.
+          console.log(`[AuthContext] onAuthStateChanged: anonymous session`);
+          setAuthUser(null);
+          return;
+        }
+
+        // Session Firebase existante (vrai compte), on récupère un token frais
         const accessToken = await firebaseUser.getIdToken();
 
         // On re-fetch le user firestore via l'API Astroshare

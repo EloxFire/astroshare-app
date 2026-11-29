@@ -112,6 +112,28 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   voir `WeatherRadarMap` (calée sur des frames discrètes) et `OpacitySlider` du dossier Pollution
   lumineuse (continue, 0 à 1) pour le gabarit à reprendre plutôt que d'ajouter une dépendance.
 
+### Authentification (`src/context/AuthContext.tsx`)
+
+- **Session anonyme Firebase automatique si personne n'est connecté.** L'app doit rester utilisable
+  à 100 % sans compte (certaines routes API exigent un token Firebase en Bearer pour limiter l'abus
+  de clés tierces payantes, ex: `getWeather`/`getAstroConditions`/`getWeatherRadar`, voir plus bas —
+  pas pour restreindre aux comptes réels). `onAuthStateChanged` appelle `signInAnonymously(auth)` dès
+  qu'il voit `firebaseUser === null` ; ce même callback est rappelé juste après avec l'utilisateur
+  anonyme résolu (branche `firebaseUser.isAnonymous`), qui laisse `authUser` à `null` (aucun profil
+  Astroshare associé, `/auth/login` n'est pas appelée) — l'UI voit donc le même état « non connecté »
+  qu'avant, mais `auth.currentUser` existe déjà pour les appels qui en ont besoin. **Nécessite la
+  méthode de connexion "Anonyme" activée dans la console Firebase (Authentication → Sign-in method)
+  — sans ça, `signInAnonymously` échoue (`auth/operation-not-allowed`) et l'app retombe dans l'état
+  401 qu'elle corrige.**
+- **`authReady`** (mis à `true` une seule fois, après la toute première résolution de
+  `onAuthStateChanged`, connecté/anonyme/pas connecté) reste le signal à attendre avant un premier
+  appel API authentifié (`WeatherDataContext`, dépendance d'effet) : il ne passe à `true` qu'une fois
+  `auth.currentUser` dans son état final, anonyme compris — partir plus tôt renverrait un 401 comme
+  avant cette fonctionnalité.
+- **Pas de liaison anonyme → compte réel** (`linkWithCredential`) : `loginUser`/`registerUser`
+  démarrent une session distincte, sans réutiliser l'UID anonyme ni ses éventuelles données. Non
+  demandé pour l'instant (voir §6 si ça doit changer).
+
 ### Formatage (`src/helpers/format.ts`)
 
 - **Passer par `formatDate`** (`useAppUnits`) pour toute date affichée : il respecte le fuseau et le réglage UTC de l'utilisateur.
@@ -1136,6 +1158,9 @@ On ne peut pas lancer l'app depuis un agent. Méthodes utilisées jusqu'ici :
   « transits visibles depuis une zone » façon transit-finder.com (une seule position à la fois).
 - **Conjonctions : altitude minimale fixe (10°), pas réglable** — seul le seuil de séparation
   angulaire l'est, comme demandé. À revoir si besoin d'un réglage plus fin.
+- **Liaison session anonyme → compte réel** (`linkWithCredential`) à l'inscription/connexion, pour
+  qu'un utilisateur ayant déjà utilisé l'app sans compte garde ses données au moment de créer un
+  compte — pas demandé pour l'instant (voir §2 « Authentification »).
 - **Éclipses : diagramme de trajectoire animé/comparatif** (`astronomia`, déjà ajoutée en dépendance
   mais pas encore utilisée, voir §2) — simulation continue de la position topocentrique Soleil/Lune
   (ou comparaison entre plusieurs villes), distincte des diagrammes statiques actuels
@@ -1181,6 +1206,13 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-11-30** — même commit — l'app reste utilisable à 100 % sans compte : `AuthContext` lance une
+  session Firebase anonyme (`signInAnonymously`) dès qu'aucune session n'existe, pour que les routes
+  API qui exigent un token Firebase (`getWeather`/`getAstroConditions`/`getWeatherRadar`, gardées
+  ainsi pour limiter l'abus de clés tierces payantes, pas pour restreindre aux comptes réels) ne
+  répondent plus 401 à un utilisateur non connecté. `authUser` reste `null` pour une session anonyme
+  (même état « non connecté » côté UI) — §2 (nouvelle sous-section « Authentification »), §6 (liaison
+  anonyme → compte réel, pas faite).
 - **2026-11-30** — même commit — nouvel outil Horloges (`/tools/clocks`, déjà pré-enregistré dans
   `tools.ts`) : temps sidéral local (cadran + encart « objets au méridien », catalogue par bbox RA),
   UTC/heure locale/jour julien/nuit noire, « Mes fuseaux » (horloges du monde ajoutées par recherche
