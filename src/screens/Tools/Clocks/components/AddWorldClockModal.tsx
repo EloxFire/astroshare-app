@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react-native";
@@ -8,6 +8,7 @@ import { useUserDataStore } from "../../../../store/userData.store";
 import { getWeather } from "../../../../helpers/api/weather/weather";
 import { generateCustomId } from "../../../../helpers/ids";
 import { app_colors } from "../../../../helpers/variables";
+import { searchWorldCities } from "../../../../data/worldCities";
 import { addWorldClockModalStyles as styles } from "./AddWorldClockModal.styles";
 
 interface AddWorldClockModalProps {
@@ -35,6 +36,40 @@ const AddWorldClockModal = ({ onClose }: AddWorldClockModalProps) => {
   const [resolvingTimezone, setResolvingTimezone] = useState(false);
   const [notFound, setNotFound] = useState(false);
 
+  // Suggestions instantanées (pas d'appel réseau) depuis une liste de grandes villes embarquée dans
+  // l'app — voir worldCities.ts. Ne couvre pas tout : la recherche libre (handleSearch, déclenchée
+  // par la validation du champ) reste le filet de secours pour une ville absente de cette liste.
+  const citySuggestions = useMemo(() => searchWorldCities(query), [query]);
+
+  const addFromCoordinates = async (name: string, latitude: number, longitude: number, country?: string | null, state?: string | null) => {
+    setNotFound(false);
+    setResolvingTimezone(true);
+    const weather = await getWeather(latitude, longitude);
+    setResolvingTimezone(false);
+
+    if (!weather?.timezone) {
+      setNotFound(true);
+      return;
+    }
+
+    addWorldClock({
+      id: generateCustomId(),
+      name,
+      country: country ?? null,
+      state: state ?? null,
+      latitude,
+      longitude,
+      timezone: weather.timezone,
+    });
+    onClose();
+  };
+
+  const handleSuggestionPress = (suggestionName: string) => {
+    const picked = citySuggestions[citySuggestions.map((city) => city.name).indexOf(suggestionName)];
+    if (!picked) return;
+    addFromCoordinates(picked.name, picked.latitude, picked.longitude);
+  };
+
   const handleSearch = async () => {
     const trimmedQuery = query.trim();
     if (!trimmedQuery) return;
@@ -46,25 +81,7 @@ const AddWorldClockModal = ({ onClose }: AddWorldClockModalProps) => {
       return;
     }
 
-    setResolvingTimezone(true);
-    const weather = await getWeather(location.latitude, location.longitude);
-    setResolvingTimezone(false);
-
-    if (!weather?.timezone) {
-      setNotFound(true);
-      return;
-    }
-
-    addWorldClock({
-      id: generateCustomId(),
-      name: location.name ?? trimmedQuery,
-      country: location.country ?? null,
-      state: location.state ?? null,
-      latitude: location.latitude,
-      longitude: location.longitude,
-      timezone: weather.timezone,
-    });
-    onClose();
+    addFromCoordinates(location.name ?? trimmedQuery, location.latitude, location.longitude, location.country, location.state);
   };
 
   return (
@@ -85,6 +102,8 @@ const AddWorldClockModal = ({ onClose }: AddWorldClockModalProps) => {
             value={query}
             onChangeText={setQuery}
             action={handleSearch}
+            suggestions={citySuggestions.map((city) => city.name)}
+            onSuggestionPress={handleSuggestionPress}
             autoFocus
           />
 

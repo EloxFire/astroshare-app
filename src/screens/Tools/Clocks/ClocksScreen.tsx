@@ -13,12 +13,14 @@ import { app_colors } from "../../../helpers/variables";
 import { formatLocaleNumber, formatUtcOffsetLabel, formatCompactDuration } from "../../../helpers/format";
 import type { FormatDate } from "../../../hooks/useAppUnits";
 import { getAstronomicalNightWindow } from "../../../helpers/astrometry/night/nightWindow";
+import { dayjsInTimezone } from "../../../helpers/timezones";
 import { getMeridianHighlights, getNormalizedLocalSiderealTimeHours, type MeridianHighlight } from "../../../helpers/clocks/siderealClock";
 import SiderealClockCard from "./components/SiderealClockCard";
 import ClockStatCard from "./components/ClockStatCard";
 import WorldClockRow from "./components/WorldClockRow";
 import AddWorldClockModal from "./components/AddWorldClockModal";
 import { clocksScreenStyles as styles } from "./ClocksScreen.styles";
+import SectionHeader from "../../../components/layout/SectionHeader/SectionHeader";
 
 // Rafraîchit "quels objets passent au méridien" à ce rythme plutôt qu'à chaque frame/seconde : ça ne
 // change de toute façon pas de façon perceptible d'une seconde à l'autre, et évite une requête
@@ -89,7 +91,10 @@ const ClocksScreen = () => {
   // choisi en Réglages), jamais l'heure UTC même si l'utilisateur a réglé l'app entière sur UTC —
   // sinon les cartes UTC et Heure locale afficheraient la même chose, ce qui n'aurait aucun sens ici
   // (contrairement à `useAppUnits().formatDate`, qui respecte ce réglage partout ailleurs dans l'app).
-  const formatLocalDate: FormatDate = (date) => (units.timezone ? dayjs.tz(date, units.timezone) : dayjs(date));
+  // `dayjs.tz(date, units.timezone)` retombe silencieusement sur un offset 0 sur Hermes (voir
+  // dayjsInTimezone, helpers/timezones.ts) — probablement le cas partout où `useAppUnits().formatDate`
+  // est utilisé avec un fuseau explicite (voir docs/agents-reference.md §7).
+  const formatLocalDate: FormatDate = (date) => (units.timezone ? dayjsInTimezone(dayjs(date).toDate(), units.timezone) : dayjs(date));
   const localDate = formatLocalDate(now);
   const localOffsetMinutes = localDate.utcOffset();
 
@@ -132,21 +137,21 @@ const ClocksScreen = () => {
             </View>
           </View>
 
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionHeader.title}>{t("worldClocks.title")}</Text>
-          </View>
+          <View style={{display: "flex", flexDirection: "column", gap: 10, marginTop: 20}}>
+            <SectionHeader title={t("worldClocks.title")} />
 
-          <View style={styles.worldClocksList}>
-            {worldClocks.length === 0 && <Text style={styles.emptyText}>{t("worldClocks.empty")}</Text>}
-            {worldClocks.map((entry) => (
-              <WorldClockRow
-                key={entry.id}
-                entry={entry}
-                now={now}
-                userLocalOffsetMinutes={localOffsetMinutes}
-                onRemove={() => removeWorldClock(entry.id)}
-              />
-            ))}
+            <View style={styles.worldClocksList}>
+              {worldClocks.length === 0 && <Text style={styles.emptyText}>{t("worldClocks.empty")}</Text>}
+              {worldClocks.map((entry) => (
+                <WorldClockRow
+                  key={entry.id}
+                  entry={entry}
+                  now={now}
+                  userLocalOffsetMinutes={localOffsetMinutes}
+                  onRemove={() => removeWorldClock(entry.id)}
+                />
+              ))}
+            </View>
           </View>
 
           <TouchableOpacity style={styles.addButton} onPress={() => setAddModalVisible(true)}>

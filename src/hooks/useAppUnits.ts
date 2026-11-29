@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { useUserDataStore } from "../store/userData.store";
+import { dayjsInTimezone } from "../helpers/timezones";
 
 // Type exporté pour les fonctions pures hors composant (ex: formatTransit dans
 // MoonCalendarScreen) qui ont besoin de recevoir `formatDate` en paramètre plutôt
@@ -29,7 +30,10 @@ export const useAppUnits = () => {
   // S'utilise ensuite exactement comme dayjs() (`.format(...)`, `.diff(...)`, `.isAfter(...)`, etc.).
   const formatDate: FormatDate = (date) => {
     if (units.time === "utc") return dayjs.utc(date);
-    if (units.timezone) return dayjs.tz(date, units.timezone);
+    // `dayjs.tz(date, units.timezone)` retombe silencieusement sur un offset 0 pour tout fuseau
+    // non-UTC sur Hermes (découvert sur l'outil Horloges, voir `dayjsInTimezone` et le piège
+    // correspondant dans docs/agents-reference.md) : contourné ici avec le même calcul fiable.
+    if (units.timezone) return dayjsInTimezone(dayjs(date).toDate(), units.timezone);
     return dayjs(date);
   };
 

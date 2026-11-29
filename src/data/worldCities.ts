@@ -1,14 +1,17 @@
-// Liste statique de villes pour la recherche/les suggestions de la carte de visibilité des
-// éclipses — portée de astroshare-public-tools/src/data/cities.ts. Coordonnées approximatives,
-// population en millions (sert uniquement à prioriser l'affichage/le tri des suggestions).
-export type EclipseCity = {
+// Liste statique de grandes villes, pour une recherche instantanée (pas d'appel réseau) de
+// suggestions pendant la saisie — portée de astroshare-public-tools/src/data/cities.ts. Coordonnées
+// approximatives, population en millions (sert uniquement à prioriser l'affichage/le tri des
+// suggestions). Récupérée depuis l'outil Éclipses (`eclipseCities.ts`), où elle avait été ajoutée
+// pour la fonctionnalité "villes suivies" puis jamais branchée après le retrait de cette dernière
+// (voir docs/agents-reference.md §2 "Éclipses") — réutilisée ici pour l'outil Horloges.
+export type WorldCity = {
   name: string;
   latitude: number;
   longitude: number;
   population: number;
 };
 
-export const eclipseCities: EclipseCity[] = [
+export const WORLD_CITIES: WorldCity[] = [
   // France (couverture dense, public principalement francophone)
   { name: "Paris", latitude: 48.8566, longitude: 2.3522, population: 11.1 },
   { name: "Marseille", latitude: 43.2965, longitude: 5.3698, population: 1.9 },
@@ -228,3 +231,30 @@ export const eclipseCities: EclipseCity[] = [
   { name: "Nouméa", latitude: -22.2758, longitude: 166.458, population: 0.19 },
   { name: "Papeete", latitude: -17.5516, longitude: -149.5585, population: 0.13 },
 ];
+
+// Fond diacritique minimal (pas de dépendance à String.prototype.normalize, non garanti sur Hermes
+// sans données ICU) : suffisant pour les caractères latins accentués de cette liste (fr/es/etc.).
+const DIACRITICS_MAP: Record<string, string> = {
+  à: "a", â: "a", ä: "a", á: "a",
+  é: "e", è: "e", ê: "e", ë: "e",
+  î: "i", ï: "i", í: "i",
+  ô: "o", ö: "o", ó: "o",
+  ù: "u", û: "u", ü: "u", ú: "u",
+  ç: "c", ñ: "n",
+};
+
+const foldDiacritics = (value: string): string =>
+  value.toLowerCase().replace(/[àâäáéèêëîïíôöóùûüúçñ]/g, (char) => DIACRITICS_MAP[char] ?? char);
+
+// Recherche instantanée (pas d'appel réseau) pour les suggestions pendant la saisie — ne remplace
+// pas la recherche libre par nom (plus large, via l'API de géocodage), qui reste le filet de secours
+// pour toute ville absente de cette liste forcément incomplète.
+export const searchWorldCities = (query: string, limit = 6): WorldCity[] => {
+  const normalizedQuery = foldDiacritics(query.trim());
+  if (normalizedQuery.length < 2) return [];
+
+  return WORLD_CITIES
+    .filter((city) => foldDiacritics(city.name).includes(normalizedQuery))
+    .sort((a, b) => b.population - a.population)
+    .slice(0, limit);
+};

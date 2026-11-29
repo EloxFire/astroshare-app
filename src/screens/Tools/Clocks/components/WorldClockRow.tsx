@@ -1,8 +1,8 @@
 import { Text, TouchableOpacity, View } from "react-native";
-import dayjs from "dayjs";
 import { Moon, Sun, X } from "lucide-react-native";
 import { convertEquatorialToHorizontal, getSolarEquatorialCoordinate } from "@observerly/astrometry";
 import { app_colors } from "../../../../helpers/variables";
+import { dayjsInTimezone } from "../../../../helpers/timezones";
 import type { WorldClockEntry } from "../../../../types/worldClocks/WorldClockEntry";
 import { worldClockRowStyles as styles } from "./WorldClockRow.styles";
 
@@ -26,7 +26,9 @@ const formatOffsetHours = (diffMinutes: number): string => {
 // que deux décalages UTC qu'il faudrait soustraire soi-même), jour/nuit réel (altitude du Soleil à
 // ses coordonnées, pas une plage horaire fixe 6h-18h).
 const WorldClockRow = ({ entry, now, userLocalOffsetMinutes, onRemove }: WorldClockRowProps) => {
-  const localDate = dayjs(now).tz(entry.timezone);
+  // `dayjs(now).tz(entry.timezone)` retombe silencieusement sur un offset 0 pour tout fuseau
+  // non-UTC sur Hermes — voir dayjsInTimezone (helpers/timezones.ts).
+  const localDate = dayjsInTimezone(now, entry.timezone);
   const { alt } = convertEquatorialToHorizontal(
     now,
     { latitude: entry.latitude, longitude: entry.longitude, elevation: 0 },
@@ -38,13 +40,12 @@ const WorldClockRow = ({ entry, now, userLocalOffsetMinutes, onRemove }: WorldCl
   return (
     <View style={styles.row}>
       <View style={[styles.row.icon, isDaytime ? styles.row.icon.day : styles.row.icon.night]}>
-        {isDaytime ? <Sun size={18} color={app_colors.yellow.main} /> : <Moon size={18} color={app_colors.white} />}
+        {isDaytime ? <Sun size={18} color={app_colors.primary.main} /> : <Moon size={18} color={app_colors.white} />}
       </View>
 
       <View style={styles.row.texts}>
         <Text style={styles.row.texts.title} numberOfLines={1}>
           {entry.name}
-          {entry.state ? ` · ${entry.state}` : entry.country ? ` · ${entry.country}` : ""}
         </Text>
         <Text style={styles.row.texts.subtitle}>{formatOffsetHours(diffMinutes)}</Text>
       </View>

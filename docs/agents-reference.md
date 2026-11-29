@@ -111,6 +111,20 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   opacité d'une couche de carte) sont un `PanResponder` natif sur une zone mesurée au `onLayout` —
   voir `WeatherRadarMap` (calée sur des frames discrètes) et `OpacitySlider` du dossier Pollution
   lumineuse (continue, 0 à 1) pour le gabarit à reprendre plutôt que d'ajouter une dépendance.
+- **`dayjs.tz(date, fuseauIANA)` (plugin `timezone`) retombe silencieusement sur un offset 0 pour
+  TOUT fuseau non-UTC sur Hermes** (vérifié en conditions réelles : `Asia/Tokyo`, `Asia/Kolkata`,
+  `Europe/Athens` donnaient tous l'heure UTC) — alors que `Intl.DateTimeFormat` natif, lui, résout
+  très bien ces mêmes fuseaux (`new Intl.DateTimeFormat("en-US", {timeZone, ...}).format(date)`
+  fonctionne). Le plugin utilise probablement en interne une option `Intl` que Hermes ne supporte pas
+  complètement, cohérent avec le support ICU incomplet déjà documenté plus bas (`formatLocaleNumber`).
+  **Ne jamais utiliser `dayjs.tz()` dans ce projet** — utiliser `dayjsInTimezone(date, fuseauIANA)`
+  (`src/helpers/timezones.ts`) à la place : calcule l'offset à la main via `Intl.DateTimeFormat`
+  (diff entre les composants de date formatés dans le fuseau visé et l'instant d'origine, fiable
+  même pour les fuseaux à demi/quart d'heure), puis l'applique via `.utcOffset(minutes)` (API dayjs
+  de base, aucune résolution de nom de fuseau, donc pas affectée par ce bug) — résultat utilisable
+  normalement (`.format()`, `.utcOffset()`, `.diff()`...). Corrigé aux deux endroits qui appelaient
+  `dayjs.tz()` : `useAppUnits.ts` (`formatDate`, fuseau explicite choisi dans Réglages) et l'outil
+  Horloges (§2 ci-dessous).
 
 ### Authentification (`src/context/AuthContext.tsx`)
 
@@ -545,7 +559,9 @@ l'`id` de route `"solar-2027-08-02"`/`"lunar-2028-12-31"` vers l'un des deux éc
   - **Villes suivies** (liste de lieux suivis par éclipse, marqueurs dédiés sur la carte) :
     construite puis entièrement retirée sur demande (`TrackedEclipseCitiesPanel`,
     `TrackedEclipseCity`, et les 4 actions/l'état `trackedEclipseCities` du store) — l'écran de détail
-    n'a plus qu'une sélection courante (tap carte ou recherche), pas de liste persistée.
+    n'a plus qu'une sélection courante (tap carte ou recherche), pas de liste persistée. Sa liste
+    statique de villes (`eclipseCities.ts`) est restée orpheline jusqu'à être récupérée, renommée et
+    déplacée en `src/data/worldCities.ts` pour l'outil Horloges (voir plus bas) — plus utilisée ici.
 - **Boutons « M'alerter » (jour J / lever de Lune) et le bouton secondaire (bookmark solaire,
   calendrier+ lunaire) :** façade seulement (`onPress={() => {}}`), demande explicite de
   l'utilisateur indépendante du reste du portage — pas de notification programmée branchée.
@@ -754,6 +770,22 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
   (`src/helpers/api/weather/weather.ts`) est la seule route qui en résout un (IANA, DST compris) pour
   des coordonnées quelconques — réutilisée ici uniquement pour ce champ, malgré le coût d'un appel
   plus lourd que nécessaire. À réévaluer si l'API gagne un jour une résolution de fuseau dédiée.
+- **Suggestions pendant la saisie (`src/data/worldCities.ts`, `searchWorldCities`) : liste statique
+  embarquée (~180 grandes villes), pas un appel réseau** — la géolocalisation par nom ne renvoie
+  qu'UN résultat, pas une liste de candidats, donc pas de quoi construire de vraies suggestions à la
+  volée sans ça. Filtrage par sous-chaîne (fond diacritique maison, pas `String.prototype.normalize`,
+  non garanti sur Hermes sans données ICU), triée par population, plafonnée à 6 résultats. Une
+  suggestion choisie saute directement à `getWeather` avec ses coordonnées connues (pas de second
+  aller-retour par `fetchLocation`). La recherche libre (validation du champ) reste le filet de
+  secours pour toute ville absente de la liste. Fichier récupéré depuis l'outil Éclipses
+  (`eclipseCities.ts`, orphelin depuis le retrait de « villes suivies », voir plus haut) plutôt que
+  dupliqué.
+- **Affichage de l'heure d'une horloge épinglée : `dayjsInTimezone`, jamais `dayjs.tz()`**
+  (`WorldClockRow.tsx`) — le fuseau stocké (résolu correctement par `getWeather`, vérifié) était
+  affiché faux pour toute ville non-UTC, `dayjs.tz()` étant cassé sur Hermes (voir le piège
+  correspondant en §2 "Pièges React Native"). Repéré par l'utilisateur (plusieurs villes affichaient
+  toutes la même heure) après un diagnostic par logs comparant le fuseau stocké, le rendu `dayjs` et
+  un test `Intl.DateTimeFormat` brut.
 - **Modale « Ajouter une horloge » (`AddWorldClockModal`) : un piège de layout, pas un piège de
   clavier.** La feuille s'affichait écrasée en une fine tranche en bas d'écran, quel que soit le
   temps d'attente. Plusieurs fausses pistes écartées (timing de l'`autoFocus`, interval d'horloge qui
@@ -1206,6 +1238,17 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-11-30** — même commit — `dayjs.tz(date, fuseauIANA)` corrigé : son plugin `timezone`
+  retombe silencieusement sur un offset 0 pour tout fuseau non-UTC sur Hermes (repéré sur l'outil
+  Horloges, plusieurs villes affichaient toutes la même heure). Nouveau `dayjsInTimezone`
+  (`src/helpers/timezones.ts`, calcule l'offset via `Intl.DateTimeFormat` puis l'applique via
+  `.utcOffset()`) remplace les deux usages de `dayjs.tz()` du projet : `useAppUnits.ts` (`formatDate`,
+  fuseau explicite choisi dans Réglages) et `WorldClockRow.tsx` — §2 (nouveau piège), §2 Horloges.
+- **2026-11-30** — même commit — outil Horloges : suggestions de ville pendant la saisie de
+  « Ajouter une horloge », depuis une liste statique embarquée (~180 villes, `src/data/worldCities.ts`,
+  récupérée de l'outil Éclipses où elle était orpheline) plutôt qu'un appel réseau — la recherche
+  libre existante reste le filet de secours pour une ville absente de la liste — §2 Horloges, §2
+  Éclipses (note sur le fichier déplacé).
 - **2026-11-30** — même commit — l'app reste utilisable à 100 % sans compte : `AuthContext` lance une
   session Firebase anonyme (`signInAnonymously`) dès qu'aucune session n'existe, pour que les routes
   API qui exigent un token Firebase (`getWeather`/`getAstroConditions`/`getWeatherRadar`, gardées
