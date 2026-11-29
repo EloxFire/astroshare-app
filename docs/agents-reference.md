@@ -3,7 +3,7 @@
 Point d'entrée pour un agent qui intervient sur ce dépôt : état du projet, conventions, pièges connus
 et, en détail, le rendu 3D de la Lune (`MoonPhase`) et les calculs astronomiques associés.
 
-- **État décrit** : 28 novembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
+- **État décrit** : 30 novembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
   avant de te fier à un détail d'ici : ce document peut avoir pris du retard.
 - **Langue** : le code est commenté en français, et l'utilisateur échange en français. Garde ces deux usages.
 - **Contenu versionné** : ce fichier est commité. N'y ajoute jamais de secret, de valeur du `.env`, d'URL
@@ -710,6 +710,40 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
 - **i18n :** namespace `explore` (fr/en/it), noms des corps du système solaire inclus (plus de
   dur-codage en français comme au tout début de la fonctionnalité).
 
+### Horloges (`src/screens/Tools/Clocks/`, `src/helpers/clocks/`)
+
+Outil `/tools/clocks`, déjà pré-enregistré dans `tools.ts`. Carte « temps sidéral local » (cadran SVG
+24h + lecture chiffrée + encart « objets au méridien »), deux paires de cartes (UTC/heure locale,
+jour julien/nuit noire), liste « Mes fuseaux » (horloges du monde ajoutées par recherche libre de
+ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utilisateur).
+
+- **Temps sidéral local** (`siderealClock.ts`) : `getLocalSiderealTime` (`@observerly/astrometry`)
+  renvoie des HEURES et peut dépasser l'intervalle 0-24 — normalisation manuelle
+  (`((h % 24) + 24) % 24`) vérifiée empiriquement (`node -e`), le paquet ne le fait pas lui-même.
+  « Objets au méridien » : requête catalogue par bbox RA (fenêtre de ±1h autour du LST, `maxMag: 7`),
+  rafraîchie toutes les 10 min (`MERIDIAN_REFRESH_MS`), pas à la seconde — la liste ne change pas de
+  façon perceptible à cette échelle, et ça évite une requête catalogue en continu.
+- **Heure locale de cet écran : toujours une vraie heure locale**, jamais l'heure UTC même si l'appli
+  entière est réglée sur UTC (`useAppUnits().formatDate` n'est donc PAS utilisé ici) — sinon les
+  cartes UTC et « Heure locale » afficheraient la même chose. `dayjs.tz(date, units.timezone)` avec
+  repli sur `dayjs(date)` si aucun fuseau n'est enregistré.
+- **Fuseau d'une ville quelconque : pas de route dédiée dans l'app.** La géolocalisation par nom
+  (`fetchLocation`/`LocationContext`) ne renvoie aucun fuseau horaire exploitable. `getWeather(lat, lon)`
+  (`src/helpers/api/weather/weather.ts`) est la seule route qui en résout un (IANA, DST compris) pour
+  des coordonnées quelconques — réutilisée ici uniquement pour ce champ, malgré le coût d'un appel
+  plus lourd que nécessaire. À réévaluer si l'API gagne un jour une résolution de fuseau dédiée.
+- **Modale « Ajouter une horloge » (`AddWorldClockModal`) : un piège de layout, pas un piège de
+  clavier.** La feuille s'affichait écrasée en une fine tranche en bas d'écran, quel que soit le
+  temps d'attente. Plusieurs fausses pistes écartées (timing de l'`autoFocus`, interval d'horloge qui
+  tourne en arrière-plan empêchant la mise en page de se stabiliser) avant de trouver la vraie cause :
+  le prop `fill` passé à `InputWithIcon` lui donne `flex: 1` (voir §4), à n'utiliser QUE côte à côte
+  d'un autre élément dans une ligne — ici l'input est seul dans `sheet`, qui n'a pas de hauteur fixe
+  (dimensionné par son contenu). Un enfant `flex:1` dans un parent à hauteur "auto" s'écrase à presque
+  rien. Retirer `fill` a suffi ; `KeyboardAvoidingView` + `autoFocus` (comme `AddSatelliteModal`)
+  n'avaient jamais été le problème.
+- **Store** : `worldClocks: WorldClockEntry[]` dans `userData.store.ts` (`addWorldClock`/
+  `removeWorldClock`, même principe que `trackedSatellites`), id généré par `generateCustomId()`.
+
 ---
 
 ## 3. Internationalisation
@@ -792,6 +826,12 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
 - **Dans un `ScrollView` :** il faut `keyboardShouldPersistTaps="handled"` (§2), sinon le premier appui sur une suggestion est perdu.
 - **Après un choix :** la liste est masquée par un état à part (`suggestionsDismissed`), remis à zéro à la frappe suivante. Le champ garde le focus. Ne force jamais `isFocused` à `false` à la main : le champ resterait actif et les suggestions ne réapparaîtraient plus.
 - **`onFocus`, `onBlur` et `onChangeText` de l'appelant :** ils sont appelés en plus de ceux du composant, pas à leur place.
+- **`fill` : `flex: 1` au lieu de `width: '100%'`, à n'activer QUE côte à côte d'un autre élément dans
+  une `View` en ligne** (ex: à côté d'un bouton). Posé sur un champ seul dans un conteneur à hauteur
+  "auto" (dimensionné par son contenu, ex: une feuille de `Modal`), ça écrase le champ à presque
+  rien : un enfant `flex:1` ne peut pas grandir dans un parent dont la taille dépend justement de ce
+  même enfant. Repéré sur l'outil Horloges (`AddWorldClockModal`, voir §2) : la feuille s'affichait en
+  une fine tranche en bas d'écran.
 
 ### `DateRangeField` (`src/components/inputs/DateRangeField/`)
 
@@ -1141,6 +1181,18 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-11-30** — même commit — nouvel outil Horloges (`/tools/clocks`, déjà pré-enregistré dans
+  `tools.ts`) : temps sidéral local (cadran + encart « objets au méridien », catalogue par bbox RA),
+  UTC/heure locale/jour julien/nuit noire, « Mes fuseaux » (horloges du monde ajoutées par recherche
+  libre de ville, fuseau résolu via `getWeather` faute de route dédiée). Bug de layout corrigé après
+  plusieurs fausses pistes (timing de l'`autoFocus`, interval d'horloge) : le vrai problème était le
+  prop `fill` d'`InputWithIcon` (`flex:1`) posé sur un champ seul dans une feuille à hauteur "auto" —
+  §2 (nouvelle sous-section), §4 (`InputWithIcon`).
+- **2026-11-30** — même commit — fiche Transits de satellites : l'encart « Qu'est-ce qu'un transit ? »
+  renvoie désormais vers le glossaire (`InfoCard` gagne un lien interne vers `/tools/astro-glossary`)
+  plutôt que de répéter l'explication. Corrige au passage une virgule finale illégale dans
+  `tools/astroGlossary.json` (fr) et des traductions `en`/`it` manquantes pour la catégorie
+  « spaceflight » du glossaire (clé jamais ajoutée dans ces deux langues depuis sa création).
 - **2026-11-28** — même commit — nouvelle fonctionnalité majeure : Planétarium 3D (onglet « Explorer »,
   `/explore`, aussi accessible depuis l'outil éponyme de `ToolsScreen`). Reconstruit de zéro (pas porté)
   par rapport à la version sur `main`, contre l'API catalogue `/v3/objects` : moteur de scène

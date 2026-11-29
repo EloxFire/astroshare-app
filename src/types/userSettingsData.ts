@@ -10,6 +10,7 @@ import { GuideScope } from "./gear/GuideScope";
 import { Focuser } from "./gear/Focuser";
 import { Setup } from "./gear/Setup";
 import { Checklist, ChecklistItem } from "./checklists/Checklist";
+import { WorldClockEntry } from "./worldClocks/WorldClockEntry";
 
 export type UserSettingsState = {
   nightMode: false | true;
@@ -51,6 +52,9 @@ export type UserSettingsState = {
   // plutôt que de naviguer directement vers un id, plus robuste si le même texte renvoie un
   // résultat différent plus tard (catalogue mis à jour).
   recentSearches: string[];
+  // Horloges du monde épinglées par l'utilisateur (outil Horloges, "Mes fuseaux") — purement local,
+  // recherche libre de ville (pas une liste d'observatoires), même principe que trackedSatellites.
+  worldClocks: WorldClockEntry[];
 }
 
 export type UserSettingsActions = {
@@ -108,6 +112,9 @@ export type UserSettingsActions = {
   // Recherche globale
   addRecentSearch: (query: string) => void;
   clearRecentSearches: () => void;
+  // Horloges du monde
+  addWorldClock: (newWorldClock: WorldClockEntry) => void;
+  removeWorldClock: (worldClockIdToRemove: string) => void;
 }
 
 export type UserSettingsData = UserSettingsState & UserSettingsActions;

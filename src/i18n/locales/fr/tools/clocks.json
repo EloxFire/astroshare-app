@@ -1,0 +1,31 @@
+{
+  "title": "Horloges",
+  "meridian": {
+    "label": "Temps sidéral local",
+    "prefix": "Au méridien maintenant : les objets d'ascension droite",
+    "suffix": "passent plein sud.",
+    "example": "Ex. {{examples}}",
+    "and": "et"
+  },
+  "stats": {
+    "utc": "UTC",
+    "localTime": "Heure locale",
+    "julianDate": "Jour Julien",
+    "nightCountdown": "Nuit noire dans"
+  },
+  "night": {
+    "currentlyNight": "C'est la nuit ✦",
+    "in": "Dans {{duration}}",
+    "none": "Pas de nuit noire ce jour-ci"
+  },
+  "worldClocks": {
+    "title": "Mes fuseaux",
+    "add": "Ajouter une horloge",
+    "empty": "Aucune horloge épinglée pour l'instant."
+  },
+  "addModal": {
+    "title": "Ajouter une horloge",
+    "placeholder": "Rechercher une ville…",
+    "notFound": "Ville introuvable, ou fuseau horaire indisponible pour ce lieu."
+  }
+}

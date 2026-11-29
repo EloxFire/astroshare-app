@@ -118,6 +118,7 @@ const defaultUserData: UserSettingsState = {
     },
   ],
   recentSearches: [],
+  worldClocks: [],
 }
 
 export const useUserDataStore = create<UserSettingsData>()(
@@ -221,6 +222,10 @@ export const useUserDataStore = create<UserSettingsData>()(
         return { recentSearches: [trimmedQuery, ...withoutDuplicate].slice(0, 10) };
       }),
       clearRecentSearches: () => set({ recentSearches: [] }),
+      addWorldClock: (newWorldClock) => set((state) => ({ worldClocks: [...state.worldClocks, newWorldClock] })),
+      removeWorldClock: (worldClockIdToRemove) => set((state) => ({
+        worldClocks: state.worldClocks.filter((clock) => clock.id !== worldClockIdToRemove),
+      })),
     }),
     {
       name: "astroshare_userData", // clé async storage,

@@ -1,0 +1,31 @@
+{
+  "title": "Clocks",
+  "meridian": {
+    "label": "Local sidereal time",
+    "prefix": "On the meridian right now: objects with right ascension",
+    "suffix": "are due south.",
+    "example": "E.g. {{examples}}",
+    "and": "and"
+  },
+  "stats": {
+    "utc": "UTC",
+    "localTime": "Local time",
+    "julianDate": "Julian day",
+    "nightCountdown": "Dark night in"
+  },
+  "night": {
+    "currentlyNight": "It's night ✦",
+    "in": "In {{duration}}",
+    "none": "No astronomical night today"
+  },
+  "worldClocks": {
+    "title": "My timezones",
+    "add": "Add a clock",
+    "empty": "No clock pinned yet."
+  },
+  "addModal": {
+    "title": "Add a clock",
+    "placeholder": "Search for a city…",
+    "notFound": "City not found, or no timezone available for this place."
+  }
+}

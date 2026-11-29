@@ -1,0 +1,31 @@
+{
+  "title": "Orologi",
+  "meridian": {
+    "label": "Tempo siderale locale",
+    "prefix": "Al meridiano in questo momento: gli oggetti con ascensione retta",
+    "suffix": "passano esattamente a sud.",
+    "example": "Es. {{examples}}",
+    "and": "e"
+  },
+  "stats": {
+    "utc": "UTC",
+    "localTime": "Ora locale",
+    "julianDate": "Giorno giuliano",
+    "nightCountdown": "Notte buia tra"
+  },
+  "night": {
+    "currentlyNight": "È notte ✦",
+    "in": "Tra {{duration}}",
+    "none": "Nessuna notte astronomica oggi"
+  },
+  "worldClocks": {
+    "title": "I miei fusi orari",
+    "add": "Aggiungi un orologio",
+    "empty": "Nessun orologio ancora aggiunto."
+  },
+  "addModal": {
+    "title": "Aggiungi un orologio",
+    "placeholder": "Cerca una città…",
+    "notFound": "Città non trovata, o fuso orario non disponibile per questo luogo."
+  }
+}
