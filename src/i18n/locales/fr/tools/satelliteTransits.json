@@ -46,7 +46,7 @@
     "emptyNext": "Aucun transit trouvé dans les {{days}} prochains jours depuis ce lieu.",
     "explanation": {
       "whatTitle": "Qu'est-ce qu'un transit ?",
-      "whatDescription": "Un transit a lieu quand un satellite (ISS ou Tiangong) passe exactement entre vous et le Soleil ou la Lune : il apparaît alors en silhouette sombre sur le disque, pendant moins d'une seconde en général devant le Soleil (un peu plus devant la Lune, plus proche).",
+      "whatDescription": "Découvrez dans le glossaire complet",
       "paramsTitle": "Les informations affichées",
       "params": {
         "angularSize": "La taille apparente du satellite dans le ciel, en secondes d'arc.",

@@ -5,6 +5,7 @@ export const satelliteTransitsScreenStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 8,
+    marginBottom: 20,
   },
 
   optionLabel: {
@@ -57,6 +58,7 @@ export const satelliteTransitsScreenStyles = {
     fontSize: 10.5,
     lineHeight: 10.5 * 1.4,
     color: app_colors.primary.medium,
+    marginTop: 5,
   },
 
   explanationCard: {

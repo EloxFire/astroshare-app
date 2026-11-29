@@ -116,7 +116,7 @@ export const SearchScreen = () => {
               <>
                 <TryChipsRow chips={TRY_SUGGESTIONS} onPress={handleRunSearch} />
 
-                <View>
+                <View style={searchScreenStyles.tonightSection}>
                   <SectionHeader title={t("tonight.title")} />
                   {
                     tonightPicks && tonightPicks.length > 0 && (

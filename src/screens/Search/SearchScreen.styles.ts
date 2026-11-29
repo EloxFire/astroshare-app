@@ -11,6 +11,13 @@ export const searchScreenStyles = {
     gap: 10,
   },
 
+  tonightSection: {
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    gap: 10,
+    marginTop: 10,
+  },
+
   emptyResults: {
     fontFamily: "DMMonoRegular",
     fontSize: 13,

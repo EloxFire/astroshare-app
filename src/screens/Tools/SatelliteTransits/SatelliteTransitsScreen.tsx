@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 import dayjs from "dayjs";
-import { Info, LocateFixed, MapPin, Moon, Search, Sun } from "lucide-react-native";
+import { BookOpenCheckIcon, Info, LocateFixed, MapPin, Moon, Search, Sun } from "lucide-react-native";
 import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors } from "../../../helpers/variables";
 import { useLocation } from "../../../context/LocationContext";
@@ -296,18 +296,19 @@ const SatelliteTransitsScreen = () => {
                 disabled={!effectiveLocation || isSearching}
                 loading={searchMode === "range" && isSearching}
               />
+              
+              <View>
+                <Button
+                  label={t("screen.findNext.button")}
+                  variant="info"
+                  onPress={() => runSearch("next")}
+                  disabled={!effectiveLocation || isSearching}
+                  loading={searchMode === "next" && isSearching}
+                />
+                <Text style={satelliteTransitsScreenStyles.disclaimer}>{t("screen.findNext.disclaimer")}</Text>
+              </View>
             </View>
 
-            <View style={satelliteTransitsScreenStyles.section}>
-              <Button
-                label={t("screen.findNext.button")}
-                variant="info"
-                onPress={() => runSearch("next")}
-                disabled={!effectiveLocation || isSearching}
-                loading={searchMode === "next" && isSearching}
-              />
-              <Text style={satelliteTransitsScreenStyles.disclaimer}>{t("screen.findNext.disclaimer")}</Text>
-            </View>
 
             {
               isSearching ? (
@@ -330,7 +331,12 @@ const SatelliteTransitsScreen = () => {
             }
 
             <View style={satelliteTransitsScreenStyles.section}>
-                <InfoCard icon={Info} title={t("screen.explanation.whatTitle")} description={t("screen.explanation.whatDescription")} />
+                <InfoCard
+                  icon={BookOpenCheckIcon}
+                  title={t("screen.explanation.whatTitle")}
+                  description={t("screen.explanation.whatDescription")}
+                  internalLink="/tools/astro-glossary"
+                />
 
                 <SectionHeader title={t("screen.explanation.paramsTitle")} />
                 <View style={satelliteTransitsScreenStyles.explanationCard}>
