@@ -370,6 +370,15 @@ export const ExploreScreen = () => {
   }, []);
 
   const onContextCreate = useCallback(async (gl: ExpoWebGLRenderingContext) => {
+    // `gl` peut arriver `undefined` : course native/JS connue d'expo-gl, le contexte natif n'est
+    // pas toujours encore enregistré au moment où cet évènement arrive côté JS (voir le patch
+    // `patches/expo-gl+57.0.2.patch`, qui empêche expo-gl de planter dans ce cas plutôt que de
+    // laisser passer un `gl` manquant jusqu'ici). Un remount (`glKey`) donne une nouvelle chance
+    // à la `GLView` de créer son contexte — la fenêtre de la course est de l'ordre de la frame.
+    if (!gl) {
+      setGlKey((key) => key + 1);
+      return;
+    }
     if (!observerRef.current) return;
     const now = new Date();
     lastEphemerisDateRef.current = now;

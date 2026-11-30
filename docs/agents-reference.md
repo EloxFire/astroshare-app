@@ -366,6 +366,9 @@ l'algorithme de recherche.
   de la conjonction (`getMidpointEquatorialCoordinate` d'Observerly) avec un `fieldDegrees` dérivé de
   la séparation plutôt que le cadrage automatique par défaut — sinon le cadrage se cale sur la figure
   de la constellation, pas sur les deux objets eux-mêmes.
+- **Recherche de lieu par nom de ville** (`InputWithIcon`, `fetchLocation`), calquée exactement sur
+  celle des transits de satellites (même `mapRef.animateToRegion` après une recherche réussie ou un
+  retour à la position courante, même bouton `LocateFixed`) plutôt qu'un lien texte.
 
 ### Carte de pollution lumineuse (`src/screens/Tools/LightPollutionMap/`)
 
@@ -1084,6 +1087,16 @@ par l'utilisateur. N'en ajoute pas davantage sur un même écran sans en mesurer
 - **Textures avec expo-three :** `TextureLoader` (expo-three) produit une « data texture » qui contient `{ localUri, width, height }`. L'image JPEG est décodée nativement lors de l'envoi à la carte graphique, **une fois par contexte GL**. Le résoudre via `Asset.fromModule(…).downloadAsync()` puis l'URI locale est plus fiable que de laisser expo-three résoudre le `require()` (voir `loadTexture`).
 - **Pas de `@react-three/fiber` :** sa version native plantait à l'import avec React 19. La scène est gérée à la main.
 - **`MeshLambertMaterial` plutôt que `MeshStandardMaterial` :** il compile beaucoup plus vite, et chaque instance recompile. Il gère la carte de normales depuis r151.
+- **Patch expo-gl** (`patches/expo-gl+57.0.2.patch`, appliqué par `postinstall: patch-package`) : course
+  native/JS connue de la lib — le contexte natif n'est pas toujours encore enregistré dans
+  `global.__EXGLContexts` au moment où l'évènement `onSurfaceCreate` arrive côté JS (surtout lors
+  d'un remount rapide de la `GLView`, ex: un changement de `key` — voir le Planétarium 3D en §2, dont
+  le retour de focus force justement ce genre de remount), ce qui plantait `GLUtils.configureLogging`
+  (`gl.__expoSetLogging = ...` sur un `gl` `undefined`) avec un `TypeError` répété à chaque fois que
+  la course se produisait. Le patch fait simplement un retour anticipé si `gl` est manquant ; côté
+  app, `ExploreScreen.onContextCreate` détecte ce cas et relance la création (`setGlKey`) plutôt que
+  de laisser planter `buildScene` plus loin sur un `gl` manquant. Comme pour `three`, à régénérer à
+  chaque montée de version d'`expo-gl`.
 
 ### 5.4 Géométrie et orientation (`applyOrientation`)
 
@@ -1238,6 +1251,14 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-11-30** — même commit — Conjonctions : recherche de lieu par nom de ville, calquée sur
+  celle des transits de satellites (recherche + recentrage de la carte, bouton `LocateFixed` plutôt
+  qu'un lien texte) — §2.
+- **2026-11-30** — même commit — Planétarium 3D : nouveau patch `expo-gl+57.0.2.patch` corrigeant
+  un crash répété (`TypeError` sur `gl.__expoSetLogging` d'un `gl` `undefined`) dû à une course
+  native/JS connue de la lib, déclenchée par le remount de la `GLView` au retour de focus —
+  `onContextCreate` relance la création plutôt que de laisser planter la suite sur un `gl` manquant
+  — §5.3 (nouveau piège).
 - **2026-11-30** — même commit — `dayjs.tz(date, fuseauIANA)` corrigé : son plugin `timezone`
   retombe silencieusement sur un offset 0 pour tout fuseau non-UTC sur Hermes (repéré sur l'outil
   Horloges, plusieurs villes affichaient toutes la même heure). Nouveau `dayjsInTimezone`

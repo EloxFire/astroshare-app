@@ -1,0 +1,17 @@
+diff --git a/node_modules/expo-gl/build/GLUtils.js b/node_modules/expo-gl/build/GLUtils.js
+index 5f9470b..5b4503e 100644
+--- a/node_modules/expo-gl/build/GLUtils.js
++++ b/node_modules/expo-gl/build/GLUtils.js
+@@ -8,6 +8,12 @@ const MAX_STRING_LENGTH = 20;
+  * Sets up `__expoSetLogging` method providing some logging options useful when debugging GL calls.
+  */
+ export function configureLogging(gl) {
++    // `gl` peut être `undefined` ici : course native/JS connue d'expo-gl (le contexte natif
++    // n'est pas encore enregistré dans `global.__EXGLContexts` au moment où l'évènement
++    // `onSurfaceCreate` arrive côté JS, surtout lors d'un remount rapide de la `GLView`, ex: un
++    // changement de `key`) — sans ce garde, `gl.__expoSetLogging = ...` plante juste en dessous.
++    // Voir ExploreScreen.tsx (`onContextCreate`), qui relance la création en cas de `gl` manquant.
++    if (!gl) return;
+     // Enable/disable logging of all GL function calls
+     let loggingOption = GLLoggingOption.DISABLED;
+     gl.__expoSetLogging = (option) => {
