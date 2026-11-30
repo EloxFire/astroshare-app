@@ -13,6 +13,7 @@ import { globalStyles } from "../../../helpers/globalStyles";
 import { router } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "../../../context/LocationContext";
+import SectionHeader from "../../../components/layout/SectionHeader/SectionHeader";
 
 const ObservatoriesScreen = () => {
   const { t } = useTranslation("settings");
@@ -173,7 +174,7 @@ const ObservatoriesScreen = () => {
           </View>
 
           <View style={observatoriesScreenStyles.observatoriesList}>
-            <Text style={globalStyles.categoryTitle}>{t("observatories.listTitle")}</Text>
+            <SectionHeader title={t("observatories.listTitle")} subtitle={t("observatories.listSubtitle", {count: userObservatories.length})} />
             {
               userObservatories.length === 0 && (
                 <Text style={observatoriesScreenStyles.observatoriesList.emptyListText}>{t("observatories.emptyList")}</Text>

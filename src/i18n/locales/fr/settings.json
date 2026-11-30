@@ -61,6 +61,8 @@
       "subtitle": "Priorité sur tous les autres lieux"
     },
     "listTitle": "Vos observatoires",
+    "listSubtitle_one": "{{count}} enregistré",
+    "listSubtitle_other": "{{count}} enregistrés",
     "observatoryCard": {
       "activeBadge": "Actif",
       "bortle": "Bortle",
