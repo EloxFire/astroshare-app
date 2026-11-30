@@ -25,7 +25,7 @@ export const HomeScreen = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ScreenHeader title={t("home.greeting")} />
+      <ScreenHeader title={t("home.greeting")} disableBackButton />
       <View style={globalStyles.screen.content}>
         <CurrentConditions />
         <Tonight />
