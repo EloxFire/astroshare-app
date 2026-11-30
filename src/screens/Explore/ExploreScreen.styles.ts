@@ -1,8 +1,10 @@
 import { app_colors } from "../../helpers/variables";
 
-const BUTTON_SIZE = 44;
-const BUTTON_GAP = 10;
-const BUTTON_COUNT = 4; // calques, recherche, champ, horloge
+// Exportées : ExploreScreen calcule le décalage `top` de chaque panneau flottant (LayerSettingsPanel/
+// FieldSimulatorPicker) à partir de ces mêmes valeurs, pour qu'un panneau s'ouvre exactement à la
+// place de son bouton (retour utilisateur) plutôt qu'en bloc sous toute la pile.
+export const BUTTON_SIZE = 44;
+export const BUTTON_GAP = 10;
 
 export const exploreScreenStyles = {
   screen: {
@@ -34,13 +36,19 @@ export const exploreScreenStyles = {
   },
 
   // Pile de boutons statiques en haut à droite (calques/recherche/champ/horloge) — pas de dock/
-  // éventail animé (retour explicite de l'utilisateur), chaque bouton reste toujours visible comme
-  // sur `main`. `stackHeight` (hauteur totale occupée) sert à ancrer les panneaux qui s'ouvrent juste
-  // en dessous (LayerSettingsPanel/FieldSimulatorPicker).
+  // éventail animé (retour explicite de l'utilisateur). Chaque bouton vit dans un `buttonSlot` de
+  // taille fixe : quand un panneau s'ouvre (voir ExploreScreen), les boutons des AUTRES outils ne
+  // sont plus rendus mais leur emplacement reste réservé (flex ne retasse pas la colonne) — le bouton
+  // qui reste affiché garde ainsi exactement sa position, et le panneau peut s'ancrer dessus (retour
+  // utilisateur : chaque panneau doit apparaître à la place de son bouton, pas sous toute la pile).
   topRightActions: {
     position: "absolute" as const,
     right: 16,
     gap: BUTTON_GAP,
-    stackHeight: BUTTON_COUNT * BUTTON_SIZE + (BUTTON_COUNT - 1) * BUTTON_GAP + BUTTON_GAP,
+  },
+
+  buttonSlot: {
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
   },
 };

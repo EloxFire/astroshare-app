@@ -30,6 +30,17 @@ const disposeLineGroup = (group: THREE.Group): void => {
   });
 };
 
+// Groupe de texte bitmap (constellations/grille/boussole, voir utils/BitmapText.ts) : CHAQUE mesh a
+// sa PROPRE géométrie ET son propre matériau (contrairement à `disposeLineGroup`) — seule la texture
+// d'atlas est partagée, et volontairement jamais disposée ici : elle est mise en cache au niveau du
+// module (voir loadBitmapFont) et réutilisée telle quelle au prochain montage de l'écran, même
+// principe que les textures de MoonPhase.
+const disposeLabelGroup = (group: THREE.Group): void => {
+  group.children.forEach((child) => {
+    if (child instanceof THREE.Mesh) disposeMesh(child);
+  });
+};
+
 // À appeler au démontage de l'écran : sans ça, chaque passage sur le planétarium fuit de la mémoire
 // GPU (géométries/matériaux/textures du contexte GL précédent jamais libérés).
 export const shutdownScene = (refs: SceneRefs): void => {
@@ -41,4 +52,8 @@ export const shutdownScene = (refs: SceneRefs): void => {
   disposeLineGroup(refs.constellationLines);
   disposeLineGroup(refs.eqGrid);
   disposeLineGroup(refs.azGrid);
+  disposeLabelGroup(refs.constellationLabels);
+  disposeLabelGroup(refs.gridLabels.eqLabelsGroup);
+  disposeLabelGroup(refs.gridLabels.azLabelsGroup);
+  disposeLabelGroup(refs.compass);
 };

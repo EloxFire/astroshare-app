@@ -26,6 +26,8 @@ import { updateDsoFovScale } from "../../helpers/planetarium/layers/DsoLayer";
 import { orientGroundToHorizon } from "../../helpers/planetarium/layers/GroundLayer";
 import { updateAtmosphere } from "../../helpers/planetarium/layers/AtmosphereLayer";
 import { orientAzGridToHorizon } from "../../helpers/planetarium/layers/GridLayer";
+import { updateConstellationLabelSizes } from "../../helpers/planetarium/layers/ConstellationsLayer";
+import { updateCompassBillboard, updateCompassPositions } from "../../helpers/planetarium/layers/CompassLayer";
 import {
   computeSolarSystemSnapshot,
   getSolarSystemBodyIdForCatalogId,
@@ -38,7 +40,6 @@ import {
 } from "../../helpers/planetarium/layers/SolarSystemLayer";
 import { raDecToVec3 } from "../../helpers/planetarium/utils/coordinates";
 import { projectRaDecToScreen } from "../../helpers/planetarium/utils/screenProjection";
-import { getGridEdgeLabels } from "../../helpers/planetarium/utils/gridEdgeLabels";
 import { onPanChange, onPanEnd, onPanStart } from "../../helpers/planetarium/gestures/PanHandler";
 import { onPinchDown, onPinchMove } from "../../helpers/planetarium/gestures/PinchHandler";
 import { pickObjectAtScreenPoint, type PickedObject } from "../../helpers/planetarium/selection/ObjectPicker";
@@ -55,7 +56,15 @@ import FieldOfViewOverlay from "./components/FieldOfViewOverlay";
 import PlanetariumIconButton from "./components/PlanetariumIconButton";
 import TimeControlPanel from "./components/TimeControlPanel";
 import { DEFAULT_LAYER_VISIBILITY, type LayerVisibility } from "./ExploreScreen.layers";
-import { exploreScreenStyles as styles } from "./ExploreScreen.styles";
+import { BUTTON_GAP, BUTTON_SIZE, exploreScreenStyles as styles } from "./ExploreScreen.styles";
+
+// Index du bouton Calques/Champ dans la pile `topRightActions` (calques, recherche, champ, horloge)
+// — sert à ancrer LayerSettingsPanel/FieldSimulatorPicker juste SOUS leur bouton (index + 1 slot) :
+// ce bouton reste seul visible pendant que son panneau est ouvert (voir `floatingPanelOpen` plus
+// bas), donc le panneau ne doit pas commencer à la MÊME hauteur que lui sous peine de le recouvrir
+// entièrement — ce qui le rendait impossible à retoucher pour refermer le panneau (retour utilisateur).
+const LAYERS_BUTTON_INDEX = 0;
+const FIELD_BUTTON_INDEX = 2;
 
 // Recalcule les éphémérides (Soleil/Lune/planètes, orientation du sol/horizon/grille azimutale,
 // étiquettes) à ce rythme plutôt qu'à chaque frame (60 fps, boucle de rendu) : l'écart est
@@ -63,8 +72,14 @@ import { exploreScreenStyles as styles } from "./ExploreScreen.styles";
 // trigonométriques 60 fois par seconde pour rien — même principe que `main` (`EPHEMERIS_RAF_MS`).
 const EPHEMERIS_INTERVAL_MS = 50;
 
-const CARDINAL_AZIMUTHS = [0, 90, 180, 270] as const;
-const CARDINAL_LETTERS = ["N", "E", "S", "O"] as const;
+// Rythme de rafraîchissement du <Text> React restant dans l'overlay 2D (noms Soleil/Lune/planètes,
+// voir plus bas) : grille/constellations/boussole ne passent plus par là (texte bitmap 3D dans la
+// scène, voir layers/GridLabelsLayer.ts et ConstellationsLayer.ts — exactement le mécanisme de
+// `main`, qui ne saccadait jamais, voir retour utilisateur). Il ne reste au plus que 9 <Text> (les
+// corps du système solaire, qui ont besoin de noms traduits et potentiellement accentués comme
+// "Vénus" — l'atlas de police bitmap est ASCII pur, voir utils/BitmapText.ts), mais ce <Text> React
+// garde son throttle à 30 fps par prudence.
+const LABEL_REFRESH_INTERVAL_MS = 1000 / 30;
 
 const isSamePickedObject = (a: PickedObject, b: PickedObject): boolean =>
   a.kind === "solar_system" && b.kind === "solar_system"
@@ -72,8 +87,8 @@ const isSamePickedObject = (a: PickedObject, b: PickedObject): boolean =>
     : a.kind !== "solar_system" && b.kind !== "solar_system" && a.object.id === b.object.id;
 
 // En-deçà de cet écart (degrés/FOV), on considère que la caméra n'a pas bougé — évite de redéclencher
-// `setLabels` (donc un rendu React de ~90 <Text>) à cause du seul bruit de calcul flottant (le
-// recalage sidéral fait un aller-retour RA/Dec→Alt/Az→RA/Dec à chaque frame même immobile).
+// `setLabels` (un rendu React, voir plus haut) à cause du seul bruit de calcul flottant (le recalage
+// sidéral fait un aller-retour RA/Dec→Alt/Az→RA/Dec à chaque frame même immobile).
 const LABEL_CAMERA_EPSILON = 1e-5;
 
 /**
@@ -103,16 +118,13 @@ export const ExploreScreen = () => {
   const lastEphemerisFrameMsRef = useRef(0);
   const lastEphemerisDateRef = useRef(new Date());
   const observerRef = useRef<GeographicCoordinate | null>(null);
-  // Sources des étiquettes, recalculées au rythme throttlé de l'éphéméride (voir plus bas) mais
-  // reprojetées à l'écran à CHAQUE frame (voir boucle RAF) — sinon les étiquettes accusent un
-  // décalage visible (jusqu'à l'intervalle d'éphéméride) derrière la scène 3D pendant un pan rapide.
-  const compassEquatorialRef = useRef<{ ra: number; dec: number }[]>([]);
   const solarSystemSnapshotRef = useRef<SolarSystemSnapshot>({});
   // Initialisé à une valeur impossible à atteindre (pas NaN : `Math.abs(x - NaN)` vaut NaN, et
   // `NaN > epsilon` est TOUJOURS faux — la comparaison ne "rattrape" jamais une vraie valeur, donc
   // `cameraMoved` ne devient jamais vrai et les étiquettes ne s'affichent jamais). `Infinity` force
   // bien le premier calcul.
   const lastLabelCameraRef = useRef({ ra: Infinity, dec: Infinity, fov: Infinity });
+  const lastLabelRenderMsRef = useRef(0);
   // Largeur LOGIQUE (points, pas pixels physiques) de la GLView : la sensibilité du pan et le futur
   // raycast de sélection (phase 5) en ont besoin — `gl.drawingBufferWidth` est en pixels physiques
   // (= logique × PixelRatio), les évènements de geste (translationX...) sont en points logiques.
@@ -155,6 +167,10 @@ export const ExploreScreen = () => {
 
   // ─── Simulateur de champ ────────────────────────────────────────────────────
   const [fieldPickerVisible, setFieldPickerVisible] = useState(false);
+  // Un panneau flottant ancré sur la pile de boutons (calques ou champ) est ouvert : masque les
+  // boutons des AUTRES outils (retour utilisateur), la recherche et l'horloge restent inchangées
+  // (la recherche est une Modal plein écran, l'horloge bascule juste son propre panneau du bas).
+  const floatingPanelOpen = layersPanelVisible || fieldPickerVisible;
   const [selectedCombo, setSelectedCombo] = useState<FieldSimulatorCombo | null>(null);
   // FOV vertical courant de la caméra (degrés) — écrit à 60 fps par la boucle RAF, lu par
   // FieldOfViewOverlay pour mettre à l'échelle le cadre en direct pendant un pinch (voir ce
@@ -456,6 +472,7 @@ export const ExploreScreen = () => {
         // fin que l'éphéméride (imperceptible, un réglage n'est pas un geste continu).
         const layerVisibility = layerVisibilityRef.current;
         refs2.constellationLines.visible = layerVisibility.constellations;
+        refs2.constellationLabels.visible = layerVisibility.constellations;
         refs2.eqGrid.visible = layerVisibility.eqGrid;
         refs2.azGrid.visible = layerVisibility.azGrid;
         refs2.ground.visible = layerVisibility.ground;
@@ -465,9 +482,9 @@ export const ExploreScreen = () => {
         updateSolarSystemLayer(refs2.solarSystem, solarSystemSnapshot);
         solarSystemSnapshotRef.current = solarSystemSnapshot;
 
-        compassEquatorialRef.current = CARDINAL_AZIMUTHS.map(
-          (azimuth) => convertHorizontalToEquatorial(rafDate, obs, { alt: 0, az: azimuth })
-        );
+        // Ne dépend que de la date/du lieu (pas de la caméra) : recalculée au rythme de l'éphéméride,
+        // comme sur `main` — le billboard (orientation caméra, lui à 60 fps) est séparé plus bas.
+        updateCompassPositions(refs2.compass, obs, rafDate);
       }
 
       // La caméra doit être à jour AVANT de projeter les étiquettes (sinon elles sont projetées avec
@@ -484,44 +501,51 @@ export const ExploreScreen = () => {
       refs2.camera.updateMatrixWorld();
       // Même raison que pour la caméra : l'orientation de la grille azimutale change à chaque tick
       // d'éphéméride (voir orientAzGridToHorizon) mais son `matrixWorld` ne se rafraîchit normalement
-      // qu'au rendu, APRÈS les étiquettes de coordonnées de bord (getGridEdgeLabels, plus bas) — sans
+      // qu'au rendu, APRÈS les étiquettes de coordonnées de bord (gridLabels.update, plus bas) — sans
       // cet appel, ses chiffres resteraient affichés avec la rotation de la frame précédente.
       refs2.eqGrid.updateMatrixWorld();
       refs2.azGrid.updateMatrixWorld();
 
-      // ── Étiquettes 2D (constellations + boussole + Soleil/Lune/planètes) ────────────────────────
-      // Reprojetées à CHAQUE frame (la projection écran elle-même est une simple multiplication de
-      // matrice, peu coûteuse) — seules les coordonnées RA/Dec sources restent throttlées ci-dessus.
-      // Ne redéclenche `setLabels` (rendu React) que si la caméra a réellement bougé depuis la frame
-      // précédente, pour ne pas payer ce coût à l'arrêt.
+      // ── Texte bitmap 3D (constellations + boussole + coordonnées de grille) ─────────────────────
+      // À CHAQUE frame, comme sur `main` : ce ne sont que des écritures de propriété (position/
+      // quaternion/échelle/visible) sur des meshes déjà construits, sans passer par React — voir le
+      // commentaire en tête d'utils/BitmapText.ts. C'est ce qui remplace l'ancien overlay <Text> pour
+      // ces trois catégories (saccadé, voir retour utilisateur).
+      updateConstellationLabelSizes(refs2.constellationLabels, refs2.camera, refs2.zenithVec, layerVisibilityRef.current.ground);
+      updateCompassBillboard(refs2.compass, refs2.camera);
+      if (refs2.eqGrid.visible || refs2.azGrid.visible) {
+        refs2.gridLabels.update(
+          refs2.camera,
+          refs2.eqGrid.visible,
+          refs2.azGrid.visible,
+          refs2.azGrid,
+          obs,
+          rafDate,
+          refs2.zenithVec,
+          layerVisibilityRef.current.ground
+        );
+      } else {
+        refs2.gridLabels.eqLabelsGroup.visible = false;
+        refs2.gridLabels.azLabelsGroup.visible = false;
+      }
+
+      // ── Étiquettes 2D restantes (Soleil/Lune/planètes) ──────────────────────────────────────────
+      // Seules à rester sur l'overlay React <Text> (voir LABEL_REFRESH_INTERVAL_MS) : leurs noms
+      // sont traduits et peuvent contenir des accents ("Vénus"), absents de l'atlas de police bitmap
+      // ASCII (voir utils/BitmapText.ts) — au plus 9 éléments, un throttle à 30 fps suffit largement.
       const cameraMoved =
         Math.abs(controller.lookRa - lastLabelCameraRef.current.ra) > LABEL_CAMERA_EPSILON ||
         Math.abs(controller.lookDec - lastLabelCameraRef.current.dec) > LABEL_CAMERA_EPSILON ||
         Math.abs(controller.fov - lastLabelCameraRef.current.fov) > LABEL_CAMERA_EPSILON;
 
-      if (cameraMoved) {
+      if (cameraMoved && nowMs - lastLabelRenderMsRef.current >= LABEL_REFRESH_INTERVAL_MS) {
+        lastLabelRenderMsRef.current = nowMs;
         lastLabelCameraRef.current = { ra: controller.lookRa, dec: controller.lookDec, fov: controller.fov };
 
         const width = glViewWidthLogicalRef.current;
         const height = refs2.glViewHeight / PixelRatio.get();
         const nextLabels: PlanetariumOverlayLabel[] = [];
         const zenith = refs2.zenithVec;
-
-        if (layerVisibilityRef.current.constellations) {
-          for (const definition of refs2.constellationLabelDefinitions) {
-            const direction = raDecToVec3(definition.raDeg, definition.decDeg, 1).normalize();
-            if (direction.dot(zenith) < 0) continue; // sous l'horizon
-            const point = projectRaDecToScreen(refs2.camera, definition.raDeg, definition.decDeg, width, height);
-            if (point) nextLabels.push({ key: `const-${definition.key}`, ...point, text: definition.text, variant: "constellation" });
-          }
-        }
-
-        CARDINAL_AZIMUTHS.forEach((azimuth, index) => {
-          const eq = compassEquatorialRef.current[index];
-          if (!eq) return;
-          const point = projectRaDecToScreen(refs2.camera, eq.ra, eq.dec, width, height);
-          if (point) nextLabels.push({ key: `cardinal-${azimuth}`, ...point, text: CARDINAL_LETTERS[index], variant: "compass" });
-        });
 
         for (const body of SOLAR_SYSTEM_BODY_IDS) {
           const coord = solarSystemSnapshotRef.current[body];
@@ -532,15 +556,6 @@ export const ExploreScreen = () => {
           if (point) {
             nextLabels.push({ key: `body-${body}`, x: point.x, y: point.y + 12, text: getSolarSystemBodyLabel(body, tRef.current), variant: "solarSystem" });
           }
-        }
-
-        // Coordonnées de grille en bordure d'écran (déjà court-circuité si la grille est masquée,
-        // voir getGridEdgeLabels) : un seul point d'ancrage par ligne visible.
-        for (const label of getGridEdgeLabels(refs2.eqGrid, refs2.camera, width, height, false)) {
-          nextLabels.push({ ...label, variant: "eqGridCoordinate" });
-        }
-        for (const label of getGridEdgeLabels(refs2.azGrid, refs2.camera, width, height, true)) {
-          nextLabels.push({ ...label, variant: "azGridCoordinate" });
         }
 
         setLabels(nextLabels);
@@ -677,10 +692,22 @@ export const ExploreScreen = () => {
           </View>
 
           <View style={[styles.topRightActions, { top: insets.top + 12 }]}>
-            <PlanetariumIconButton icon={Layers} active={layersPanelVisible} onPress={toggleLayersPanel} />
-            <PlanetariumIconButton icon={Search} onPress={openSearch} />
-            <PlanetariumIconButton icon={Telescope} active={!!selectedCombo} onPress={toggleFieldPicker} />
-            <PlanetariumIconButton icon={Clock} active={timePanelExpanded} onPress={toggleTimePanel} />
+            <View style={styles.buttonSlot}>
+              {(!floatingPanelOpen || layersPanelVisible) && (
+                <PlanetariumIconButton icon={Layers} active={layersPanelVisible} onPress={toggleLayersPanel} />
+              )}
+            </View>
+            <View style={styles.buttonSlot}>
+              {!floatingPanelOpen && <PlanetariumIconButton icon={Search} onPress={openSearch} />}
+            </View>
+            <View style={styles.buttonSlot}>
+              {(!floatingPanelOpen || fieldPickerVisible) && (
+                <PlanetariumIconButton icon={Telescope} active={!!selectedCombo} onPress={toggleFieldPicker} />
+              )}
+            </View>
+            <View style={styles.buttonSlot}>
+              {!floatingPanelOpen && <PlanetariumIconButton icon={Clock} active={timePanelExpanded} onPress={toggleTimePanel} />}
+            </View>
           </View>
         </>
       )}
@@ -690,7 +717,7 @@ export const ExploreScreen = () => {
         layerVisibility={layerVisibility}
         onToggle={toggleLayer}
         onClose={() => setLayersPanelVisible(false)}
-        top={insets.top + 12 + styles.topRightActions.stackHeight}
+        top={insets.top + 12 + (LAYERS_BUTTON_INDEX + 1) * (BUTTON_SIZE + BUTTON_GAP)}
       />
 
       <FieldSimulatorPicker
@@ -699,7 +726,7 @@ export const ExploreScreen = () => {
         onSelect={selectCombo}
         onClear={clearCombo}
         onClose={() => setFieldPickerVisible(false)}
-        top={insets.top + 12 + styles.topRightActions.stackHeight}
+        top={insets.top + 12 + (FIELD_BUTTON_INDEX + 1) * (BUTTON_SIZE + BUTTON_GAP)}
       />
 
       <ExploreSearchModal

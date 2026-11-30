@@ -1,11 +1,19 @@
 import * as THREE from "three";
 import { constellations } from "@observerly/astrometry";
 import { raDecToVec3 } from "../utils/coordinates";
+import { type BitmapFont, buildTextMesh } from "../utils/BitmapText";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
 
 const LINE_RADIUS = 9.7;
+// Juste à l'intérieur de LINE_RADIUS (évite le z-fight avec les tracés — sans incidence réelle
+// puisque le matériau du texte a `depthTest: false`, voir utils/BitmapText.ts).
+const LABEL_RADIUS = 9.65;
+const LABEL_PIXEL_SCALE = 0.005;
+const REF_FOV = 75;
 
-export type ConstellationLabelDefinition = { key: string; raDeg: number; decDeg: number; text: string };
+function fovLabelScale(camera: THREE.PerspectiveCamera): number {
+  return Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(REF_FOV * 0.5));
+}
 
 // Centre "circulaire" (moyenne des vecteurs unitaires, pas une moyenne arithmétique) d'un ensemble
 // d'ascensions droites — nécessaire pour la même raison que raDelta (moyenner 359° et 1° doit
@@ -42,11 +50,15 @@ export const createConstellationLines = (): THREE.Group => {
   return group;
 };
 
-// Position (centre "circulaire" du tracé) de l'étiquette de chaque constellation — calculée une
-// seule fois (ne dépend pas de la date/l'heure, contrairement à la boussole) : voir
-// ExploreScreen pour la projection à l'écran et le filtrage par visibilité.
-export const getConstellationLabelDefinitions = (): ConstellationLabelDefinition[] => {
-  const labels: ConstellationLabelDefinition[] = [];
+// Étiquette de chaque constellation (abréviation IAU, 3 lettres ASCII — jamais traduite, donc
+// compatible avec l'atlas de police qui ne couvre que l'ASCII) — un vrai THREE.Mesh de texte bitmap
+// positionné une seule fois au centre "circulaire" du tracé (ne dépend pas de la date/l'heure), comme
+// sur `main` : remplace l'ancien overlay React Native (voir ExploreScreen/updateConstellationLabelSizes
+// pour la mise à jour par frame — billboard + échelle + filtrage sous l'horizon, aucun rendu React).
+export const createConstellationLabels = (font: BitmapFont): THREE.Group => {
+  const group = new THREE.Group();
+  group.name = LAYER_NAMES.constellationLabels;
+  group.visible = false;
 
   constellations.forEach((constellation) => {
     const points: { ra: number; dec: number }[] = [];
@@ -62,8 +74,45 @@ export const getConstellationLabelDefinitions = (): ConstellationLabelDefinition
 
     const raDeg = circularMeanRa(points.map((p) => p.ra));
     const decDeg = points.reduce((sum, p) => sum + p.dec, 0) / points.length;
-    labels.push({ key: constellation.name, raDeg, decDeg, text: constellation.abbreviation });
+
+    const mesh = buildTextMesh(constellation.abbreviation, font.texture, font.metrics, {
+      color: 0xffffff,
+      opacity: 0.55,
+      pixelScale: LABEL_PIXEL_SCALE,
+    });
+    mesh.position.copy(raDecToVec3(raDeg, decDeg, LABEL_RADIUS));
+    mesh.renderOrder = RENDER_ORDER.labels;
+    group.add(mesh);
   });
 
-  return labels;
+  return group;
+};
+
+// Billboard + échelle invariante au zoom + filtrage sous l'horizon — appelé à CHAQUE frame (pas
+// throttlé : ce ne sont que des écritures de propriétés sur des meshes déjà construits, sans
+// réconciliation React, voir le commentaire en tête d'utils/BitmapText.ts).
+export const updateConstellationLabelSizes = (
+  group: THREE.Group,
+  camera: THREE.PerspectiveCamera,
+  zenithVec: THREE.Vector3 | null,
+  groundVisible: boolean
+): void => {
+  if (!group.children.length) return;
+
+  const shouldCull = groundVisible && zenithVec != null;
+  const zenith = shouldCull ? zenithVec!.clone().normalize() : null;
+  const fovScale = fovLabelScale(camera);
+
+  group.children.forEach((child) => {
+    if (!(child instanceof THREE.Mesh)) return;
+
+    child.quaternion.copy(camera.quaternion);
+    child.scale.setScalar(fovScale);
+
+    if (zenith) {
+      child.visible = group.visible && child.position.clone().normalize().dot(zenith) >= 0;
+    } else {
+      child.visible = group.visible;
+    }
+  });
 };

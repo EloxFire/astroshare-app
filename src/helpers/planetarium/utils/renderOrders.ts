@@ -9,6 +9,10 @@ export const RENDER_ORDER = {
   eqGrid: -9,
   constellations: -5,
   ground: 11,
+  // Texte bitmap 3D (grilles, constellations, boussole — voir utils/BitmapText.ts) : toujours
+  // dessiné en dernier, par-dessus tout le reste (son matériau a `depthTest: false`, l'ordre entre
+  // labels eux-mêmes n'a pas d'importance, seulement qu'ils passent après le sol/l'atmosphère).
+  labels: 20,
 } as const;
 
 export const LAYER_NAMES = {
@@ -18,6 +22,10 @@ export const LAYER_NAMES = {
   ground: "ground",
   atmosphere: "atmosphere",
   constellations: "constellations",
+  constellationLabels: "constellationLabels",
+  compass: "compass",
   eqGrid: "eqGrid",
   azGrid: "azGrid",
+  eqGridLabels: "eqGridLabels",
+  azGridLabels: "azGridLabels",
 } as const;

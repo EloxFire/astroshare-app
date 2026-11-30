@@ -1,8 +1,7 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Cloud, Compass, LayoutGrid, type LucideIcon, Mountain, Network } from "lucide-react-native";
-import SwitchButton from "../../../components/inputs/SwitchButton/SwitchButton";
-import { DARK_GLASS_ICON } from "../../../helpers/planetarium/utils/darkGlass";
+import { DARK_GLASS_ICON_ACTIVE } from "../../../helpers/planetarium/utils/darkGlass";
 import type { LayerVisibility } from "../ExploreScreen.layers";
 import { layerSettingsPanelStyles as styles } from "./LayerSettingsPanel.styles";
 
@@ -23,10 +22,11 @@ const ROWS: { key: keyof LayerVisibility; icon: LucideIcon; titleKey: string }[]
 ];
 
 /**
- * Panneau de bascule des couches (phase 7) : pas une feuille à la EclipseCircumstancesSheet/
- * ObjectSelectionSheet (trop pour 5 réglages), juste une petite carte flottante ancrée sous le bouton
- * qui l'ouvre, avec un fond transparent plein écran DERRIÈRE elle pour se fermer au tap en dehors
- * (pattern RN classique : la carte, rendue après/par-dessus, capte ses propres taps en priorité).
+ * Panneau de bascule des couches (phase 7), en grille d'icônes façon Stellarium (retour utilisateur) :
+ * chaque bouton est son propre toggle (icône + libellé blancs à pleine opacité quand activé, opacité
+ * réduite quand désactivé), plus de liste de lignes à SwitchButton séparé. Fond transparent plein
+ * écran DERRIÈRE la carte pour se fermer au tap en dehors (la carte, rendue après/par-dessus, capte
+ * ses propres taps en priorité).
  */
 const LayerSettingsPanel = ({ visible, layerVisibility, onToggle, onClose, top }: LayerSettingsPanelProps) => {
   const { t } = useTranslation("explore");
@@ -36,15 +36,20 @@ const LayerSettingsPanel = ({ visible, layerVisibility, onToggle, onClose, top }
     <>
       <TouchableOpacity style={styles.backdrop} activeOpacity={1} onPress={onClose} />
       <View style={[styles.card, { top }]}>
-        {ROWS.map((row, index) => (
-          <View key={row.key} style={[styles.row, index < ROWS.length - 1 && styles.row.withBorder]}>
-            <View style={styles.row.content}>
-              <row.icon size={16} color={DARK_GLASS_ICON} />
-              <Text style={styles.row.content.title}>{t(row.titleKey)}</Text>
-            </View>
-            <SwitchButton isEnabled={layerVisibility[row.key]} onToggle={() => onToggle(row.key)} />
-          </View>
-        ))}
+        {ROWS.map((row) => {
+          const active = layerVisibility[row.key];
+          return (
+            <TouchableOpacity
+              key={row.key}
+              style={[styles.item, !active && styles.item.inactive]}
+              activeOpacity={0.7}
+              onPress={() => onToggle(row.key)}
+            >
+              <row.icon size={22} color={DARK_GLASS_ICON_ACTIVE} />
+              <Text style={styles.item.title}>{t(row.titleKey)}</Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
     </>
   );

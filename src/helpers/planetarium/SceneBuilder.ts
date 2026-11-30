@@ -12,12 +12,15 @@ import { listObjects } from "../api/catalog/objects";
 import type { CatalogObjectSummary } from "../../types/catalog/CatalogObject";
 import { CameraController } from "./core/CameraController";
 import { raDecToVec3 } from "./utils/coordinates";
+import { loadBitmapFont } from "./utils/BitmapText";
 import { createGroundLayer } from "./layers/GroundLayer";
 import { createAtmosphereLayer, updateAtmosphere } from "./layers/AtmosphereLayer";
 import { createStarsLayer } from "./layers/StarsLayer";
 import { createDsoLayer } from "./layers/DsoLayer";
-import { createConstellationLines, getConstellationLabelDefinitions, type ConstellationLabelDefinition } from "./layers/ConstellationsLayer";
+import { createConstellationLabels, createConstellationLines } from "./layers/ConstellationsLayer";
 import { createGridLayer, orientAzGridToHorizon, type GridLayerResult } from "./layers/GridLayer";
+import { GridLabelsLayer } from "./layers/GridLabelsLayer";
+import { createCompassLayer, updateCompassPositions } from "./layers/CompassLayer";
 import { computeSolarSystemSnapshot, createSolarSystemLayer } from "./layers/SolarSystemLayer";
 
 // Limite de magnitude des étoiles chargées (phase 1) : ~1700 étoiles de tout le ciel, une seule
@@ -47,15 +50,15 @@ export type SceneRefs = {
   stars: CatalogObjectSummary[];
   dsoObjects: CatalogObjectSummary[];
   constellationLines: THREE.Group;
+  constellationLabels: THREE.Group;
   eqGrid: THREE.Group;
   azGrid: THREE.Group;
+  gridLabels: GridLabelsLayer;
+  compass: THREE.Group;
   solarSystem: THREE.Points;
   zenithVec: THREE.Vector3;
   glViewWidth: number;
   glViewHeight: number;
-  // Statique (ne dépend pas de la date) — calculé une seule fois ici, projeté à l'écran à chaque
-  // tick d'éphéméride throttlé par ExploreScreen.
-  constellationLabelDefinitions: ConstellationLabelDefinition[];
 };
 
 const fetchStars = async (): Promise<CatalogObjectSummary[]> => {
@@ -100,7 +103,9 @@ export const buildScene = async (
   const atmosphere = createAtmosphereLayer({ ra: sunCoord.ra, dec: sunCoord.dec, altitudeDeg: sunHorizontal.alt });
   scene.add(atmosphere);
 
-  const [stars, dsoObjects] = await Promise.all([fetchStars(), fetchDso()]);
+  // Chargée en parallèle des requêtes catalogue : le texte bitmap (grille/constellations/boussole,
+  // voir utils/BitmapText.ts) a besoin de cet atlas avant de construire le moindre mesh de texte.
+  const [stars, dsoObjects, font] = await Promise.all([fetchStars(), fetchDso(), loadBitmapFont()]);
   const starsCloud = createStarsLayer(stars);
   scene.add(starsCloud);
 
@@ -111,12 +116,20 @@ export const buildScene = async (
 
   const constellationLines = createConstellationLines();
   scene.add(constellationLines);
-  const constellationLabelDefinitions = getConstellationLabelDefinitions();
+  const constellationLabels = createConstellationLabels(font);
+  scene.add(constellationLabels);
 
   const { eqGrid, azGrid }: GridLayerResult = createGridLayer();
   orientAzGridToHorizon(azGrid, observer, date);
   scene.add(eqGrid);
   scene.add(azGrid);
+
+  const gridLabels = new GridLabelsLayer(font);
+  scene.add(gridLabels.eqLabelsGroup, gridLabels.azLabelsGroup);
+
+  const compass = createCompassLayer(font);
+  updateCompassPositions(compass, observer, date);
+  scene.add(compass);
 
   const solarSystemSnapshot = computeSolarSystemSnapshot(date, observer);
   const solarSystem = createSolarSystemLayer(solarSystemSnapshot);
@@ -137,12 +150,14 @@ export const buildScene = async (
     stars,
     dsoObjects,
     constellationLines,
+    constellationLabels,
     eqGrid,
     azGrid,
+    gridLabels,
+    compass,
     solarSystem,
     zenithVec,
     glViewWidth,
     glViewHeight,
-    constellationLabelDefinitions,
   };
 };

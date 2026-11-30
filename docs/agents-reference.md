@@ -3,7 +3,7 @@
 Point d'entrée pour un agent qui intervient sur ce dépôt : état du projet, conventions, pièges connus
 et, en détail, le rendu 3D de la Lune (`MoonPhase`) et les calculs astronomiques associés.
 
-- **État décrit** : 30 novembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
+- **État décrit** : 1 décembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
   avant de te fier à un détail d'ici : ce document peut avoir pris du retard.
 - **Langue** : le code est commenté en français, et l'utilisateur échange en français. Garde ces deux usages.
 - **Contenu versionné** : ce fichier est commité. N'y ajoute jamais de secret, de valeur du `.env`, d'URL
@@ -687,15 +687,24 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   plus proche** (`selection/ObjectPicker.ts`) — plus simple et robuste qu'un seuil de raycast en unités
   monde à recalibrer sans arrêt, vu que la taille affichée des points varie avec le FOV (`uFovScale`).
   Priorité planète/Soleil/Lune > étoile > DSO, un rayon de tolérance par catégorie.
-- **Étiquettes 2D (constellations, boussole, noms du système solaire, coordonnées de grille) en
-  recouvrement `<Text>` React Native**, pas un système de police bitmap en mesh 3D (contrairement à
-  `main`) : plus simple, plus net, réutilise les polices déjà chargées. Reprojetées à CHAQUE frame (une
-  simple multiplication de matrice, peu coûteuse), mais seul leur CONTENU (pas leur position) est
-  recalculé au rythme throttlé de l'éphéméride, via un détecteur `cameraMoved` qui évite de redéclencher
-  un rendu React à 60 fps quand la caméra est immobile. **Piège résolu :** le sentinel « pas encore
-  calculé » de ce détecteur doit être `Infinity`, pas `NaN` — `Math.abs(x − NaN)` vaut `NaN`, et
-  `NaN > seuil` est TOUJOURS faux, donc la condition « la caméra a bougé » ne devenait jamais vraie et
-  aucune étiquette ne s'affichait jamais, même à la première frame.
+- **Étiquettes 2D (constellations, boussole, coordonnées de grille) : texte bitmap 3D DANS la scène
+  GL, pas un recouvrement `<Text>` React Native** — exactement le mécanisme de `main`
+  (`utils/BitmapText.ts`, atlas de police pré-généré `assets/images/textures/font-atlas.png` +
+  `assets/data/font-metrics.json`, porté tel quel). Chaque étiquette est un `THREE.Mesh` ; sa mise à
+  jour par frame (`ConstellationsLayer.updateConstellationLabelSizes`, `GridLabelsLayer.update`,
+  `CompassLayer.updateCompassBillboard`) n'est qu'une écriture de quaternion/échelle/visibilité sur un
+  mesh déjà construit, sans passer par React. **Historique :** un premier essai en recouvrement
+  `<Text>` React Native (plus simple à écrire) saccadait fortement pendant un pan/pinch — un `setState`
+  par frame pour ~90 `<Text>` sature le thread JS, surtout visible quand un panneau était ouvert en même
+  temps (retour utilisateur, qui a demandé de reproduire le mécanisme de `main`, "parfait" sur ce
+  point). L'atlas de police est ASCII pur (ni accents, ni `°`) : les coordonnées de grille s'affichent
+  donc en entier signé (`+40`, pas `+40°`) et en heures sidérales `Xh`/`XhYm` pour l'ascension droite,
+  comme sur `main`. Les noms Soleil/Lune/planètes restent les SEULS en recouvrement `<Text>` React
+  (traduits, potentiellement accentués comme "Vénus") — au plus 9 éléments, rafraîchis à 30 fps
+  (`LABEL_REFRESH_INTERVAL_MS`) via le même détecteur `cameraMoved` qu'avant. **Piège résolu :** le
+  sentinel « pas encore calculé » de ce détecteur doit être `Infinity`, pas `NaN` — `Math.abs(x − NaN)`
+  vaut `NaN`, et `NaN > seuil` est TOUJOURS faux, donc la condition « la caméra a bougé » ne devenait
+  jamais vraie et aucune étiquette ne s'affichait jamais, même à la première frame.
 - **Marqueur de sélection animé via une `SharedValue` Reanimated, pas un `useState`**
   (`SelectionMarker.tsx`) : à 60 fps tant qu'un objet est sélectionné (pour suivre un corps du système
   solaire qui bouge), un `setState` React fait repasser par le pont JS↔UI à chaque frame, perçu comme un
@@ -728,12 +737,18 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   est toujours centré à l'écran (la direction de visée sert de « viseur »), mis à l'échelle en direct
   avec le zoom via un `transform: scale` piloté par une `SharedValue` — pas un recalcul de
   `width`/`height` à chaque frame, plus coûteux (propriétés de mise en page, pas seulement de rendu).
-- **Coordonnées de grille en bordure d'écran** (`utils/gridEdgeLabels.ts`) : pour chaque ligne de grille
-  équatoriale/azimutale, un seul point d'ancrage (le plus proche d'un bord parmi un sous-échantillon de
-  ses points), étiqueté avec sa vraie valeur. Astuce : les points de géométrie d'une ligne sont dans le
-  repère LOCAL du groupe (avant toute rotation) — `vec3ToRaDec` s'y applique directement pour retrouver
-  RA/Dec (grille équatoriale, repère local = repère monde) ou Az/Alt (grille azimutale, construite avec
-  la même convention), sans avoir besoin d'inverser la matrice de rotation du groupe.
+- **Coordonnées de grille en bordure d'écran** (`layers/GridLabelsLayer.ts`, porté depuis `main`) :
+  contrairement à l'ancien `utils/gridEdgeLabels.ts` (supprimé, un seul point d'ancrage par ligne), un
+  mesh d'étiquette par traversée réelle de bord d'écran — une parallèle qui sort à gauche ET à droite
+  obtient deux étiquettes avec la même valeur, comme sur Stellarium/`main`. Pool fixe de meshes
+  pré-construits (17 déclinaisons/altitudes × 2 emplacements, 36 ascensions droites, 36 azimuts),
+  `.visible` basculé par frame plutôt que recréés — zéro allocation dans la boucle de rendu. La grille
+  est restée à son pas d'origine (10°, `GridLayer.ts`) : la densité visuelle vient du nombre
+  d'étiquettes par ligne, pas d'un pas plus fin. Couleur ambre pour la grille azimutale (au lieu de
+  violet) et bleu clair pour l'équatoriale, par analogie avec Stellarium (retour utilisateur).
+  `vec3ToRaDec` s'applique directement aux points de croisement (déjà en coordonnées MONDE, calculés
+  pendant la détection de traversée, contrairement à l'ancienne implémentation qui lisait la géométrie
+  LOCALE de chaque ligne).
 - **UI des menus : style « verre sombre » repris de `main`** (fond noir translucide, bordure blanche
   fine, icônes blanches à opacité réduite — `src/helpers/planetarium/utils/darkGlass.ts`), pas le style
   clair/accent du reste de l'app : ces menus flottent au-dessus du ciel nocturne. Boutons carrés
@@ -745,6 +760,18 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   couche qui affecte aussi des étiquettes (constellations, coordonnées de grille) : force un recalcul
   immédiat (réinitialise le détecteur `cameraMoved` à son sentinel), sinon une couche désactivée à
   l'arrêt laisserait ses étiquettes affichées jusqu'au prochain geste.
+  - **UI en grille d'icônes façon Stellarium** (retour utilisateur) : chaque couche est un bouton
+    icône + libellé, pas une ligne à `SwitchButton` séparé — activé = blanc pleine opacité, désactivé
+    = opacité réduite (0.4) sur tout le bouton (icône + texte), pas de recoloration séparée des deux.
+  - **Un panneau flottant (calques ou champ) s'ouvre juste SOUS son bouton déclencheur**, pas à la
+    même hauteur que lui : son bouton reste seul visible (les boutons des autres outils sont masqués
+    tant qu'un panneau est ouvert, voir `floatingPanelOpen` dans `ExploreScreen.tsx`), mais si le
+    panneau démarre à la MÊME hauteur que ce bouton il le recouvre entièrement — le rendant
+    impossible à re-taper pour refermer (un tap dessus touchait en fait la grille elle-même). Chaque
+    bouton vit dans un `buttonSlot` de taille fixe (`ExploreScreen.styles.ts`) : les slots des
+    boutons masqués restent réservés (vides, pas retassés par flex), ce qui permet au bouton restant
+    de garder sa position exacte et au panneau de s'ancrer dessous via un simple décalage d'index
+    (`(index + 1) * (BUTTON_SIZE + BUTTON_GAP)`).
 - **Horloge de simulation :** ancre horloge murale/temps simulé (`{wallMs, simDate}`), lecture/pause
   sans dérive ni saccade, pas +/- heure/jour, retour à « maintenant » — voir §6 pour ce qui manque par
   rapport à `main`.
@@ -1251,6 +1278,21 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-01** — même commit — Planétarium 3D : les étiquettes de grille/constellations/boussole
+  migrées d'un recouvrement `<Text>` React Native (saccadé pendant un pan/pinch, surtout avec un
+  panneau ouvert, retour utilisateur) vers du texte bitmap 3D dans la scène GL, exactement le
+  mécanisme de `main` (nouveaux `utils/BitmapText.ts`, `layers/GridLabelsLayer.ts`,
+  `layers/CompassLayer.ts`, assets `font-atlas.png`/`font-metrics.json` portés depuis `main`) — plus
+  aucun `setState` React par frame pour ces trois catégories. Seuls les noms Soleil/Lune/planètes
+  restent en `<Text>` (atlas de police ASCII, incompatible avec des noms traduits accentués). Grille
+  remise à son pas de 10° ; chaque ligne peut désormais poser une étiquette à chaque traversée de bord
+  d'écran (pas une seule par ligne) — §2 Planétarium 3D.
+- **2026-12-01** — même commit — `LayerSettingsPanel` repensé en grille d'icônes façon Stellarium
+  (icône + libellé, opacité réduite si désactivé) au lieu d'une liste à `SwitchButton` ; grille
+  azimutale recolorée en ambre (au lieu de violet), par la même analogie. Corrige aussi un bug de
+  positionnement : un panneau flottant (calques/champ) démarrait à la même hauteur que son bouton
+  déclencheur (resté seul visible), qui se retrouvait entièrement recouvert et donc impossible à
+  re-taper pour refermer — le panneau s'ouvre maintenant juste sous ce bouton — §2 Planétarium 3D.
 - **2026-11-30** — même commit — Conjonctions : recherche de lieu par nom de ville, calquée sur
   celle des transits de satellites (recherche + recentrage de la carte, bouton `LocateFixed` plutôt
   qu'un lien texte) — §2.

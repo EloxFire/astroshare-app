@@ -1,6 +1,12 @@
 import { radius } from "../../../helpers/variables";
 import { DARK_GLASS_BG, DARK_GLASS_BORDER, DARK_GLASS_TEXT } from "../../../helpers/planetarium/utils/darkGlass";
 
+// 3 colonnes (comme le panneau de calques de Stellarium, retour utilisateur) : largeur de la carte
+// dérivée de la taille d'item plutôt que fixée en dur, pour que grille et carte restent cohérentes
+// si ITEM_SIZE change.
+const ITEM_SIZE = 70;
+const ITEM_GAP = 6;
+
 export const layerSettingsPanelStyles = {
   backdrop: {
     position: "absolute" as const,
@@ -13,37 +19,38 @@ export const layerSettingsPanelStyles = {
   card: {
     position: "absolute" as const,
     right: 16,
-    width: 230,
+    width: ITEM_SIZE * 3 + ITEM_GAP * 2 + 16,
     backgroundColor: DARK_GLASS_BG,
     borderRadius: radius.heroCard,
     borderWidth: 1,
     borderColor: DARK_GLASS_BORDER,
-    paddingHorizontal: 14,
-  },
-
-  row: {
+    padding: 8,
     display: "flex" as const,
     flexDirection: "row" as const,
-    alignItems: "center" as const,
-    justifyContent: "space-between" as const,
-    paddingVertical: 12,
+    flexWrap: "wrap" as const,
+    gap: ITEM_GAP,
+  },
 
-    withBorder: {
-      borderBottomWidth: 1,
-      borderBottomColor: DARK_GLASS_BORDER,
+  // Toggle = opacité du bloc entier (icône + libellé), pas une recoloration séparée des deux : même
+  // mécanique visuelle que le panneau de calques de Stellarium (référence utilisateur).
+  item: {
+    width: ITEM_SIZE,
+    paddingVertical: 10,
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    alignItems: "center" as const,
+    gap: 6,
+
+    inactive: {
+      opacity: 0.4,
     },
 
-    content: {
-      display: "flex" as const,
-      flexDirection: "row" as const,
-      alignItems: "center" as const,
-      gap: 10,
-
-      title: {
-        fontFamily: "DMMonoRegular",
-        fontSize: 13,
-        color: DARK_GLASS_TEXT,
-      },
+    title: {
+      fontFamily: "DMMonoRegular",
+      fontSize: 10,
+      lineHeight: 10 * 1.3,
+      color: DARK_GLASS_TEXT,
+      textAlign: "center" as const,
     },
   },
 };

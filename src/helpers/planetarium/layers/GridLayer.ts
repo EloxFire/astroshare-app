@@ -4,7 +4,11 @@ import { raDecToVec3 } from "../utils/coordinates";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
 
 const GRID_RADIUS = 1.4;
-const GRID_STEP_RAD = Math.PI / 18; // 10°
+// 10° — même pas que sur `main` (GridLabelsLayer.ts y suppose ce pas pour ses clés d'étiquette RA/
+// Dec/Az/Alt par multiples de 10). Les étiquettes de coordonnées (voir layers/GridLabelsLayer.ts)
+// sont maintenant du texte bitmap 3D positionné à CHAQUE traversée de bord d'écran (pas un seul
+// repère par ligne) : la densité perçue vient de là, pas d'un pas de grille plus fin.
+const GRID_STEP_RAD = Math.PI / 18;
 
 // Dessine un cercle (méridien ou parallèle) par rotation d'un vecteur "rayon" autour d'un axe —
 // matrice de rotation de Rodrigues à la main (pas de dépendance à l'objet Euler/Quaternion de
@@ -38,35 +42,25 @@ const drawCircle = (radius: THREE.Vector3, position: THREE.Vector3, rotationAxis
 // grille équatoriale, ce repère EST le repère monde (pas de réorientation nécessaire). Pour la
 // grille azimutale (voir orientAzGridToHorizon), le même repère sert de modèle local, réorienté en
 // tournant tout le groupe (pas en recalculant les points).
-const buildGrid = (color: number): THREE.Group => {
+const buildGrid = (color: number, opacity: number): THREE.Group => {
   const group = new THREE.Group();
-  const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.3 });
+  const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
 
-  // `isParallel` sur chaque ligne (voir utils/gridEdgeLabels.ts) : une fois projetée à l'écran, une
-  // ligne de parallèle (lat constante) s'étiquette avec sa latitude, une ligne de méridien avec la
-  // longitude DU POINT choisi comme ancrage (les points d'un même "méridien" tel que construit ici
-  // n'ont pas tous la même longitude — c'est un cercle complet passant par les 2 pôles, qui couvre en
-  // fait deux longitudes antipodales sur ses deux moitiés).
   for (let lat = -Math.PI / 2 + GRID_STEP_RAD; lat < Math.PI / 2; lat += GRID_STEP_RAD) {
-    const line = drawCircle(
-      new THREE.Vector3(GRID_RADIUS * Math.cos(lat), 0, 0),
-      new THREE.Vector3(0, 0, GRID_RADIUS * Math.sin(lat)),
-      new THREE.Vector3(0, 0, 1),
-      material
+    group.add(
+      drawCircle(
+        new THREE.Vector3(GRID_RADIUS * Math.cos(lat), 0, 0),
+        new THREE.Vector3(0, 0, GRID_RADIUS * Math.sin(lat)),
+        new THREE.Vector3(0, 0, 1),
+        material
+      )
     );
-    line.userData.isParallel = true;
-    group.add(line);
   }
 
   for (let lon = -Math.PI / 2; lon < Math.PI / 2; lon += GRID_STEP_RAD) {
-    const line = drawCircle(
-      new THREE.Vector3(0, 0, GRID_RADIUS),
-      new THREE.Vector3(0, 0, 0),
-      new THREE.Vector3(Math.cos(lon), Math.sin(lon), 0),
-      material
+    group.add(
+      drawCircle(new THREE.Vector3(0, 0, GRID_RADIUS), new THREE.Vector3(0, 0, 0), new THREE.Vector3(Math.cos(lon), Math.sin(lon), 0), material)
     );
-    line.userData.isParallel = false;
-    group.add(line);
   }
 
   return group;
@@ -75,12 +69,14 @@ const buildGrid = (color: number): THREE.Group => {
 export type GridLayerResult = { eqGrid: THREE.Group; azGrid: THREE.Group };
 
 export const createGridLayer = (): GridLayerResult => {
-  const eqGrid = buildGrid(0x4a90d9);
+  const eqGrid = buildGrid(0x4a90d9, 0.35);
   eqGrid.renderOrder = RENDER_ORDER.eqGrid;
   eqGrid.name = LAYER_NAMES.eqGrid;
   eqGrid.visible = false;
 
-  const azGrid = buildGrid(0x9d6ad9);
+  // Ambre/orangé (pas violet) : couleur de la grille azimutale par défaut dans Stellarium (retour
+  // utilisateur), qui la distingue visuellement de la grille équatoriale (bleue) sans légende séparée.
+  const azGrid = buildGrid(0xc8853f, 0.38);
   azGrid.renderOrder = RENDER_ORDER.azGrid;
   azGrid.name = LAYER_NAMES.azGrid;
   azGrid.visible = false;
