@@ -12,6 +12,8 @@
     "location": {
       "title": "Observing location",
       "unknown": "Unknown position",
+      "searching": "Searching...",
+      "searchPlaceholder": "Search for a city or tap the map",
       "chooseOnMap": "Choose a location on the map",
       "hideMap": "Hide the map",
       "useCurrent": "Back to my current position",

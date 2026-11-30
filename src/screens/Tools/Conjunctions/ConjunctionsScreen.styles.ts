@@ -5,6 +5,7 @@ export const conjunctionsScreenStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 8,
+    marginBottom: 20,
   },
 
   objectsRow: {
@@ -24,18 +25,6 @@ export const conjunctionsScreenStyles = {
       fontFamily: "ZTNatureBold",
       fontSize: 15,
       color: app_colors.primary.main,
-    },
-  },
-
-  locationActions: {
-    display: "flex" as const,
-    flexDirection: "row" as const,
-    gap: 16,
-
-    link: {
-      fontFamily: "DMMonoMedium",
-      fontSize: 12,
-      color: app_colors.accent.main,
     },
   },
 
@@ -89,6 +78,7 @@ export const conjunctionsScreenStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 10,
+    marginBottom: 20,
 
     item: {
       display: "flex" as const,

@@ -12,6 +12,8 @@
     "location": {
       "title": "Luogo di osservazione",
       "unknown": "Posizione sconosciuta",
+      "searching": "Ricerca in corso...",
+      "searchPlaceholder": "Cerca una città o tocca la mappa",
       "chooseOnMap": "Scegli un luogo sulla mappa",
       "hideMap": "Nascondi la mappa",
       "useCurrent": "Torna alla mia posizione attuale",

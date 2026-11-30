@@ -12,6 +12,8 @@
     "location": {
       "title": "Lieu d'observation",
       "unknown": "Position inconnue",
+      "searching": "Recherche en cours...",
+      "searchPlaceholder": "Chercher une ville ou cliquez sur la carte",
       "chooseOnMap": "Choisir un lieu sur la carte",
       "hideMap": "Masquer la carte",
       "useCurrent": "Revenir à ma position actuelle",
@@ -27,6 +29,10 @@
         "endTitle": "Date de fin",
         "done": "Valider"
       }
+    },
+    "results": {
+      "title": "Résultats",
+      "subtitle": "Conjonctions trouvées"
     },
     "maxSeparationLabel": "Séparation angulaire maximale (°)",
     "maxSeparationPlaceholder": "Ex : 5",
@@ -54,14 +60,14 @@
   },
   "list": {
     "cardSubtitle": "{{separation}}° de séparation · {{altitude}}° d'altitude",
-    "separationLabel": "séparation"
+    "separationLabel": "Séparation"
   },
   "details": {
     "screenTitle": "Conjonction",
     "notFound": "Impossible de recalculer cette conjonction.",
     "stats": {
-      "position": "azimut / altitude",
-      "time": "heure"
+      "position": "Azimut / altitude",
+      "time": "Heure"
     },
     "technical": {
       "title": "Détails techniques",

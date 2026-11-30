@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
-import { ActivityIndicator, InteractionManager, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useMemo, useRef, useState } from "react";
+import { ActivityIndicator, InteractionManager, KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 import dayjs from "dayjs";
-import { Info, MapPin } from "lucide-react-native";
+import { Info, LocateFixed, MapPin, Search } from "lucide-react-native";
 import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors } from "../../../helpers/variables";
 import { formatLocaleNumber } from "../../../helpers/format";
@@ -41,16 +41,22 @@ const DEFAULT_MAX_SEPARATION_DEG = "5";
 
 const ConjunctionsScreen = () => {
   const { t, i18n } = useTranslation("tools/conjunctions");
-  const { location, fetchLocation } = useLocation();
+  const { location, fetchLocation, searchLoading } = useLocation();
 
   const [objectA, setObjectA] = useState<CatalogObjectDetail | null>(null);
   const [objectB, setObjectB] = useState<CatalogObjectDetail | null>(null);
 
-  // Lieu choisi sur la carte pour cette recherche uniquement : jamais persisté, prime simplement sur
-  // la position effective de l'app tant qu'il est défini — même bloc que SatelliteTransitsScreen.
+  // Lieu choisi sur la carte (ou par recherche de ville) pour cette recherche uniquement : jamais
+  // persisté, prime simplement sur la position effective de l'app tant qu'il est défini — même bloc
+  // que SatelliteTransitsScreen.
   const [customLocation, setCustomLocation] = useState<GpsLocation | null>(null);
   const [customAltitudeInput, setCustomAltitudeInput] = useState<string>("");
   const [showMapPicker, setShowMapPicker] = useState(false);
+  const [citySearchQuery, setCitySearchQuery] = useState("");
+  // Recentre la carte après une recherche de ville ou un retour à la position courante :
+  // `initialRegion` de MapView n'agit qu'au tout premier rendu — même piège que StepOne/
+  // SatelliteTransitsScreen.
+  const mapRef = useRef<MapView>(null);
 
   const [startDate, setStartDate] = useState<Date>(() => new Date());
   const [endDate, setEndDate] = useState<Date>(() => dayjs().add(30, "day").toDate());
@@ -66,9 +72,11 @@ const ConjunctionsScreen = () => {
     return { ...customLocation, elevation: parsedAltitude != null && Number.isFinite(parsedAltitude) ? parsedAltitude : null };
   }, [customLocation, customAltitudeInput, location]);
 
-  const locationLabel = effectiveLocation
-    ? effectiveLocation.local_names?.[i18n.language] || effectiveLocation.name || `${effectiveLocation.latitude.toFixed(3)}, ${effectiveLocation.longitude.toFixed(3)}`
-    : t("screen.location.unknown");
+  const locationLabel = searchLoading
+    ? t("screen.location.searching")
+    : effectiveLocation
+      ? effectiveLocation.local_names?.[i18n.language] || effectiveLocation.name || `${effectiveLocation.latitude.toFixed(3)}, ${effectiveLocation.longitude.toFixed(3)}`
+      : t("screen.location.unknown");
 
   const maxSeparationDeg = parseFloat(maxSeparationInput);
   const canSearch = !!effectiveLocation && !!objectA && !!objectB && Number.isFinite(maxSeparationDeg) && maxSeparationDeg > 0;
@@ -81,9 +89,37 @@ const ConjunctionsScreen = () => {
     setCustomAltitudeInput("");
   };
 
+  // Recherche par nom de ville (fetchLocation distingue déjà "lat::lon" d'un nom libre, voir
+  // handleMapPress ci-dessus) : ne touche rien si la ville est introuvable, pour ne pas effacer un
+  // lieu déjà choisi sur une faute de frappe.
+  const handleSearchCity = async () => {
+    const query = citySearchQuery.trim();
+    if (!query) return;
+    const locationData = await fetchLocation(query);
+    if (locationData) {
+      setCustomLocation(locationData);
+      setCustomAltitudeInput("");
+      mapRef.current?.animateToRegion({
+        latitude: locationData.latitude,
+        longitude: locationData.longitude,
+        latitudeDelta: 0.5,
+        longitudeDelta: 0.5,
+      }, 1000);
+    }
+  };
+
   const handleUseCurrentLocation = () => {
     setCustomLocation(null);
     setCustomAltitudeInput("");
+    setCitySearchQuery("");
+    if (location) {
+      mapRef.current?.animateToRegion({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        latitudeDelta: 0.5,
+        longitudeDelta: 0.5,
+      }, 1000);
+    }
   };
 
   const runSearch = (mode: SearchMode) => {
@@ -176,58 +212,55 @@ const ConjunctionsScreen = () => {
             </View>
 
             <View style={conjunctionsScreenStyles.section}>
-              <SectionHeader title={t("screen.location.title")} />
+              <SectionHeader title={t("screen.location.title")} subtitle={locationLabel} />
 
-              <View style={conjunctionsScreenStyles.locationSummary}>
-                <MapPin size={16} color={app_colors.accent.main} />
-                <Text style={conjunctionsScreenStyles.locationSummary.text}>{locationLabel}</Text>
+              <InputWithIcon
+                fill
+                icon={Search}
+                placeholder={t("screen.location.searchPlaceholder")}
+                value={citySearchQuery}
+                onChangeText={setCitySearchQuery}
+                action={handleSearchCity}
+              />
+
+              <View style={conjunctionsScreenStyles.mapContainer}>
+                <MapView
+                  ref={mapRef}
+                  style={conjunctionsScreenStyles.mapContainer.map}
+                  provider={PROVIDER_GOOGLE}
+                  initialRegion={{
+                    latitude: effectiveLocation?.latitude ?? 48.856724859667835,
+                    longitude: effectiveLocation?.longitude ?? 2.349875271320343,
+                    latitudeDelta: 0.5,
+                    longitudeDelta: 0.5,
+                  }}
+                  mapType="standard"
+                  onPress={handleMapPress}
+                  rotateEnabled={false}
+                >
+                  {effectiveLocation && (
+                    <MapTargetMarker coordinate={{ latitude: effectiveLocation.latitude, longitude: effectiveLocation.longitude }} />
+                  )}
+                </MapView>
               </View>
 
-              <View style={conjunctionsScreenStyles.locationActions}>
-                <TouchableOpacity onPress={() => setShowMapPicker((visible) => !visible)}>
-                  <Text style={conjunctionsScreenStyles.locationActions.link}>
-                    {showMapPicker ? t("screen.location.hideMap") : t("screen.location.chooseOnMap")}
-                  </Text>
-                </TouchableOpacity>
-                {customLocation && (
-                  <TouchableOpacity onPress={handleUseCurrentLocation}>
-                    <Text style={conjunctionsScreenStyles.locationActions.link}>{t("screen.location.useCurrent")}</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
+              <InputWithIcon
+                fill
+                label={t("screen.location.altitudeLabel")}
+                placeholder={t("screen.location.altitudePlaceholder")}
+                value={customAltitudeInput}
+                onChangeText={setCustomAltitudeInput}
+                action={() => {}}
+                keyboardType="numeric"
+              />
 
-              {showMapPicker && (
-                <>
-                  <View style={conjunctionsScreenStyles.mapContainer}>
-                    <MapView
-                      style={conjunctionsScreenStyles.mapContainer.map}
-                      provider={PROVIDER_GOOGLE}
-                      initialRegion={{
-                        latitude: effectiveLocation?.latitude ?? 48.856724859667835,
-                        longitude: effectiveLocation?.longitude ?? 2.349875271320343,
-                        latitudeDelta: 0.5,
-                        longitudeDelta: 0.5,
-                      }}
-                      mapType="standard"
-                      onPress={handleMapPress}
-                      rotateEnabled={false}
-                    >
-                      {effectiveLocation && (
-                        <MapTargetMarker coordinate={{ latitude: effectiveLocation.latitude, longitude: effectiveLocation.longitude }} />
-                      )}
-                    </MapView>
-                  </View>
-
-                  <InputWithIcon
-                    fill
-                    label={t("screen.location.altitudeLabel")}
-                    placeholder={t("screen.location.altitudePlaceholder")}
-                    value={customAltitudeInput}
-                    onChangeText={setCustomAltitudeInput}
-                    action={() => {}}
-                    keyboardType="numeric"
-                  />
-                </>
+              {customLocation && (
+                <Button
+                  disabled={!effectiveLocation}
+                  icon={LocateFixed}
+                  label={t("screen.location.useCurrent")}
+                  onPress={handleUseCurrentLocation}
+                />
               )}
             </View>
 
@@ -262,19 +295,20 @@ const ConjunctionsScreen = () => {
                 disabled={!canSearch || isSearching}
                 loading={searchMode === "range" && isSearching}
               />
+              <View style={conjunctionsScreenStyles.section}>
+                <Button
+                  label={t("screen.findNext.button")}
+                  variant="info"
+                  onPress={() => runSearch("next")}
+                  disabled={!canSearch || isSearching}
+                  loading={searchMode === "next" && isSearching}
+                />
+                <Text style={conjunctionsScreenStyles.disclaimer}>{t("screen.findNext.disclaimer")}</Text>
+              </View>
             </View>
 
-            <View style={conjunctionsScreenStyles.section}>
-              <Button
-                label={t("screen.findNext.button")}
-                variant="info"
-                onPress={() => runSearch("next")}
-                disabled={!canSearch || isSearching}
-                loading={searchMode === "next" && isSearching}
-              />
-              <Text style={conjunctionsScreenStyles.disclaimer}>{t("screen.findNext.disclaimer")}</Text>
-            </View>
 
+            <SectionHeader title={t("screen.results.title")} />
             {
               isSearching ? (
                 <ActivityIndicator size="large" color={app_colors.accent.main} style={conjunctionsScreenStyles.loader} />
@@ -286,26 +320,7 @@ const ConjunctionsScreen = () => {
                   </Text>
                 </View>
               ) : conjunctions === null ? (
-                <View style={conjunctionsScreenStyles.section}>
-                  <InfoCard icon={Info} title={t("screen.explanation.whatTitle")} description={t("screen.explanation.whatDescription")} />
-
-                  <SectionHeader title={t("screen.explanation.paramsTitle")} />
-                  <View style={conjunctionsScreenStyles.explanationCard}>
-                    {([
-                      ["separation", "list.separationLabel"],
-                      ["position", "details.stats.position"],
-                      ["time", "details.stats.time"],
-                    ] as const).map(([paramKey, titleKey], index) => (
-                      <View
-                        key={paramKey}
-                        style={[conjunctionsScreenStyles.explanationCard.item, index < 2 && conjunctionsScreenStyles.explanationCard.item.withBorder]}
-                      >
-                        <Text style={conjunctionsScreenStyles.explanationCard.item.title}>{t(titleKey)}</Text>
-                        <Text style={conjunctionsScreenStyles.explanationCard.item.description}>{t(`screen.explanation.params.${paramKey}`)}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </View>
+                <Text style={conjunctionsScreenStyles.emptyState}>{t("screen.empty")}</Text>
               ) : conjunctions.length > 0 && objectA && objectB ? (
                 <View style={conjunctionsScreenStyles.list}>
                   {conjunctions.map((conjunction) => (
@@ -324,6 +339,29 @@ const ConjunctionsScreen = () => {
                 </Text>
               )
             }
+
+            <View style={conjunctionsScreenStyles.section}>
+              <View style={{marginVertical: 20,}}>
+                <InfoCard icon={Info} title={t("screen.explanation.whatTitle")} description={t("screen.explanation.whatDescription")} />
+              </View>
+
+              <SectionHeader title={t("screen.explanation.paramsTitle")} />
+              <View style={conjunctionsScreenStyles.explanationCard}>
+                {([
+                  ["separation", "list.separationLabel"],
+                  ["position", "details.stats.position"],
+                  ["time", "details.stats.time"],
+                ] as const).map(([paramKey, titleKey], index) => (
+                  <View
+                    key={paramKey}
+                    style={[conjunctionsScreenStyles.explanationCard.item, index < 2 && conjunctionsScreenStyles.explanationCard.item.withBorder]}
+                  >
+                    <Text style={conjunctionsScreenStyles.explanationCard.item.title}>{t(titleKey)}</Text>
+                    <Text style={conjunctionsScreenStyles.explanationCard.item.description}>{t(`screen.explanation.params.${paramKey}`)}</Text>
+                  </View>
+                ))}
+              </View>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
