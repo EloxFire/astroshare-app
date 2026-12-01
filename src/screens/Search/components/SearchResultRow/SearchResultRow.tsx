@@ -1,9 +1,8 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { app_colors } from "../../../../helpers/variables";
 import { formatLocaleNumber } from "../../../../helpers/format";
 import { getCatalogObjectSubtitle, getCatalogObjectTitle } from "../../../../helpers/journal/sessions";
-import { getCatalogObjectIcon } from "../../../../helpers/catalog/categoryIcon";
+import CatalogObjectIcon from "../../../../components/CatalogObjectIcon/CatalogObjectIcon";
 import type { CatalogObjectSummary } from "../../../../types/catalog/CatalogObject";
 import { searchResultRowStyles } from "./SearchResultRow.styles";
 
@@ -21,13 +20,10 @@ interface SearchResultRowProps {
  */
 const SearchResultRow = ({ object, onPress, withBorder = false }: SearchResultRowProps) => {
   const { t, i18n } = useTranslation("search");
-  const Icon = getCatalogObjectIcon(object.category);
 
   return (
     <TouchableOpacity style={[searchResultRowStyles.row, withBorder && searchResultRowStyles.row.withBorder]} onPress={onPress}>
-      <View style={searchResultRowStyles.row.pictogram}>
-        <Icon size={18} color={app_colors.accent.main} />
-      </View>
+      <CatalogObjectIcon object={object} size={45} contentSize={36} />
 
       <View style={searchResultRowStyles.row.texts}>
         <Text style={searchResultRowStyles.row.texts.title} numberOfLines={1}>{getCatalogObjectTitle(object)}</Text>

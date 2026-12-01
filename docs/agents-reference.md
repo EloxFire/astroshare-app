@@ -176,6 +176,31 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   besoin de suivre un objet du catalogue dans le temps doit repartir de cette fonction plutôt que de
   réimplémenter le `switch` sur `ephemeris.body`.
 
+### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
+
+- `content.images` de la fiche complète est toujours vide côté API pour l'instant : une pastille
+  d'illustration bitmap (fond `primary.main`) sert de repli, un cran au-dessus du simple pictogramme
+  Lucide par catégorie (`categoryIcon.ts`, conservé comme repli final).
+- **Tout le mapping vit dans `catalogIllustrations.config.ts`** (le seul fichier à éditer pour changer
+  une image) : un registre d'images (`assets/images/catalog-icons/*.png`, toutes en 512×512 — une
+  image plus petite s'affiche floue une fois agrandie à 150px, déjà vu une fois) puis trois tables
+  couvrant exhaustivement les `(category, type)` réels de `/v3/objects` (vérifiés en direct avec
+  l'utilisateur), le système solaire par id catalogue stable (`SS-SUN`, `SS-SATURN`...) — `type` n'y
+  suffit pas, toutes les planètes partagent `type: "planet"` — et les comètes/astéroïdes en
+  préparation (`kind: "small_body"`, 0 objet au catalogue à ce jour). Une valeur `null` retombe sur le
+  pictogramme Lucide plutôt que d'afficher une image qui ne correspond pas.
+  `categoryIllustration.ts` ne fait que la résolution, sans aucune logique propre.
+- `CatalogObjectIcon` (`object`, `size`, `contentSize`, `backgroundColor?`) : le composant partagé,
+  utilisé par `SearchResultRow`, le héros de `ObjectDetailsScreen` (150px, affiché seulement si
+  `content.images.length === 0`), `ObjectSelectionSheet` (synthétise `{id, category: "solar_system"}`
+  depuis `SOLAR_SYSTEM_CATALOG_ID` tant que la fiche complète d'un corps du système solaire n'a pas
+  répondu), et `ConjunctionCard` (x2, badges qui se chevauchent). `ObjectPicker`/`IconButtonCard` n'en
+  a pas besoin : `IconButtonCard` a gagné une prop `badgeContent` générique à la place, pour ne pas
+  étendre son union `icon`/`date` à un troisième cas qu'un seul appelant utilise.
+- Lacunes connues (pas un oubli, juste pas encore d'image dédiée) : la Lune (`SS-MOON`), et la
+  catégorie `other` (`nova`/`other` — `other.png` existe mais est entièrement blanc, export à refaire
+  avant de le câbler).
+
 ### Suivi de satellites (`src/types/satellites/`, `src/helpers/api/satellites/`, `src/helpers/satellites/`)
 
 - **Routes :** `/v3/norad` (catalogue CelesTrak — liste paginée, recherche par id ou par nom partiel
@@ -1365,6 +1390,10 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-01** — même commit — Illustrations de catégorie (pastilles bitmap sur fond `primary.main`
+  en repli quand `content.images` est vide) câblées dans la recherche, la fiche objet, la sélection
+  du planétarium, les conjonctions et le sélecteur d'objet ; mapping `(category, type)`/id système
+  solaire centralisé dans `catalogIllustrations.config.ts` — §2 Illustrations de catégorie.
 - **2026-12-01** — même commit — Planétarium 3D : atlas de police bitmap régénéré en ZTNature-Bold
   (au lieu de Regular, plus lisible en petite taille sur le ciel) — §2 Planétarium 3D.
 - **2026-12-01** — même commit — Planétarium 3D : fichier de config centralisé

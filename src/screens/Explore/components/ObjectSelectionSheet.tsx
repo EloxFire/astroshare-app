@@ -7,7 +7,7 @@ import type { GeographicCoordinate } from "@observerly/astrometry";
 import EclipseCircumstancesSheet from "../../Tools/Eclipses/components/EclipseCircumstancesSheet/EclipseCircumstancesSheet";
 import ValueCard from "../../../components/cards/ValueCard/ValueCard";
 import AltitudeChart from "../../../components/charts/AltitudeChart/AltitudeChart";
-import { getCatalogObjectIcon } from "../../../helpers/catalog/categoryIcon";
+import CatalogObjectIcon from "../../../components/CatalogObjectIcon/CatalogObjectIcon";
 import { getCatalogObjectSubtitle } from "../../../helpers/journal/sessions";
 import { getObjectEquatorialCoordinateResolver } from "../../../helpers/catalog/objectEphemeris";
 import { getAltitudeCurve } from "../../../helpers/astrometry/altitude/altitudeCurve";
@@ -56,7 +56,10 @@ const ObjectSelectionSheet = ({ picked, detail, observer, minimized, onExpand, o
   const summary = detail ?? (picked.kind !== "solar_system" ? picked.object : undefined);
 
   const displayName = picked.kind === "solar_system" ? t(`explore:bodies.${picked.bodyId}`) : summary?.name ?? "";
-  const Icon = getCatalogObjectIcon(summary?.category ?? "solar_system");
+  // Avant que la fiche complète ne réponde, pour un corps du système solaire, seul l'id catalogue
+  // ("SS-*") est connu (voir catalogIdFor) — suffisant pour l'illustration (lookup par id, voir
+  // categoryIllustration.ts), kind/type n'y comptent pas pour cette catégorie.
+  const illustrationTarget = summary ?? { id: catalogIdFor(picked, detail), kind: "solar_system", category: "solar_system", type: "" };
   const categoryLabel = summary ? getCatalogObjectSubtitle(summary, t) : "";
 
   const altitudeData = useMemo(() => {
@@ -79,9 +82,7 @@ const ObjectSelectionSheet = ({ picked, detail, observer, minimized, onExpand, o
       bottomInset={bottomInset}
       header={
         <View style={styles.header}>
-          <View style={styles.header.iconBloc}>
-            <Icon size={18} color={app_colors.accent.main} />
-          </View>
+          <CatalogObjectIcon object={illustrationTarget} size={34} contentSize={26} />
           <View style={styles.header.textBloc}>
             <Text style={styles.header.textBloc.name} numberOfLines={1}>
               {displayName}

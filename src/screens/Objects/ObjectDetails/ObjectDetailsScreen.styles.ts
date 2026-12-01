@@ -18,6 +18,14 @@ export const objectDetailsScreenStyles = {
     overflow: "hidden" as const,
     paddingTop: 20,
 
+    // Illustration de catégorie (CatalogObjectIcon, 150px), centrée, tant qu'il n'y a pas de vraie
+    // photo (voir le commentaire plus haut) — le halo n'est qu'un cercle semi-transparent en plus
+    // derrière la pastille, pas de dégradé réel (overkill pour un simple accent décoratif).
+    illustration: {
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
+    },
+
     badgesRow: {
       display: "flex" as const,
       flexDirection: "row" as const,

@@ -1,4 +1,4 @@
-import { app_colors, radius } from "../../../../helpers/variables";
+import { app_colors } from "../../../../helpers/variables";
 
 export const searchResultRowStyles = {
   row: {
@@ -11,16 +11,6 @@ export const searchResultRowStyles = {
     withBorder: {
       borderBottomWidth: 1,
       borderBottomColor: app_colors.primary.light,
-    },
-
-    pictogram: {
-      width: 40,
-      height: 40,
-      borderRadius: radius.badge44,
-      backgroundColor: app_colors.accent.light,
-      display: "flex" as const,
-      alignItems: "center" as const,
-      justifyContent: "center" as const,
     },
 
     texts: {

@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { Text, View } from "react-native";
+import { Image, Text, View } from "react-native";
 import { Search } from "lucide-react-native";
 import { getObjectById } from "../../../../../helpers/api/catalog/objects";
 import { getCatalogObjectIcon } from "../../../../../helpers/catalog/categoryIcon";
+import { getCatalogObjectIllustration } from "../../../../../helpers/catalog/categoryIllustration";
 import { getCatalogObjectTitle } from "../../../../../helpers/journal/sessions";
+import { app_colors } from "../../../../../helpers/variables";
 import { useObjectSearch } from "../../../../../hooks/useObjectSearch";
 import { InputWithIcon } from "../../../../../components/inputs/InputWithIcon/InputWithIcon";
 import IconButtonCard from "../../../../../components/cards/IconButtonCard/IconButtonCard";
@@ -55,6 +57,13 @@ const ObjectPicker = ({ label, placeholder, changeLabel, selected, onSelect, onC
       {selected ? (
         <IconButtonCard
           icon={getCatalogObjectIcon(selected.category)}
+          badgeContent={
+            getCatalogObjectIllustration(selected) ? (
+              <Image source={getCatalogObjectIllustration(selected)!} style={{ width: 32, height: 32 }} resizeMode="contain" />
+            ) : undefined
+          }
+          badgeBackgroundColor={app_colors.primary.main}
+          badgeContentColor={app_colors.yellow.light}
           title={getCatalogObjectTitle(selected)}
           subtitle={changeLabel}
           selected

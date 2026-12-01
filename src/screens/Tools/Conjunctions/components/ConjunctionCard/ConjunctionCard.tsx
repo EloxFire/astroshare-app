@@ -1,9 +1,8 @@
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { app_colors } from "../../../../../helpers/variables";
 import { captitalizeFirstLetter, formatLocaleNumber } from "../../../../../helpers/format";
 import { useAppUnits } from "../../../../../hooks/useAppUnits";
-import { getCatalogObjectIcon } from "../../../../../helpers/catalog/categoryIcon";
+import CatalogObjectIcon from "../../../../../components/CatalogObjectIcon/CatalogObjectIcon";
 import { getCatalogObjectTitle } from "../../../../../helpers/journal/sessions";
 import type { Conjunction } from "../../../../../helpers/catalog/conjunctions";
 import type { CatalogObjectDetail } from "../../../../../types/catalog/CatalogObject";
@@ -20,18 +19,11 @@ const ConjunctionCard = ({ conjunction, objectA, objectB, onPress }: Conjunction
   const { t, i18n } = useTranslation("tools/conjunctions");
   const { formatDate } = useAppUnits();
 
-  const IconA = getCatalogObjectIcon(objectA.category);
-  const IconB = getCatalogObjectIcon(objectB.category);
-
   return (
     <TouchableOpacity style={conjunctionCardStyles.card} onPress={onPress}>
       <View style={conjunctionCardStyles.card.icons}>
-        <View style={conjunctionCardStyles.card.icons.badge}>
-          <IconA size={18} color={app_colors.accent.main} />
-        </View>
-        <View style={[conjunctionCardStyles.card.icons.badge, conjunctionCardStyles.card.icons.badge.overlap]}>
-          <IconB size={18} color={app_colors.accent.main} />
-        </View>
+        <CatalogObjectIcon object={objectA} size={36} contentSize={26} />
+        <CatalogObjectIcon object={objectB} size={36} contentSize={26} style={conjunctionCardStyles.card.icons.badge.overlap} />
       </View>
 
       <View style={conjunctionCardStyles.card.texts}>

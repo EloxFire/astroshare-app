@@ -1,5 +1,5 @@
 import { globalStyles } from "../../../../../helpers/globalStyles";
-import { app_colors, radius } from "../../../../../helpers/variables";
+import { app_colors } from "../../../../../helpers/variables";
 
 export const conjunctionCardStyles = {
   card: {
@@ -14,13 +14,6 @@ export const conjunctionCardStyles = {
       flexDirection: "row" as const,
 
       badge: {
-        width: 36,
-        height: 36,
-        borderRadius: radius.badge38,
-        backgroundColor: app_colors.accent.light,
-        alignItems: "center" as const,
-        justifyContent: "center" as const,
-
         // Le second badge chevauche légèrement le premier (même esprit qu'un groupe d'avatars) :
         // les deux objets d'une conjonction se rapprochent par définition, le picto le suggère.
         overlap: {

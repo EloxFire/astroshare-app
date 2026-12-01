@@ -10,7 +10,7 @@ import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors, withOpacity } from "../../../helpers/variables";
 import { formatLocaleNumber } from "../../../helpers/format";
 import { getObjectById } from "../../../helpers/api/catalog/objects";
-import { getCatalogObjectIcon } from "../../../helpers/catalog/categoryIcon";
+import CatalogObjectIcon from "../../../components/CatalogObjectIcon/CatalogObjectIcon";
 import { getObjectAngularSize } from "../../../helpers/fieldSimulator/objectAngularSize";
 import { formatAngularSizeLabel } from "../../../helpers/fieldSimulator/fieldOfView";
 import { getAltitudeCurve, findPreviousHorizonCrossing } from "../../../helpers/astrometry/altitude/altitudeCurve";
@@ -190,7 +190,6 @@ const ObjectDetailsScreen = () => {
 
   if (isLoading || !object) return null;
 
-  const Icon = getCatalogObjectIcon(object.category);
   const angularSize = getObjectAngularSize(object);
   // object.magnitude (catalogue) est parfois absent alors que la magnitude visuelle existe bien
   // côté photométrie (object.photometry.v, bande V de Johnson) : on s'y replie plutôt que de rater
@@ -243,6 +242,15 @@ const ObjectDetailsScreen = () => {
 
       <ScrollView>
         <View style={objectDetailsScreenStyles.heroHeader}>
+
+          {/* "Illustration de type" : affichée tant que content.images est vide côté API (toujours
+          le cas pour l'instant, voir le commentaire du style heroHeader) — à retirer du rendu, pas
+          du code, le jour où l'API fournit de vraies photos. */}
+          {object.content.images.length === 0 && (
+            <View style={objectDetailsScreenStyles.heroHeader.illustration}>
+              <CatalogObjectIcon object={object} size={150} contentSize={112} backgroundColor="transparent" />
+            </View>
+          )}
 
           <View style={objectDetailsScreenStyles.heroHeader.badgesRow}>
             <Badge
@@ -347,9 +355,9 @@ const ObjectDetailsScreen = () => {
             />
           </View>
 
-          <View>
+          <View style={{ marginTop: 20 }}>
             <SectionHeader title={t("technicalSheet")} />
-            <ListCard items={technicalItems}/>
+            <ListCard items={technicalItems} additionalContainerStyles={{marginTop: 10}} />
           </View>
         </View>
       </ScrollView>

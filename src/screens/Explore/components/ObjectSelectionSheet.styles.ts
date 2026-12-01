@@ -7,15 +7,6 @@ export const objectSelectionSheetStyles = {
     alignItems: "center" as const,
     gap: 10,
 
-    iconBloc: {
-      width: 34,
-      height: 34,
-      borderRadius: 17,
-      backgroundColor: app_colors.accent.light,
-      alignItems: "center" as const,
-      justifyContent: "center" as const,
-    },
-
     textBloc: {
       flex: 1,
 

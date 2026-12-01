@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { LucideIcon } from "lucide-react-native";
 import { app_colors } from "../../../helpers/variables";
@@ -12,6 +13,10 @@ type IconButtonCardBadgeProps =
   | { icon?: LucideIcon; date: Date };
 
 type IconButtonCardProps = IconButtonCardBadgeProps & {
+  // Contenu de pastille personnalisé (ex: illustration bitmap de catégorie catalogue via
+  // CatalogObjectIcon, voir ObjectPicker) — prioritaire sur `icon`/`date` quand fourni, pour éviter
+  // d'étendre IconButtonCardBadgeProps à un troisième cas alors que seul ce call-site en a besoin.
+  badgeContent?: ReactNode;
   title: string;
   subtitle?: string;
   // Couleurs de la pastille : fond, et couleur de l'icône ou du texte de la date (défaut : violet
@@ -39,6 +44,7 @@ type IconButtonCardProps = IconButtonCardBadgeProps & {
 const IconButtonCard = ({
   icon: Icon,
   date,
+  badgeContent,
   title,
   subtitle,
   badgeBackgroundColor = app_colors.accent.light,
@@ -52,6 +58,7 @@ const IconButtonCard = ({
   const { formatDate } = useAppUnits();
 
   const renderBadgeContent = () => {
+    if (badgeContent) return badgeContent;
     if (date) {
       const shown = formatDate(date);
       return (
