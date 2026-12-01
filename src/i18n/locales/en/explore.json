@@ -19,7 +19,10 @@
     "empty": "No results"
   },
   "layers": {
-    "constellations": "Constellations",
+    "constellationLines": "Constellation lines",
+    "constellationNames": "Constellation names",
+    "constellationBoundaries": "Constellation boundaries",
+    "constellationFocusMode": "Centred constellation",
     "eqGrid": "Equatorial grid",
     "azGrid": "Azimuthal grid",
     "ground": "Ground",

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { convertHorizontalToEquatorial, type GeographicCoordinate } from "@observerly/astrometry";
 import { raDecToVec3 } from "../utils/coordinates";
+import { PLANETARIUM_CONFIG } from "../planetariumConfig";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
 
 const GRID_RADIUS = 1.4;
@@ -42,9 +43,9 @@ const drawCircle = (radius: THREE.Vector3, position: THREE.Vector3, rotationAxis
 // grille équatoriale, ce repère EST le repère monde (pas de réorientation nécessaire). Pour la
 // grille azimutale (voir orientAzGridToHorizon), le même repère sert de modèle local, réorienté en
 // tournant tout le groupe (pas en recalculant les points).
-const buildGrid = (color: number, opacity: number): THREE.Group => {
+const buildGrid = (color: number, opacity: number, lineWidth: number): THREE.Group => {
   const group = new THREE.Group();
-  const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+  const material = new THREE.LineBasicMaterial({ color, transparent: true, opacity, linewidth: lineWidth });
 
   for (let lat = -Math.PI / 2 + GRID_STEP_RAD; lat < Math.PI / 2; lat += GRID_STEP_RAD) {
     group.add(
@@ -69,14 +70,16 @@ const buildGrid = (color: number, opacity: number): THREE.Group => {
 export type GridLayerResult = { eqGrid: THREE.Group; azGrid: THREE.Group };
 
 export const createGridLayer = (): GridLayerResult => {
-  const eqGrid = buildGrid(0x4a90d9, 0.35);
+  const eqConfig = PLANETARIUM_CONFIG.lines.equatorialGrid;
+  const eqGrid = buildGrid(eqConfig.color, eqConfig.opacity, eqConfig.lineWidth);
   eqGrid.renderOrder = RENDER_ORDER.eqGrid;
   eqGrid.name = LAYER_NAMES.eqGrid;
   eqGrid.visible = false;
 
   // Ambre/orangé (pas violet) : couleur de la grille azimutale par défaut dans Stellarium (retour
   // utilisateur), qui la distingue visuellement de la grille équatoriale (bleue) sans légende séparée.
-  const azGrid = buildGrid(0xc8853f, 0.38);
+  const azConfig = PLANETARIUM_CONFIG.lines.azimuthalGrid;
+  const azGrid = buildGrid(azConfig.color, azConfig.opacity, azConfig.lineWidth);
   azGrid.renderOrder = RENDER_ORDER.azGrid;
   azGrid.name = LAYER_NAMES.azGrid;
   azGrid.visible = false;

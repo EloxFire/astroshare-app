@@ -6,7 +6,9 @@ import {
   getSolarEquatorialCoordinate,
   type GeographicCoordinate,
 } from "@observerly/astrometry";
-import { raDecToVec3 } from "../utils/coordinates";
+import { getLocalTangentBasis, raDecToVec3 } from "../utils/coordinates";
+import { type BitmapFont, buildTextMesh, configuredLabelScale, foldToAsciiForBitmapFont } from "../utils/BitmapText";
+import { PLANETARIUM_CONFIG } from "../planetariumConfig";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
 import { app_colors } from "../../variables";
 
@@ -183,6 +185,96 @@ export const updateSolarSystemFovScale = (points: THREE.Points, currentFov: numb
 // `t` vient du namespace "explore" (voir ExploreScreen) — noms traduits, pas de dur-codage en
 // français (CLAUDE.md §i18n) comme c'était le cas avant la phase 5.
 export const getSolarSystemBodyLabel = (body: SolarSystemBodyId, t: TFunction): string => t(`bodies.${body}`);
+
+// Décalage "au-dessus" de chaque point (direction Nord tangente, voir getLocalTangentBasis) — en
+// unités monde, cohérent avec le rayon 10 du nuage de points ci-dessus (même ordre de grandeur que
+// `main`, qui décale ses étiquettes de 0.18 à 0.28 unité au-dessus de sphères de rayon ~0.1-0.14).
+const LABEL_OFFSET = 0.35;
+const LABEL_CONFIG = PLANETARIUM_CONFIG.labels.solarSystemName;
+
+// Étiquettes des noms Soleil/Lune/planètes en texte bitmap 3D (voir utils/BitmapText.ts), comme les
+// constellations/la grille/la boussole — remplace l'ancien recouvrement React Native (saccadé, voir
+// retour utilisateur). Seule exception à "texte bitmap partout" : ces noms sont TRADUITS (donc
+// potentiellement accentués, ex. "Vénus") alors que l'atlas de police est ASCII pur — on passe par
+// `foldToAsciiForBitmapFont` ("Vénus" → "Venus") plutôt que de perdre le texte entier à l'affichage.
+export const createSolarSystemLabels = (font: BitmapFont, t: TFunction): THREE.Group => {
+  const group = new THREE.Group();
+  group.name = LAYER_NAMES.solarSystemLabels;
+
+  SOLAR_SYSTEM_BODY_IDS.forEach((body) => {
+    const mesh = buildTextMesh(foldToAsciiForBitmapFont(getSolarSystemBodyLabel(body, t)), font.texture, font.metrics, {
+      color: LABEL_CONFIG.color,
+      opacity: LABEL_CONFIG.opacity,
+      pixelScale: LABEL_CONFIG.pixelScale,
+      maxWorldWidth: LABEL_CONFIG.maxWorldWidth,
+    });
+    mesh.renderOrder = RENDER_ORDER.labels;
+    mesh.visible = false;
+    mesh.userData.bodyId = body;
+    group.add(mesh);
+  });
+
+  return group;
+};
+
+// Reconstruit le texte d'UNE étiquette (géométrie + matériau, voir buildTextMesh — un mesh de texte
+// bitmap n'a pas de méthode "changer le texte", il faut le refaire) : appelé seulement au changement
+// de langue (voir ExploreScreen, un `useEffect` sur `i18n.language`), jamais par frame — contrairement
+// à la position/l'orientation, mises à jour en continu par les fonctions ci-dessous.
+export const rebuildSolarSystemLabelText = (group: THREE.Group, body: SolarSystemBodyId, font: BitmapFont, t: TFunction): void => {
+  const previous = group.children.find((child) => child.userData.bodyId === body) as THREE.Mesh | undefined;
+  if (!previous) return;
+
+  const next = buildTextMesh(foldToAsciiForBitmapFont(getSolarSystemBodyLabel(body, t)), font.texture, font.metrics, {
+    color: LABEL_CONFIG.color,
+    opacity: LABEL_CONFIG.opacity,
+    pixelScale: LABEL_CONFIG.pixelScale,
+    maxWorldWidth: LABEL_CONFIG.maxWorldWidth,
+  });
+  next.renderOrder = RENDER_ORDER.labels;
+  next.userData.bodyId = body;
+  next.visible = previous.visible;
+  next.position.copy(previous.position);
+  next.quaternion.copy(previous.quaternion);
+  next.scale.copy(previous.scale);
+
+  group.remove(previous);
+  previous.geometry.dispose();
+  (previous.material as THREE.Material).dispose();
+  group.add(next);
+};
+
+// Position de chaque étiquette (décalée au-dessus de son point) — ne dépend que du snapshot
+// (position RA/Dec à l'instant courant), recalculée au rythme throttlé de l'éphéméride comme le reste
+// du système solaire, PAS à chaque frame (contrairement au billboard ci-dessous).
+export const updateSolarSystemLabelPositions = (group: THREE.Group, snapshot: SolarSystemSnapshot): void => {
+  group.children.forEach((child) => {
+    const body = child.userData.bodyId as SolarSystemBodyId | undefined;
+    const coord = body ? snapshot[body] : undefined;
+    if (!coord) {
+      child.visible = false;
+      return;
+    }
+    const { north } = getLocalTangentBasis(coord.ra, coord.dec);
+    child.position.copy(raDecToVec3(coord.ra, coord.dec, 10)).addScaledVector(north, LABEL_OFFSET);
+  });
+};
+
+// Billboard + échelle invariante au zoom + filtrage sous l'horizon (toujours actif, pas conditionné
+// par la bascule "sol" — un nom de planète sous l'horizon ne doit jamais s'afficher, qu'on affiche le
+// sol ou non, contrairement aux étiquettes de constellation) — appelé à CHAQUE frame.
+export const updateSolarSystemLabelBillboard = (group: THREE.Group, camera: THREE.PerspectiveCamera, zenithVec: THREE.Vector3): void => {
+  const zenith = zenithVec.clone().normalize();
+  const fovScale = configuredLabelScale(camera, LABEL_CONFIG);
+
+  group.children.forEach((child) => {
+    const body = child.userData.bodyId as SolarSystemBodyId | undefined;
+    if (!body) return;
+    child.quaternion.copy(camera.quaternion);
+    child.scale.setScalar(fovScale);
+    child.visible = child.position.clone().normalize().dot(zenith) >= 0;
+  });
+};
 
 export const disposeSolarSystemLayer = (points: THREE.Points): void => {
   points.geometry.dispose();

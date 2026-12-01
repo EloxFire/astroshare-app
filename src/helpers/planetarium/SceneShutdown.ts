@@ -1,6 +1,8 @@
 import * as THREE from "three";
+import { disposeBackgroundLayer } from "./layers/BackgroundLayer";
 import { disposeStarsLayer } from "./layers/StarsLayer";
 import { disposeDsoLayer } from "./layers/DsoLayer";
+import { disposeDsoOutlineLayer } from "./layers/DsoOutlineLayer";
 import { disposeSolarSystemLayer } from "./layers/SolarSystemLayer";
 import type { SceneRefs } from "./SceneBuilder";
 
@@ -44,16 +46,21 @@ const disposeLabelGroup = (group: THREE.Group): void => {
 // À appeler au démontage de l'écran : sans ça, chaque passage sur le planétarium fuit de la mémoire
 // GPU (géométries/matériaux/textures du contexte GL précédent jamais libérés).
 export const shutdownScene = (refs: SceneRefs): void => {
+  disposeBackgroundLayer(refs.background);
   disposeStarsLayer(refs.starsCloud);
   disposeDsoLayer(refs.dsoCloud);
+  disposeDsoOutlineLayer(refs.dsoOutlines);
   disposeSolarSystemLayer(refs.solarSystem);
   disposeMesh(refs.ground);
   disposeMesh(refs.atmosphere);
   disposeLineGroup(refs.constellationLines);
+  disposeLineGroup(refs.constellationBoundaries);
+  refs.focusedConstellation.dispose();
   disposeLineGroup(refs.eqGrid);
   disposeLineGroup(refs.azGrid);
   disposeLabelGroup(refs.constellationLabels);
   disposeLabelGroup(refs.gridLabels.eqLabelsGroup);
   disposeLabelGroup(refs.gridLabels.azLabelsGroup);
   disposeLabelGroup(refs.compass);
+  disposeLabelGroup(refs.solarSystemLabels);
 };

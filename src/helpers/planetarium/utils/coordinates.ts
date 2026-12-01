@@ -18,6 +18,21 @@ export const vec3ToRaDec = (v: THREE.Vector3): { ra: number; dec: number } => {
   return { ra, dec };
 };
 
+// Base tangente locale (Nord/Est) à la sphère céleste en un point RA/Dec donné — dérivée des
+// dérivées partielles de `raDecToVec3` (∂/∂ra → Est, direction d'ascension droite croissante ;
+// ∂/∂dec → Nord, direction de déclinaison croissante), pas d'un produit vectoriel avec le pôle (évite
+// la dégénérescence près des pôles pour ce qui est de l'ORIENTATION — reste malgré tout dégénéré
+// pile aux pôles, où RA n'est plus défini). Sert à décaler une étiquette "au-dessus" de son objet
+// (système solaire) ou à orienter l'ellipse d'un DSO selon son angle de position (mesuré depuis le
+// Nord vers l'Est, convention astronomique standard).
+export const getLocalTangentBasis = (raDeg: number, decDeg: number): { east: THREE.Vector3; north: THREE.Vector3 } => {
+  const ra = raDeg * DEG2RAD;
+  const dec = decDeg * DEG2RAD;
+  const east = new THREE.Vector3(-Math.sin(ra) * Math.cos(dec), Math.cos(ra) * Math.cos(dec), 0).normalize();
+  const north = new THREE.Vector3(-Math.cos(ra) * Math.sin(dec), -Math.sin(ra) * Math.sin(dec), Math.cos(dec)).normalize();
+  return { east, north };
+};
+
 // Vecteur "haut" de la caméra pour une direction de visée donnée : avec un zénith local fourni
 // (cas normal), l'horizon reste visuellement horizontal quelle que soit la direction regardée —
 // sans zénith, replie sur le pôle céleste nord. `prevUp` (optionnel, up de la frame précédente) sert

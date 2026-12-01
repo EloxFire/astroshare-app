@@ -49,5 +49,8 @@ yarn-error.*
 
 #Alternate script
 *.py
+# Script de maintenance versionné (régénère l'atlas de police bitmap du planétarium) — pas un script
+# "alternate" ponctuel, voir scripts/generate-planetarium-font-atlas.py.
+!scripts/generate-planetarium-font-atlas.py
 
 .android.view.Choreographer.swp

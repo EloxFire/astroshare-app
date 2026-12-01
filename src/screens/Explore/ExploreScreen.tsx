@@ -21,20 +21,25 @@ import { getObjectById } from "../../helpers/api/catalog/objects";
 import type { CatalogObjectDetail } from "../../types/catalog/CatalogObject";
 import { buildScene, type SceneRefs } from "../../helpers/planetarium/SceneBuilder";
 import { shutdownScene } from "../../helpers/planetarium/SceneShutdown";
+import { loadBitmapFont } from "../../helpers/planetarium/utils/BitmapText";
 import { updateStarFovScale } from "../../helpers/planetarium/layers/StarsLayer";
 import { updateDsoFovScale } from "../../helpers/planetarium/layers/DsoLayer";
+import { updateBackgroundLayer } from "../../helpers/planetarium/layers/BackgroundLayer";
 import { orientGroundToHorizon } from "../../helpers/planetarium/layers/GroundLayer";
 import { updateAtmosphere } from "../../helpers/planetarium/layers/AtmosphereLayer";
 import { orientAzGridToHorizon } from "../../helpers/planetarium/layers/GridLayer";
 import { updateConstellationLabelSizes } from "../../helpers/planetarium/layers/ConstellationsLayer";
+import { updateDsoOutlineLabels } from "../../helpers/planetarium/layers/DsoOutlineLayer";
 import { updateCompassBillboard, updateCompassPositions } from "../../helpers/planetarium/layers/CompassLayer";
 import {
   computeSolarSystemSnapshot,
   getSolarSystemBodyIdForCatalogId,
-  getSolarSystemBodyLabel,
+  rebuildSolarSystemLabelText,
   SOLAR_SYSTEM_BODY_IDS,
   SOLAR_SYSTEM_CATALOG_ID,
   updateSolarSystemFovScale,
+  updateSolarSystemLabelBillboard,
+  updateSolarSystemLabelPositions,
   updateSolarSystemLayer,
   type SolarSystemSnapshot,
 } from "../../helpers/planetarium/layers/SolarSystemLayer";
@@ -46,7 +51,6 @@ import { pickObjectAtScreenPoint, type PickedObject } from "../../helpers/planet
 import { getComboFieldOfView } from "../../helpers/fieldSimulator/fieldOfView";
 import type { FieldSimulatorCombo } from "../../helpers/fieldSimulator/setupCombos";
 import type { CatalogObjectSummary } from "../../types/catalog/CatalogObject";
-import PlanetariumLabelsOverlay, { type PlanetariumOverlayLabel } from "./components/PlanetariumLabelsOverlay";
 import SelectionMarker, { type SelectionMarkerPoint } from "./components/SelectionMarker";
 import ObjectSelectionSheet from "./components/ObjectSelectionSheet";
 import ExploreSearchModal from "./components/ExploreSearchModal";
@@ -72,24 +76,10 @@ const FIELD_BUTTON_INDEX = 2;
 // trigonométriques 60 fois par seconde pour rien — même principe que `main` (`EPHEMERIS_RAF_MS`).
 const EPHEMERIS_INTERVAL_MS = 50;
 
-// Rythme de rafraîchissement du <Text> React restant dans l'overlay 2D (noms Soleil/Lune/planètes,
-// voir plus bas) : grille/constellations/boussole ne passent plus par là (texte bitmap 3D dans la
-// scène, voir layers/GridLabelsLayer.ts et ConstellationsLayer.ts — exactement le mécanisme de
-// `main`, qui ne saccadait jamais, voir retour utilisateur). Il ne reste au plus que 9 <Text> (les
-// corps du système solaire, qui ont besoin de noms traduits et potentiellement accentués comme
-// "Vénus" — l'atlas de police bitmap est ASCII pur, voir utils/BitmapText.ts), mais ce <Text> React
-// garde son throttle à 30 fps par prudence.
-const LABEL_REFRESH_INTERVAL_MS = 1000 / 30;
-
 const isSamePickedObject = (a: PickedObject, b: PickedObject): boolean =>
   a.kind === "solar_system" && b.kind === "solar_system"
     ? a.bodyId === b.bodyId
     : a.kind !== "solar_system" && b.kind !== "solar_system" && a.object.id === b.object.id;
-
-// En-deçà de cet écart (degrés/FOV), on considère que la caméra n'a pas bougé — évite de redéclencher
-// `setLabels` (un rendu React, voir plus haut) à cause du seul bruit de calcul flottant (le recalage
-// sidéral fait un aller-retour RA/Dec→Alt/Az→RA/Dec à chaque frame même immobile).
-const LABEL_CAMERA_EPSILON = 1e-5;
 
 /**
  * Planétarium 3D (onglet "Explorer") — les 7 phases du plan : moteur de scène (expo-gl/expo-three/
@@ -103,7 +93,7 @@ const LABEL_CAMERA_EPSILON = 1e-5;
 export const ExploreScreen = () => {
   const { location } = useLocation();
   const { formatDate } = useAppUnits();
-  const { t } = useTranslation("explore");
+  const { t, i18n } = useTranslation("explore");
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
@@ -119,12 +109,6 @@ export const ExploreScreen = () => {
   const lastEphemerisDateRef = useRef(new Date());
   const observerRef = useRef<GeographicCoordinate | null>(null);
   const solarSystemSnapshotRef = useRef<SolarSystemSnapshot>({});
-  // Initialisé à une valeur impossible à atteindre (pas NaN : `Math.abs(x - NaN)` vaut NaN, et
-  // `NaN > epsilon` est TOUJOURS faux — la comparaison ne "rattrape" jamais une vraie valeur, donc
-  // `cameraMoved` ne devient jamais vrai et les étiquettes ne s'affichent jamais). `Infinity` force
-  // bien le premier calcul.
-  const lastLabelCameraRef = useRef({ ra: Infinity, dec: Infinity, fov: Infinity });
-  const lastLabelRenderMsRef = useRef(0);
   // Largeur LOGIQUE (points, pas pixels physiques) de la GLView : la sensibilité du pan et le futur
   // raycast de sélection (phase 5) en ont besoin — `gl.drawingBufferWidth` est en pixels physiques
   // (= logique × PixelRatio), les évènements de geste (translationX...) sont en points logiques.
@@ -141,7 +125,6 @@ export const ExploreScreen = () => {
   const [displayedDate, setDisplayedDate] = useState(new Date());
 
   const [isLoading, setIsLoading] = useState(true);
-  const [labels, setLabels] = useState<PlanetariumOverlayLabel[]>([]);
 
   // ─── Sélection (phase 5) ──────────────────────────────────────────────────
   const [selectedObject, setSelectedObject] = useState<PickedObject | null>(null);
@@ -234,6 +217,20 @@ export const ExploreScreen = () => {
     shutdownScene(refs);
   }, []);
 
+  // Les étiquettes du système solaire sont du texte bitmap 3D (voir SolarSystemLayer.ts) : leur texte
+  // est figé dans la géométrie du mesh à la construction (pas recalculé par frame comme l'ancien
+  // overlay React), donc un changement de langue PENDANT que l'écran reste monté ne les mettrait
+  // jamais à jour tout seul. `loadBitmapFont()` relit juste la promesse déjà en cache (gratuit), pas
+  // besoin de la stocker à part.
+  useEffect(() => {
+    if (!sceneRef.current) return;
+    const refs = sceneRef.current;
+    loadBitmapFont().then((font) => {
+      SOLAR_SYSTEM_BODY_IDS.forEach((body) => rebuildSolarSystemLabelText(refs.solarSystemLabels, body, font, t));
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i18n.language]);
+
   const togglePlay = useCallback(() => {
     setIsPlaying((previous) => {
       const next = !previous;
@@ -320,12 +317,6 @@ export const ExploreScreen = () => {
 
   const toggleLayer = useCallback((key: keyof LayerVisibility) => {
     setLayerVisibility((previous) => ({ ...previous, [key]: !previous[key] }));
-    // Ces bascules changent le contenu des étiquettes (constellations, coordonnées de grille — voir
-    // la boucle RAF), qui ne se recalcule normalement que si la caméra a bougé (`cameraMoved`) — sans
-    // ça, désactiver une couche à l'arrêt laisserait ses étiquettes affichées jusqu'au prochain geste.
-    if (key === "constellations" || key === "eqGrid" || key === "azGrid") {
-      lastLabelCameraRef.current = { ra: Infinity, dec: Infinity, fov: Infinity };
-    }
   }, []);
 
   // Résultat de recherche (phase 6) → même sélection + vol de caméra qu'un tap direct sur l'objet.
@@ -399,7 +390,7 @@ export const ExploreScreen = () => {
     const now = new Date();
     lastEphemerisDateRef.current = now;
 
-    const refs = await buildScene(gl, observerRef.current, now);
+    const refs = await buildScene(gl, observerRef.current, now, tRef.current);
     sceneRef.current = refs;
     glViewWidthLogicalRef.current = refs.glViewWidth / PixelRatio.get();
     setIsLoading(false);
@@ -471,16 +462,46 @@ export const ExploreScreen = () => {
         // Bascules de couches (phase 7) : simple affectation de `.visible, pas besoin d'un rythme plus
         // fin que l'éphéméride (imperceptible, un réglage n'est pas un geste continu).
         const layerVisibility = layerVisibilityRef.current;
-        refs2.constellationLines.visible = layerVisibility.constellations;
-        refs2.constellationLabels.visible = layerVisibility.constellations;
+        // Mode "constellation centrée" (par défaut, retour utilisateur) : au lieu des 88 à la fois,
+        // seule celle pointée par le centre de la caméra (+ sa limite) est montrée, recalculée ICI
+        // (pas à chaque frame — `getConstellation` est un lookup, pas un calcul coûteux, mais inutile
+        // de le refaire plus vite que l'éphéméride, un pan n'a pas besoin de cette précision).
+        if (layerVisibility.constellationFocusMode) {
+          refs2.focusedConstellation.update(controller.lookRa, controller.lookDec);
+          refs2.constellationLines.visible = false;
+          refs2.constellationLabels.visible = false;
+          refs2.constellationBoundaries.visible = false;
+          refs2.focusedConstellation.linesGroup.visible = layerVisibility.constellationLines;
+          refs2.focusedConstellation.boundaryGroup.visible = layerVisibility.constellationBoundaries;
+          refs2.focusedConstellation.labelGroup.visible = layerVisibility.constellationNames;
+        } else {
+          refs2.constellationLines.visible = layerVisibility.constellationLines;
+          refs2.constellationLabels.visible = layerVisibility.constellationNames;
+          refs2.constellationBoundaries.visible = layerVisibility.constellationBoundaries;
+          refs2.focusedConstellation.linesGroup.visible = false;
+          refs2.focusedConstellation.boundaryGroup.visible = false;
+          refs2.focusedConstellation.labelGroup.visible = false;
+        }
         refs2.eqGrid.visible = layerVisibility.eqGrid;
         refs2.azGrid.visible = layerVisibility.azGrid;
         refs2.ground.visible = layerVisibility.ground;
         refs2.atmosphere.visible = layerVisibility.atmosphere;
+        updateBackgroundLayer(refs2.background, sunHorizontal.alt, layerVisibility.atmosphere);
+        // Étoiles/DSO toujours présents (retour utilisateur) : c'est l'atmosphère, pas leur propre
+        // seuil de crépuscule, qui simule leur disparition de jour — ce uniform (lu par les deux
+        // shaders, voir StarsLayer.ts/DsoLayer.ts) court-circuite ce seuil quand la couche est
+        // désactivée, pour qu'on les voie même en plein jour.
+        const atmosphereOn = layerVisibility.atmosphere ? 1 : 0;
+        const starsMaterial = refs2.starsCloud.material as THREE.ShaderMaterial;
+        if (starsMaterial.uniforms?.uAtmosphereOn) starsMaterial.uniforms.uAtmosphereOn.value = atmosphereOn;
+        if (dsoMaterial.uniforms?.uAtmosphereOn) dsoMaterial.uniforms.uAtmosphereOn.value = atmosphereOn;
 
         const solarSystemSnapshot = computeSolarSystemSnapshot(rafDate, obs);
         updateSolarSystemLayer(refs2.solarSystem, solarSystemSnapshot);
         solarSystemSnapshotRef.current = solarSystemSnapshot;
+        // Position des étiquettes (pas leur orientation caméra/échelle, voir plus bas) : ne dépend
+        // que du snapshot qu'on vient de recalculer, inutile de le refaire à 60 fps.
+        updateSolarSystemLabelPositions(refs2.solarSystemLabels, solarSystemSnapshot);
 
         // Ne dépend que de la date/du lieu (pas de la caméra) : recalculée au rythme de l'éphéméride,
         // comme sur `main` — le billboard (orientation caméra, lui à 60 fps) est séparé plus bas.
@@ -506,13 +527,18 @@ export const ExploreScreen = () => {
       refs2.eqGrid.updateMatrixWorld();
       refs2.azGrid.updateMatrixWorld();
 
-      // ── Texte bitmap 3D (constellations + boussole + coordonnées de grille) ─────────────────────
+      // ── Texte bitmap 3D (constellations + boussole + coordonnées de grille + système solaire) ────
       // À CHAQUE frame, comme sur `main` : ce ne sont que des écritures de propriété (position/
       // quaternion/échelle/visible) sur des meshes déjà construits, sans passer par React — voir le
-      // commentaire en tête d'utils/BitmapText.ts. C'est ce qui remplace l'ancien overlay <Text> pour
-      // ces trois catégories (saccadé, voir retour utilisateur).
+      // commentaire en tête d'utils/BitmapText.ts. Plus aucune étiquette ne passe par un overlay
+      // `<Text>` React (saccadé, voir retour utilisateur) : les noms traduits/accentués (ex. "Vénus")
+      // sont repliés en ASCII à la construction du mesh (`foldToAsciiForBitmapFont`, voir
+      // SolarSystemLayer.ts), pas évités en gardant un chemin de rendu séparé.
       updateConstellationLabelSizes(refs2.constellationLabels, refs2.camera, refs2.zenithVec, layerVisibilityRef.current.ground);
+      refs2.focusedConstellation.updateLabelBillboard(refs2.camera);
       updateCompassBillboard(refs2.compass, refs2.camera);
+      updateSolarSystemLabelBillboard(refs2.solarSystemLabels, refs2.camera, refs2.zenithVec);
+      updateDsoOutlineLabels(refs2.dsoOutlines.labels, refs2.camera, refs2.zenithVec, layerVisibilityRef.current.ground);
       if (refs2.eqGrid.visible || refs2.azGrid.visible) {
         refs2.gridLabels.update(
           refs2.camera,
@@ -527,38 +553,6 @@ export const ExploreScreen = () => {
       } else {
         refs2.gridLabels.eqLabelsGroup.visible = false;
         refs2.gridLabels.azLabelsGroup.visible = false;
-      }
-
-      // ── Étiquettes 2D restantes (Soleil/Lune/planètes) ──────────────────────────────────────────
-      // Seules à rester sur l'overlay React <Text> (voir LABEL_REFRESH_INTERVAL_MS) : leurs noms
-      // sont traduits et peuvent contenir des accents ("Vénus"), absents de l'atlas de police bitmap
-      // ASCII (voir utils/BitmapText.ts) — au plus 9 éléments, un throttle à 30 fps suffit largement.
-      const cameraMoved =
-        Math.abs(controller.lookRa - lastLabelCameraRef.current.ra) > LABEL_CAMERA_EPSILON ||
-        Math.abs(controller.lookDec - lastLabelCameraRef.current.dec) > LABEL_CAMERA_EPSILON ||
-        Math.abs(controller.fov - lastLabelCameraRef.current.fov) > LABEL_CAMERA_EPSILON;
-
-      if (cameraMoved && nowMs - lastLabelRenderMsRef.current >= LABEL_REFRESH_INTERVAL_MS) {
-        lastLabelRenderMsRef.current = nowMs;
-        lastLabelCameraRef.current = { ra: controller.lookRa, dec: controller.lookDec, fov: controller.fov };
-
-        const width = glViewWidthLogicalRef.current;
-        const height = refs2.glViewHeight / PixelRatio.get();
-        const nextLabels: PlanetariumOverlayLabel[] = [];
-        const zenith = refs2.zenithVec;
-
-        for (const body of SOLAR_SYSTEM_BODY_IDS) {
-          const coord = solarSystemSnapshotRef.current[body];
-          if (!coord) continue;
-          const direction = raDecToVec3(coord.ra, coord.dec, 1).normalize();
-          if (direction.dot(zenith) < 0) continue;
-          const point = projectRaDecToScreen(refs2.camera, coord.ra, coord.dec, width, height);
-          if (point) {
-            nextLabels.push({ key: `body-${body}`, x: point.x, y: point.y + 12, text: getSolarSystemBodyLabel(body, tRef.current), variant: "solarSystem" });
-          }
-        }
-
-        setLabels(nextLabels);
       }
 
       // ── Marqueur de sélection (phase 5) ─────────────────────────────────────────────────────────
@@ -644,7 +638,6 @@ export const ExploreScreen = () => {
         </GestureDetector>
       )}
 
-      <PlanetariumLabelsOverlay labels={labels} />
       <SelectionMarker point={selectionPoint} />
 
       {selectedObject && (

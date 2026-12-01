@@ -687,24 +687,47 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   plus proche** (`selection/ObjectPicker.ts`) — plus simple et robuste qu'un seuil de raycast en unités
   monde à recalibrer sans arrêt, vu que la taille affichée des points varie avec le FOV (`uFovScale`).
   Priorité planète/Soleil/Lune > étoile > DSO, un rayon de tolérance par catégorie.
-- **Étiquettes 2D (constellations, boussole, coordonnées de grille) : texte bitmap 3D DANS la scène
-  GL, pas un recouvrement `<Text>` React Native** — exactement le mécanisme de `main`
-  (`utils/BitmapText.ts`, atlas de police pré-généré `assets/images/textures/font-atlas.png` +
-  `assets/data/font-metrics.json`, porté tel quel). Chaque étiquette est un `THREE.Mesh` ; sa mise à
-  jour par frame (`ConstellationsLayer.updateConstellationLabelSizes`, `GridLabelsLayer.update`,
-  `CompassLayer.updateCompassBillboard`) n'est qu'une écriture de quaternion/échelle/visibilité sur un
-  mesh déjà construit, sans passer par React. **Historique :** un premier essai en recouvrement
+- **Étiquettes 2D — TOUTES (grilles, constellations, boussole, Soleil/Lune/planètes, noms de DSO) :
+  texte bitmap 3D DANS la scène GL, plus aucun recouvrement `<Text>` React Native**
+  (`PlanetariumLabelsOverlay.tsx` supprimé) — exactement le mécanisme de `main`
+  (`utils/BitmapText.ts`). Chaque étiquette est un `THREE.Mesh` ; sa mise à jour par frame
+  (`ConstellationsLayer.updateConstellationLabelSizes`, `GridLabelsLayer.update`,
+  `CompassLayer.updateCompassBillboard`, `SolarSystemLayer.updateSolarSystemLabelBillboard`,
+  `DsoOutlineLayer.updateDsoOutlineLabels`) n'est qu'une écriture de quaternion/échelle/visibilité sur
+  un mesh déjà construit, sans passer par React. **Historique :** un premier essai en recouvrement
   `<Text>` React Native (plus simple à écrire) saccadait fortement pendant un pan/pinch — un `setState`
   par frame pour ~90 `<Text>` sature le thread JS, surtout visible quand un panneau était ouvert en même
   temps (retour utilisateur, qui a demandé de reproduire le mécanisme de `main`, "parfait" sur ce
-  point). L'atlas de police est ASCII pur (ni accents, ni `°`) : les coordonnées de grille s'affichent
-  donc en entier signé (`+40`, pas `+40°`) et en heures sidérales `Xh`/`XhYm` pour l'ascension droite,
-  comme sur `main`. Les noms Soleil/Lune/planètes restent les SEULS en recouvrement `<Text>` React
-  (traduits, potentiellement accentués comme "Vénus") — au plus 9 éléments, rafraîchis à 30 fps
-  (`LABEL_REFRESH_INTERVAL_MS`) via le même détecteur `cameraMoved` qu'avant. **Piège résolu :** le
-  sentinel « pas encore calculé » de ce détecteur doit être `Infinity`, pas `NaN` — `Math.abs(x − NaN)`
-  vaut `NaN`, et `NaN > seuil` est TOUJOURS faux, donc la condition « la caméra a bougé » ne devenait
-  jamais vraie et aucune étiquette ne s'affichait jamais, même à la première frame.
+  point). Les noms Soleil/Lune/planètes et de DSO sont TRADUITS/catalogue, potentiellement accentués
+  ("Vénus") — passent par `foldToAsciiForBitmapFont` (BitmapText.ts) avant construction du mesh, qui
+  les réplie en ASCII ("Vénus" → "Venus") : l'atlas est ASCII pur (voir plus bas), un caractère non
+  reconnu serait sinon silencieusement sauté par `buildTextMesh`.
+  - **Atlas de police régénéré depuis la vraie police de l'app (ZTNature), pas celle portée de
+    `main`** — `scripts/generate-planetarium-font-atlas.py` (Pillow, exécuté en local/CI, jamais dans
+    l'app) rend chaque glyphe ASCII de `ZTNature-Regular.ttf` dans `assets/images/textures/
+    font-atlas.png` + `assets/data/font-metrics.json`. Toujours ASCII pur (ni accents, ni `°`) : les
+    coordonnées de grille s'affichent en entier signé (`+40`, pas `+40°`) et en heures sidérales
+    `Xh`/`XhYm` pour l'ascension droite. **Piège résolu :** la première génération dessinait chaque
+    glyphe avec l'ancre PIL `"la"` (ligne d'ascendant) alors qu'elle était MESURÉE avec `"ls"` (ligne
+    de base) — deux repères différents, donc chaque lettre atterrissait décalée par rapport à la case
+    que les métriques lui attribuaient (texte illisible, lettres semblant aléatoires). Vérifié en
+    recadrant chaque glyphe depuis l'atlas selon ses propres métriques et en comparant au rendu
+    attendu — corrigé en dessinant avec la MÊME ancre (`"ls"`) qu'à la mesure. Le script imprime le
+    `CAP_HEIGHT` mesuré du glyphe 'H' à reporter dans `BitmapText.ts` si on change encore de police/
+    taille.
+  - **Taille apparente constante au zoom, bornée min/max** : `fovLabelScale`/`configuredLabelScale`
+    (BitmapText.ts) compensent le FOV courant (caméra fixe à l'origine, seul le FOV "zoome") puis
+    bornent le résultat à `minScale`/`maxScale` (par type d'étiquette, voir `planetariumConfig.ts`) —
+    sans cette borne un texte devient illisible très dézoomé ou disproportionné très zoomé. **Piège
+    résolu :** les étiquettes de DSO n'avaient D'ABORD aucune compensation de zoom du tout (oubliée
+    lors de leur création) — elles grossissaient donc énormément en zoomant (retour utilisateur, avec
+    capture), contrairement aux autres types déjà corrects.
+  - **Nom de DSO trop long → désignation courte au lieu de rétrécir** (`DsoOutlineLayer.ts`) : un nom
+    commun long ("Nébuleuse Amérique du Nord") mesuré (`measureTextWidth`) au-delà de
+    `labels.dsoName.maxWorldWidth` bascule sur le `primary` du catalogue ("NGC 7000", pas l'`id`
+    interne sans espace type "NGC0292") plutôt que de réduire le texte complet jusqu'à l'illisible.
+    `maxWorldWidth` reste un filet de sécurité final (même la désignation courte peut en théorie le
+    dépasser) passé à `buildTextMesh`, qui réduit alors `pixelScale` UNIFORMÉMENT pour tout le texte.
 - **Marqueur de sélection animé via une `SharedValue` Reanimated, pas un `useState`**
   (`SelectionMarker.tsx`) : à 60 fps tant qu'un objet est sélectionné (pour suivre un corps du système
   solaire qui bouge), un `setState` React fait repasser par le pont JS↔UI à chaque frame, perçu comme un
@@ -754,12 +777,11 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   clair/accent du reste de l'app : ces menus flottent au-dessus du ciel nocturne. Boutons carrés
   STATIQUES empilés (retour, calques, recherche, champ, horloge), **pas de dock/éventail animé** — voir
   l'intro de cette section.
-- **Bascules de couches** (`LayerSettingsPanel`) : constellations, grille équatoriale, grille azimutale,
-  sol, atmosphère. Les deux grilles étaient déjà construites dans le code mais jamais rendues visibles
-  nulle part avant cette fonctionnalité (`visible: false` par défaut, jamais basculé). Bascule d'une
-  couche qui affecte aussi des étiquettes (constellations, coordonnées de grille) : force un recalcul
-  immédiat (réinitialise le détecteur `cameraMoved` à son sentinel), sinon une couche désactivée à
-  l'arrêt laisserait ses étiquettes affichées jusqu'au prochain geste.
+- **Bascules de couches** (`LayerSettingsPanel`, 8 au total) : lignes de constellation, noms de
+  constellation, limites de constellation, mode "constellation centrée", grille équatoriale, grille
+  azimutale, sol, atmosphère. Les deux grilles étaient déjà construites dans le code mais jamais
+  rendues visibles nulle part avant cette fonctionnalité (`visible: false` par défaut, jamais
+  basculé).
   - **UI en grille d'icônes façon Stellarium** (retour utilisateur) : chaque couche est un bouton
     icône + libellé, pas une ligne à `SwitchButton` séparé — activé = blanc pleine opacité, désactivé
     = opacité réduite (0.4) sur tout le bouton (icône + texte), pas de recoloration séparée des deux.
@@ -772,6 +794,69 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
     boutons masqués restent réservés (vides, pas retassés par flex), ce qui permet au bouton restant
     de garder sa position exacte et au panneau de s'ancrer dessous via un simple décalage d'index
     (`(index + 1) * (BUTTON_SIZE + BUTTON_GAP)`).
+- **Constellations : lignes/noms/limites en 3 bascules INDÉPENDANTES** (`ExploreScreen.layers.ts`,
+  retour utilisateur) — avant, un seul flag `constellations` pilotait lignes ET noms ensemble.
+  - **Limites IAU** : déjà fournies telles quelles par `@observerly/astrometry` — chaque
+    constellation a une 2e `feature` (`constellation.feature.features[1]`, `geometry.type ===
+    "Polygon"`) en plus du `MultiLineString` du tracé, aucune donnée/asset supplémentaire à charger.
+    Tiret rouille (`THREE.LineDashedMaterial`), pas blanc plein comme le tracé — **piège** :
+    `computeLineDistances()` est indispensable pour un matériau tireté (pas pour un trait plein),
+    sans ça l'attribut `lineDistance` reste à 0 partout et le tiret ne se dessine jamais.
+  - **Mode par défaut "constellation centrée"** (`constellationFocusMode`, actif par défaut, retour
+    utilisateur) : au lieu des 88 constellations à la fois, seules la ligne/limite/le nom de celle
+    pointée par le centre de la caméra s'affichent, recalculées pendant qu'on navigue
+    (`FocusedConstellationLayer.ts`, rebuild UNIQUEMENT quand la constellation centrée change, pas à
+    chaque frame). Localisation via `getConstellation()` d'`@observerly/astrometry` (vrai test
+    d'appartenance au polygone IAU, table de Nancy Roman) plutôt que la distance au centroïde la plus
+    proche utilisée par `main` — plus exact pour les constellations allongées, et déjà la fonction
+    utilisée ailleurs dans l'app (ex. `SkyPreview`). Les lignes/limites "toutes les constellations"
+    (`ConstellationsLayer.ts`) et "focus" partagent les MÊMES matériaux
+    (`CONSTELLATION_LINE_MATERIAL`/`CONSTELLATION_BOUNDARY_MATERIAL`) et fonctions de construction
+    (`buildConstellationLineObjects`/`buildConstellationBoundaryObjects`/`getConstellationCentroid`),
+    factorisées pour que les deux modes rendent à l'identique.
+- **Ellipse + nom pour les DSO brillants/grands** (`DsoOutlineLayer.ts`) — mag < 4 OU champ apparent
+  > 1°, en plus du nuage de points habituel (coloré par catégorie, voir `getCategoryColorHex` dans
+  `DsoLayer.ts`, réutilisée ici pour que l'ellipse/le nom aient la couleur de leur point). Ellipse en
+  plan tangent (`getLocalTangentBasis`, approximation valide à cette échelle — même les plus grands
+  DSO ne dépassent pas quelques degrés), orientée par l'angle de position astronomique (`dso.size.pa`
+  de la fiche complète, mesuré depuis le Nord vers l'Est). **Contrainte API** : la liste en vrac
+  (`/v3/objects`) ne renvoie jamais la taille angulaire (seule la fiche complète `/v3/objects/:id` le
+  fait) — mag < 4 se déduit donc directement de la liste déjà chargée (vérifié en direct : 17 DSO
+  dans tout le catalogue), mais "champ > 1°" ne peut pas être déduit sans fiche complète, et il y a
+  ~12 000 DSO au total (hors de question d'en charger la fiche de chacun). Solution retenue avec
+  l'utilisateur : `LARGE_FAINT_DSO_NAMES`, une liste courte tenue à la main des grandes nébuleuses
+  connues mais trop faibles pour le critère de magnitude (NGC 7000, le Voile, California...),
+  résolue par NOM via `searchObjects` (pas par id codé en dur : le format varie par source, ex. les
+  Pléiades sont "Mel022" côté catalogue, pas "M45") puis REVÉRIFIÉE contre la vraie taille de la
+  fiche complète — une entrée introuvable ou plus petite que prévu est silencieusement ignorée.
+  Ajoute une quarantaine de requêtes réseau individuelles à la construction de la scène (recherche +
+  fiche complète), à chaque reconstruction (donc aussi à chaque retour de focus, voir plus haut).
+- **Fond "voie lactée"** (`BackgroundLayer.ts`, porté depuis `main`) : dôme texturé
+  (`assets/images/textures/milkyway.png`), `renderOrder` sous l'atmosphère (`RENDER_ORDER.background`
+  = le plus bas de tous). Luminosité pilotée par l'altitude du Soleil comme les étoiles/DSO (voir
+  plus bas), calculée côté JS (pas un uniform de shader, une seule couleur plate pour toute la
+  sphère) dans `updateBackgroundLayer`, appelée au rythme de l'éphéméride.
+- **Étoiles/DSO TOUJOURS présents ; c'est l'atmosphère qui simule leur disparition de jour, pas eux**
+  (retour utilisateur : "je dois pouvoir voir les objets même en plein jour si je désactive
+  l'atmosphère"). Les shaders de `StarsLayer.ts`/`DsoLayer.ts` ont leur propre seuil de crépuscule
+  PAR MAGNITUDE (plus brillant = apparaît plus tôt, visible dès un peu avant le coucher du Soleil) —
+  mais ce seuil tournait jusqu'ici indépendamment de la couche "atmosphère" : la désactiver ne
+  changeait rien, les étoiles restaient cachées par leur propre seuil. Fix : un uniform
+  `uAtmosphereOn` (écrit depuis la bascule de couche, PAS depuis l'altitude réelle du Soleil)
+  court-circuite ce seuil à "toujours visible" quand la couche est désactivée. Même traitement pour
+  la voie lactée (`BackgroundLayer.ts`, calculé côté JS). Le Soleil/la Lune/les planètes n'ont PAS ce
+  seuil (toujours visibles, pas de fondu jour/nuit dessus).
+- **Tout le réglage visuel centralisé dans `src/helpers/planetarium/planetariumConfig.ts`** (retour
+  utilisateur) : taille de police (base + bornes min/max d'échelle + largeur max du bloc de texte) et
+  couleur par type d'étiquette, couleur/opacité/épaisseur/tirets par type de trait, couleurs+tailles
+  de DSO par catégorie, seuils de magnitude/champ pour l'ellipse DSO, seuils de fondu jour/nuit de la
+  voie lactée. Chaque `layers/*.ts` lit ses valeurs ici plutôt que des constantes locales. **Limite
+  connue** : `LineBasicMaterial.linewidth` (épaisseur de trait) est ignoré par WebGL sur la quasi-
+  totalité des mobiles (limitation documentée de three.js, pas un bug du projet) — le réglage est
+  posé sur le matériau (gratuit) mais peut rester sans effet visible selon l'appareil ; une épaisseur
+  garantie demanderait des lignes en mesh (ruban de triangles), pas fait ici. Les 4 couleurs du
+  dégradé de ciel de l'atmosphère (`AtmosphereLayer.ts`, dans son `ShaderMaterial`) n'y sont PAS
+  encore centralisées (plus de travail pour une extraction propre d'un shader).
 - **Horloge de simulation :** ancre horloge murale/temps simulé (`{wallMs, simDate}`), lecture/pause
   sans dérive ni saccade, pas +/- heure/jour, retour à « maintenant » — voir §6 pour ce qui manque par
   rapport à `main`.
@@ -1278,6 +1363,26 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-01** — même commit — Planétarium 3D : fichier de config centralisé
+  `planetariumConfig.ts` (tailles de police min/max par type d'étiquette, couleurs, épaisseurs/tirets
+  de trait, couleurs/seuils DSO, fondu voie lactée) ; plafond de largeur des étiquettes de DSO
+  longues avec repli sur la désignation courte du catalogue (`primary`, ex. "NGC 7000") au lieu de
+  rétrécir le nom complet — §2 Planétarium 3D.
+- **2026-12-01** — même commit — Planétarium 3D : atlas de police bitmap régénéré depuis la vraie
+  police de l'app (ZTNature, via un nouveau script `scripts/generate-planetarium-font-atlas.py`) au
+  lieu de celui porté de `main` ; correction d'un bug de génération (ancre de dessin/mesure
+  incohérente, texte illisible) ; bornes min/max d'échelle des étiquettes (grossissaient trop en
+  zoomant, surtout les DSO qui n'avaient encore aucune compensation de zoom) — §2 Planétarium 3D.
+- **2026-12-01** — même commit — Planétarium 3D : lignes/noms/limites de constellation en 3 bascules
+  indépendantes (au lieu d'un seul interrupteur couplant lignes et noms) ; nouveau mode par défaut
+  "constellation centrée" (n'affiche que celle pointée par le centre de la caméra, via
+  `getConstellation()`) remplaçant les 88 constellations à la fois — §2 Planétarium 3D.
+- **2026-12-01** — même commit — Planétarium 3D : ellipse + nom pour les DSO brillants (mag < 4) ou
+  de grand champ apparent (> 1°, liste de grandes nébuleuses faibles tenue à la main et revérifiée
+  contre la vraie taille catalogue), colorés par catégorie ; fond "voie lactée" porté depuis `main` ;
+  étoiles/DSO/voie lactée toujours visibles quelle que soit l'heure — c'est la couche "atmosphère",
+  pas leur propre seuil de crépuscule, qui simule leur disparition de jour (avant, la désactiver ne
+  changeait rien) — §2 Planétarium 3D.
 - **2026-12-01** — même commit — Planétarium 3D : les étiquettes de grille/constellations/boussole
   migrées d'un recouvrement `<Text>` React Native (saccadé pendant un pan/pinch, surtout avec un
   panneau ouvert, retour utilisateur) vers du texte bitmap 3D dans la scène GL, exactement le

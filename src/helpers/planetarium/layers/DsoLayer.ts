@@ -1,28 +1,27 @@
 import * as THREE from "three";
 import { PixelRatio } from "react-native";
 import { raDecToVec3 } from "../utils/coordinates";
+import { PLANETARIUM_CONFIG } from "../planetariumConfig";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
 import type { CatalogObjectCategory, CatalogObjectSummary } from "../../../types/catalog/CatalogObject";
 
 // Phase 4 du plan : objets du ciel profond en points colorés PAR CATÉGORIE (pas d'image réelle
 // disponible, notamment pour les DSO — demande explicite de l'utilisateur) — couleur ET taille de
 // base selon `category`, la magnitude ne joue que sur la luminosité/le seuil d'apparition au
-// crépuscule (même mécanique que StarsLayer, voir son commentaire).
-const CATEGORY_STYLE: Record<CatalogObjectCategory | "other", { color: [number, number, number]; baseSize: number }> = {
-  // Galaxies : jaune-brun chaud (convention des atlas du ciel).
-  galaxy: { color: [0.92, 0.82, 0.55], baseSize: 7 },
-  // Nébuleuses : rose-rouge (émission), seule catégorie générique disponible côté catalogue.
-  nebula: { color: [0.88, 0.35, 0.5], baseSize: 7 },
-  // Amas (ouverts/globulaires confondus, catégorie générique) : cyan pâle.
-  cluster: { color: [0.55, 0.85, 0.92], baseSize: 6 },
-  // Étoile seule cataloguée en DSO (rare, ex. étoile double) ou catégorie non reconnue : neutre.
-  star: { color: [0.85, 0.85, 0.85], baseSize: 4 },
-  solar_system: { color: [0.85, 0.85, 0.85], baseSize: 4 },
-  other: { color: [0.78, 0.78, 0.78], baseSize: 4 },
-};
+// crépuscule (même mécanique que StarsLayer, voir son commentaire). Couleurs/tailles réglables dans
+// planetariumConfig.ts (`dso.categoryColors`).
+const CATEGORY_STYLE = PLANETARIUM_CONFIG.dso.categoryColors;
 
-const styleForCategory = (category: CatalogObjectCategory | (string & {})): { color: [number, number, number]; baseSize: number } =>
+const styleForCategory = (category: CatalogObjectCategory | (string & {})): { color: readonly [number, number, number]; baseSize: number } =>
   CATEGORY_STYLE[category as CatalogObjectCategory] ?? CATEGORY_STYLE.other;
+
+// Même couleur par catégorie que le nuage de points ci-dessus, en entier hexadécimal (pas [r,g,b]
+// 0-1) — réutilisée par DsoOutlineLayer.ts pour que l'ellipse/le nom d'un DSO brillant aient
+// exactement la couleur de son point (retour utilisateur : nuancer couleurs/traits par type d'objet).
+export const getCategoryColorHex = (category: CatalogObjectCategory | (string & {})): number => {
+  const [r, g, b] = styleForCategory(category).color;
+  return (Math.round(r * 255) << 16) | (Math.round(g * 255) << 8) | Math.round(b * 255);
+};
 
 // La sélection par appui (phase 5) ne raycaste pas ce nuage : elle recherche le point projeté à
 // l'écran le plus proche du tap (voir selection/ObjectPicker.ts), d'où l'absence de callback `onTap`
@@ -68,6 +67,10 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
     uniforms: {
       uSunAlt: { value: -100.0 },
       uFovScale: { value: 1.0 },
+      // Voir le même uniform dans StarsLayer.ts : écrit depuis la bascule de couche "atmosphère",
+      // pas depuis l'altitude réelle du Soleil — court-circuite le seuil de crépuscule ci-dessous
+      // quand l'atmosphère est désactivée, pour que les DSO restent visibles même en plein jour.
+      uAtmosphereOn: { value: 1.0 },
     },
     vertexShader: `
       attribute float aSize;
@@ -93,6 +96,7 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
       varying float vBrightness;
       varying float vMagnitude;
       uniform float uSunAlt;
+      uniform float uAtmosphereOn;
 
       void main() {
         vec2  coord = gl_PointCoord - vec2(0.5);
@@ -100,10 +104,11 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
         float shape = exp(-d * d * 6.0);
 
         // Même seuil de crépuscule que les étoiles (voir StarsLayer) : les DSO les plus brillants
-        // apparaissent dès le coucher, les plus faibles attendent le crépuscule astronomique.
+        // apparaissent dès le coucher, les plus faibles attendent le crépuscule astronomique. Ignoré
+        // (appear = 1) si la couche atmosphère est désactivée — voir le commentaire de uAtmosphereOn.
         float relMag    = clamp((vMagnitude + 1.5) / 11.5, 0.0, 1.0);
         float threshold = -relMag * 8.5;
-        float appear    = smoothstep(threshold + 1.5, threshold - 1.5, uSunAlt);
+        float appear    = mix(1.0, smoothstep(threshold + 1.5, threshold - 1.5, uSunAlt), uAtmosphereOn);
 
         float alpha = shape * appear * vBrightness;
         if (alpha < 0.02) discard;

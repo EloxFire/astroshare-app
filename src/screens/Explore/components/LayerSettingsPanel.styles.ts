@@ -45,8 +45,11 @@ export const layerSettingsPanelStyles = {
       opacity: 0.4,
     },
 
+    // ZTNatureRegular (pas DMMonoRegular) : une police mono pour 7 courts libellés de catégorie
+    // côte à côte est répétitif/pas adaptée (retour utilisateur) — DM Mono reste pour les lectures
+    // techniques/numériques (dates, coordonnées, voir TimeControlPanel/ObjectSelectionSheet).
     title: {
-      fontFamily: "DMMonoRegular",
+      fontFamily: "ZTNatureRegular",
       fontSize: 10,
       lineHeight: 10 * 1.3,
       color: DARK_GLASS_TEXT,

@@ -1,8 +1,11 @@
 import * as THREE from "three";
 import { convertEquatorialToHorizontal, type GeographicCoordinate } from "@observerly/astrometry";
-import { type BitmapFont, buildTextMesh } from "../utils/BitmapText";
+import { type BitmapFont, buildTextMesh, configuredLabelScale } from "../utils/BitmapText";
 import { vec3ToRaDec } from "../utils/coordinates";
+import { PLANETARIUM_CONFIG } from "../planetariumConfig";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
+
+const LABEL_CONFIG = PLANETARIUM_CONFIG.labels.gridCoordinate;
 
 // Porté depuis `main` (layers/GridLabelsLayer.ts), adapté à l'API de données V3 (GeographicCoordinate
 // au lieu du LocationObject de main — mêmes champs latitude/longitude, aucun autre changement) :
@@ -17,25 +20,13 @@ const GRID_RADIUS = 1.4;
 // avec ses lignes (le matériau du texte a `depthTest: false` de toute façon, mais garder un rayon
 // propre évite toute ambiguïté si ça change un jour).
 const LABEL_RADIUS = 1.35;
-const PIXEL_SCALE = 0.00056;
 // Points par cercle (64 = 5.6°/pas) — largement assez fin pour une grille à 10°.
 const SAMPLE_N = 64;
 const TWO_PI = Math.PI * 2;
-const REF_FOV = 75;
 // Marge depuis le bord de l'écran, en fraction du demi-cadre NDC (indépendante de la résolution,
 // contrairement à une marge en pixels) : assez grande pour que même l'étiquette la plus large
 // ("0h40m") reste entièrement visible.
 const EDGE_MARGIN_NDC = 0.08;
-
-// Ambre (grille azimutale) / bleu clair (grille équatoriale) — mêmes teintes que l'ancien overlay
-// React Native qu'elles remplacent (voir PlanetariumLabelsOverlay), pour ne pas changer le rendu visuel
-// en migrant le MÉCANISME de rendu.
-const EQ_COLOR = 0x8fc1f0;
-const AZ_COLOR = 0xe3a868;
-
-function fovLabelScale(camera: THREE.PerspectiveCamera): number {
-  return Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) / Math.tan(THREE.MathUtils.degToRad(REF_FOV * 0.5));
-}
 
 // L'atlas de police est ASCII uniquement (pas de °) — déclinaison/altitude en entier signé, ascension
 // droite en heures sidérales (h/m), pas en degrés, cohérent avec le reste de l'app.
@@ -51,7 +42,7 @@ function formatSigned(value: number): string {
 }
 
 function makeLabelMesh(text: string, font: BitmapFont, color: number): THREE.Mesh {
-  const mesh = buildTextMesh(text, font.texture, font.metrics, { color, opacity: 0.9, pixelScale: PIXEL_SCALE });
+  const mesh = buildTextMesh(text, font.texture, font.metrics, { color, opacity: LABEL_CONFIG.opacity, pixelScale: LABEL_CONFIG.pixelScale });
   mesh.renderOrder = RENDER_ORDER.labels;
   mesh.visible = false;
   return mesh;
@@ -95,28 +86,28 @@ export class GridLabelsLayer {
 
     for (let dec = -80; dec <= 80; dec += 10) {
       const label = formatSigned(dec);
-      const a = makeLabelMesh(label, font, EQ_COLOR);
-      const b = makeLabelMesh(label, font, EQ_COLOR);
+      const a = makeLabelMesh(label, font, LABEL_CONFIG.equatorialColor);
+      const b = makeLabelMesh(label, font, LABEL_CONFIG.equatorialColor);
       this.decMeshes.set(dec, [a, b]);
       this.eqLabelsGroup.add(a, b);
     }
 
     for (let ra = 0; ra < 360; ra += 10) {
-      const m = makeLabelMesh(formatRA(ra), font, EQ_COLOR);
+      const m = makeLabelMesh(formatRA(ra), font, LABEL_CONFIG.equatorialColor);
       this.raMeshes.set(ra, m);
       this.eqLabelsGroup.add(m);
     }
 
     for (let alt = -80; alt <= 80; alt += 10) {
       const label = formatSigned(alt);
-      const a = makeLabelMesh(label, font, AZ_COLOR);
-      const b = makeLabelMesh(label, font, AZ_COLOR);
+      const a = makeLabelMesh(label, font, LABEL_CONFIG.azimuthalColor);
+      const b = makeLabelMesh(label, font, LABEL_CONFIG.azimuthalColor);
       this.altMeshes.set(alt, [a, b]);
       this.azLabelsGroup.add(a, b);
     }
 
     for (let az = 0; az < 360; az += 10) {
-      const m = makeLabelMesh(`${az}`, font, AZ_COLOR);
+      const m = makeLabelMesh(`${az}`, font, LABEL_CONFIG.azimuthalColor);
       this.azMeshes.set(az, m);
       this.azLabelsGroup.add(m);
     }
@@ -154,7 +145,7 @@ export class GridLabelsLayer {
 
     if (!eqVisible && !azVisible) return;
 
-    const scale = fovLabelScale(camera);
+    const scale = configuredLabelScale(camera, LABEL_CONFIG);
     const q = camera.quaternion;
     const step = Math.PI / 18; // pas de grille 10°, en radians
     const marginX = EDGE_MARGIN_NDC;

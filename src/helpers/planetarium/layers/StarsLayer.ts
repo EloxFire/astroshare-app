@@ -46,6 +46,13 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
       // "toujours visibles" (utilisé tant que l'atmosphère n'a pas encore tourné une frame).
       uSunAlt: { value: -100.0 },
       uFovScale: { value: 1.0 },
+      // Les étoiles sont TOUJOURS là (retour utilisateur) : c'est la couche atmosphère, pas les
+      // étoiles elles-mêmes, qui simule leur disparition de jour. Ce uniform (écrit par ExploreScreen
+      // depuis la bascule de couche "atmosphère", pas depuis l'altitude réelle du Soleil) court-
+      // circuite complètement le calcul `uSunAlt` ci-dessous quand l'atmosphère est désactivée —
+      // sinon désactiver la couche atmosphère (le dôme bleu) ne changerait rien : les étoiles
+      // resteraient cachées par leur propre seuil de crépuscule, indépendant du dôme visible ou non.
+      uAtmosphereOn: { value: 1.0 },
     },
     vertexShader: `
       attribute float aSize;
@@ -67,6 +74,7 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
       varying   float vBrightness;
       varying   float vMagnitude;
       uniform   float uSunAlt;
+      uniform   float uAtmosphereOn;
 
       void main() {
         vec2  coord = gl_PointCoord - vec2(0.5);
@@ -78,10 +86,11 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
         float shape = core + halo;
 
         // Seuil de crépuscule propre à chaque étoile (plus brillant = apparaît plus tôt) : Sirius
-        // (-1.5) dès le coucher, la limite (6.5) pleinement visible à -10°.
+        // (-1.5) dès le coucher, la limite (6.5) pleinement visible à -10°. Ignoré (appear = 1) si
+        // la couche atmosphère est désactivée — voir le commentaire de uAtmosphereOn plus haut.
         float relMag    = clamp((vMagnitude + 1.5) / 8.0, 0.0, 1.0);
         float threshold = -relMag * 8.5;
-        float appear    = smoothstep(threshold + 1.5, threshold - 1.5, uSunAlt);
+        float appear    = mix(1.0, smoothstep(threshold + 1.5, threshold - 1.5, uSunAlt), uAtmosphereOn);
 
         float alpha = shape * appear * vBrightness;
         if (alpha < 0.01) discard;
