@@ -704,8 +704,10 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   reconnu serait sinon silencieusement sauté par `buildTextMesh`.
   - **Atlas de police régénéré depuis la vraie police de l'app (ZTNature), pas celle portée de
     `main`** — `scripts/generate-planetarium-font-atlas.py` (Pillow, exécuté en local/CI, jamais dans
-    l'app) rend chaque glyphe ASCII de `ZTNature-Regular.ttf` dans `assets/images/textures/
-    font-atlas.png` + `assets/data/font-metrics.json`. Toujours ASCII pur (ni accents, ni `°`) : les
+    l'app) rend chaque glyphe ASCII de `ZTNature-Bold.ttf` (graisse choisie pour la lisibilité en
+    petite taille sur le ciel ; changer `FONT_PATH` dans le script puis le relancer pour une autre
+    graisse) dans `assets/images/textures/font-atlas.png` + `assets/data/font-metrics.json`. Toujours
+    ASCII pur (ni accents, ni `°`) : les
     coordonnées de grille s'affichent en entier signé (`+40`, pas `+40°`) et en heures sidérales
     `Xh`/`XhYm` pour l'ascension droite. **Piège résolu :** la première génération dessinait chaque
     glyphe avec l'ancre PIL `"la"` (ligne d'ascendant) alors qu'elle était MESURÉE avec `"ls"` (ligne
@@ -1363,6 +1365,8 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-01** — même commit — Planétarium 3D : atlas de police bitmap régénéré en ZTNature-Bold
+  (au lieu de Regular, plus lisible en petite taille sur le ciel) — §2 Planétarium 3D.
 - **2026-12-01** — même commit — Planétarium 3D : fichier de config centralisé
   `planetariumConfig.ts` (tailles de police min/max par type d'étiquette, couleurs, épaisseurs/tirets
   de trait, couleurs/seuils DSO, fondu voie lactée) ; plafond de largeur des étiquettes de DSO

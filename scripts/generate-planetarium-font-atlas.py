@@ -18,7 +18,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-FONT_PATH = REPO_ROOT / "assets/fonts/ZTNature-Regular.ttf"
+FONT_PATH = REPO_ROOT / "assets/fonts/ZTNature-Bold.ttf"
 OUT_PNG = REPO_ROOT / "assets/images/textures/font-atlas.png"
 OUT_JSON = REPO_ROOT / "assets/data/font-metrics.json"
 
