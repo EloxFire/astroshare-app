@@ -196,24 +196,30 @@ suivi » (compteurs observé/dessiné/photographié, notes personnelles) sur la 
   NORAD) : `{ favorite, lastObservedAt, observationCount, drawingCount, photographCount, notes }`.
   Dictionnaire creux (un objet n'y apparaît qu'après une première interaction), pas un enregistrement
   par objet du catalogue déjà vu autrement (ex: une session).
-- **Trois actions** (`toggleFavoriteObject`, `incrementObjectObservationCount`,
-  `setObjectNotes`) créent l'enregistrement de l'objet s'il n'existe pas encore. Mettre en favori pose
-  `lastObservedAt` à maintenant (signal direct "je viens de m'intéresser à cet objet") ; en retirer un
-  favori ne l'efface pas, c'est un historique. Les notes sont en état local dans
-  `ObjectDetailsScreen`, commitées au store seulement à la perte du focus du champ (pas à chaque
-  frappe, pour ne pas écrire — et persister sur AsyncStorage — à chaque caractère) ; resynchronisées
-  seulement au changement d'objet, pas à chaque mise à jour du store (sinon un `+1` ailleurs sur la
-  même fiche écraserait un brouillon de notes en cours de frappe).
+- **Quatre actions** (`toggleFavoriteObject`, `incrementObjectObservationCount`, `setObjectNotes`,
+  `recordObjectViewed`) créent l'enregistrement de l'objet s'il n'existe pas encore. Mettre en
+  favori, incrémenter un compteur ou simplement **ouvrir la fiche** (`recordObjectViewed`, appelé une
+  fois l'objet chargé) posent tous `lastObservedAt` à maintenant ; en retirer un favori ne l'efface
+  pas, c'est un historique. Les notes sont en état local dans `ObjectDetailsScreen`, commitées au
+  store seulement à la perte du focus du champ (pas à chaque frappe, pour ne pas écrire — et
+  persister sur AsyncStorage — à chaque caractère) ; resynchronisées seulement au changement d'objet,
+  pas à chaque mise à jour du store (sinon un `+1` ailleurs sur la même fiche écraserait un brouillon
+  de notes en cours de frappe).
+- **`recordObjectViewed(objectId, { primary, name, category, magnitude })`** cache aussi ce résumé
+  minimal du catalogue sur l'enregistrement (`ObjectObservationRecord.primary/name/category/magnitude`,
+  tous optionnels — absents pour un enregistrement posé avant cet ajout, ou jamais visité). C'est la
+  seule façon de savoir si un id "touché" seulement via sa fiche (jamais en session) est un Messier,
+  sa catégorie ou sa magnitude, nécessaire pour les stats et succès ci-dessous.
 - **`Journal.tsx`, dernier objet observé :** la plus récente de deux sources — la session la plus
   récente avec au moins un objet observé (son dernier objet ajouté), et le `lastObservedAt` le plus
-  récent de `objectsObserved`. Favoriser/incrémenter un objet depuis sa fiche fait donc remonter la
-  carte « Dernier objet observé » du Journal même sans passer par une session complète.
-- **Stats « Objets observés »/« Messier observés »/« Objet le plus observé »** (`Journal.tsx`,
-  `getObjectObservationStats`/`isMessierObject` dans `src/helpers/journal/sessions.ts`) : dérivées des
-  **sessions**, pas de `objectsObserved` — `CatalogObjectSummary` (stocké dans
-  `session.observedObjects`) a `primary`/`name`, nécessaires pour détecter "Messier" (regex
-  `/^M\s?\d/` sur `primary`, même garde que `getCatalogObjectSubtitle`) et afficher un nom, ce que
-  `objectsObserved` ne peut pas fournir (il ne garde qu'un id, voir plus haut).
+  récent de `objectsObserved`. Favoriser/incrémenter/consulter un objet depuis sa fiche fait donc
+  remonter la carte « Dernier objet observé » du Journal même sans passer par une session complète.
+- **`getObservedObjects(sessions, objectsObserved)`** (`src/helpers/journal/sessions.ts`) fusionne les
+  deux sources en une seule liste d'objets distincts : un enregistrement `objectsObserved` ne compte
+  que s'il a une activité réelle (favori ou un compteur > 0) ET un résumé en cache (sinon impossible
+  de savoir si c'est un Messier/sa catégorie). Base commune de `getObjectObservationStats` (stats
+  « Objets observés »/« Messier observés »/« Objet le plus observé » du Journal),
+  `getAchievementStats` (succès, voir plus bas) et de la grille du catalogue Messier.
 
 ### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
 
@@ -1114,8 +1120,16 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
   repli sur `ScreenHeader` + bloc fusionné avec `CatalogObjectIcon`, voir §2 Planétarium/Catalogue).
 - **Défilement :** l'image défile en parallaxe, deux fois moins vite que le contenu (`IMAGE_PARALLAX_SPEED`). Le contenu, opaque, glisse par-dessus.
 - **Barre compacte :** le header secondaire classique apparaît en fondu, collé en haut, une fois l'image sortie. La barre de statut bascule aussi à ce moment.
-- **Fondu de l'image :** il est attaché au haut du **contenu**, pas au header. Avec la parallaxe, un fondu fixé au header laisserait apparaître une ligne nette.
+- **Fondu de l'image :** il est attaché au haut du **contenu**, pas au header. Avec la parallaxe, un fondu fixé au header laisserait apparaître une ligne nette. Il s'estompe vers `app_colors.background` (le fond de page normal) par défaut.
 - **Chevauchement :** le contenu remonte de `CONTENT_OVERLAP` (40 px) sur la fin du fondu.
+- **`roundedImageBottom`** (booléen, défaut `false`) : remplace ce fondu par une coupure nette, coins
+  bas arrondis (`radius.heroCard`, recadrée via `overflow: hidden`) — pour quand le premier élément de
+  `children` est déjà un bloc opaque avec sa propre couleur (ex: `ObjectDetailsScreen`, dont le bloc
+  badges/stats reprend le fond `primary.main` du repli sans photo). Sans ça, le fondu par défaut
+  finirait soit sur une couleur différente de ce bloc, soit — en changeant sa cible — teindrait tout
+  le reste de la page (piège déjà rencontré, voir §7 si non corrigé). `roundedImageFadeColor` ajoute
+  en plus un petit fondu local (≈70px) vers cette même couleur, strictement borné à l'image (son
+  propre conteneur recadré) : adoucit juste la coupure sans réintroduire ce risque de débordement.
 - **Pas de `FlatList` dans le contenu :** c'est un `ScrollView`. L'utilisateur s'engage à ne pas y mettre de `FlatList`.
 - **`trailingElement`** (ex: bouton favori) : posé seulement sur le header plein (sur l'image), pas sur
   la barre compacte — celle-ci a une teinte de fond différente et l'élément devrait deviner sa propre
@@ -1191,12 +1205,55 @@ cale sur la constellation plutôt que sur les deux cibles elles-mêmes.
 - **Setups :** seuls leurs ids sont gardés pendant la saisie. Les vrais `Setup` sont retrouvés dans le store au moment d'enregistrer, donc à jour.
 - **Notes de ciel :** 0 (aucune étoile touchée) est enregistré comme `null`. Les champs `observations` (météores, comètes, etc.) ne sont pas encore saisis : ils valent `false`.
 - **Affichage d'une session enregistrée** (écran Journal, `SetupDetails`, `SessionDetails`) : horaires avec `formatDate(...).format("HH:mm")`, durée avec `formatCompactDuration(getSessionMinutes(session))` (`src/helpers/journal/sessions.ts`), lieu avec `formatLocationLabel` (§2). Une note `null` s'affiche comme 0.
-- **Écran Journal :** ses libellés sont traduits (`tools/journal`, fr, en, it). La carte « Dernière session » et les trois sessions récentes viennent du store et mènent à la fiche de la session. Les autres valeurs restent factices, en dur, en attendant d'être branchées sur le store : seeing moyen, lieux visités, dernier objet observé, statistiques d'objets, succès, nombres du raccourci Matériel.
+- **Écran Journal :** ses libellés sont traduits (`tools/journal`, fr, en, it). La carte « Dernière
+  session » (ou un repli texte seul, fond `primary.main`, si aucune session), les trois sessions
+  récentes, le seeing moyen (`getAverageSeeing`, ignore les sessions sans note plutôt que de les
+  compter 0), le dernier objet observé (ou son propre repli texte), les stats d'objets et le résumé
+  des succès viennent tous du store. Restent factices, en dur : lieux visités, nombres du raccourci
+  Matériel (voir §2 Favoris/Messier/Succès pour le reste).
 
 ### Journal d'observation : fiche d'une session (`SessionDetails`)
 
 - **Route :** `/tools/journal/sessions/[id]`. On y arrive depuis l'écran Journal (dernière session, sessions récentes) et depuis la fiche d'un setup.
 - **Contenu :** `SessionCard` en résumé (date complète en surtitre), compteurs d'objets (observés, photographiés, dessinés), `LocationMapCard`, objets observés en lecture seule (`ObjectCardLite`), setups utilisés, notes, bouton de suppression.
+
+### Journal : favoris, catalogue Messier et succès
+
+Trois écrans atteints depuis la section « Vos observations & succès » de `Journal.tsx`, tous dérivés
+du même store (sessions + `objectsObserved`, voir `getObservedObjects` plus haut) — aucun n'appelle
+l'API catalogue pour autre chose qu'une fiche objet déjà identifiée par son id.
+
+- **Favoris** (`src/screens/Tools/Journal/Favorites/FavoritesScreen.tsx`, route
+  `/tools/journal/favorites`) : liste les ids avec `favorite: true` dans `objectsObserved`, résolus en
+  fiches complètes (`getObjectById`, en parallèle) pour les afficher avec `SearchResultRow`. Le store
+  ne garde que des ids (voir plus haut) : pas d'autre moyen d'avoir titre/catégorie à afficher.
+- **Catalogue Messier** (`.../Messier/MessierScreen.tsx`, route `/tools/journal/messier`) : grille des
+  110 objets (`M{n}`, numéro extrait par regex de `primary`), case cliquable (vers la fiche) si
+  observée via `getObservedObjects`, sinon en pointillés — pas d'appel API, tout vient du store déjà
+  en mémoire. Carte de progression en tête (jauge + « prochain palier »), voir Succès ci-dessous pour
+  la source de ce palier.
+- **Succès** (`.../Achievements/AchievementsScreen.tsx`, route `/tools/journal/achievements`) :
+  - **`src/helpers/journal/achievements.config.ts`** — la liste à éditer pour ajouter/modifier un
+    succès : `{ id, category, titleKey, descriptionKey?, condition }`. 7 types de `condition`
+    (`messier`, `messierPhotographed`, `messierSketched`, `category`, `notes`, `magnitude`,
+    `observed`) couvrent tous les succès actuels ; en ajouter un nouveau TYPE de condition demande
+    aussi une branche dans `achievementProgress.ts`.
+  - **`achievementStats.ts`** calcule les agrégats une fois depuis `getObservedObjects` (+ nombre de
+    sessions notées) ; **`achievementProgress.ts`** confronte chaque condition à ces agrégats
+    (`{ current, target, unlocked }`) — seul endroit avec de la logique, très court par design.
+  - **Page :** jauge circulaire (`CircularGauge`) + onglets (`TabSwitch` dans un `ScrollView`
+    horizontal) Tous/Messier/Exploration/Système solaire/Défis. Les succès "liste" (Messier,
+    Exploration, Défis) utilisent `AchievementCard` (`src/components/cards/AchievementCard/`, 3
+    états : débloqué fond sombre, en cours fond clair + barre de progression, verrouillé pointillés +
+    icône cadenas). Le système solaire est une grille d'icônes (réutilise `CatalogObjectIcon`,
+    §2 Illustrations de catégorie) plutôt qu'une liste, un succès par corps (`condition: "observed"`,
+    id catalogue `"SS-*"`).
+  - **Écarts assumés par rapport à la première maquette, pour rester simple** : pas de date de
+    déblocage affichée (il faudrait dater chaque succès au moment précis où il se débloque, pas
+    suivi) ; le succès "Planificateur" (recherches dans le simulateur de champ) n'existe pas, rien ne
+    compte ces recherches aujourd'hui.
+  - **Teaser sur l'écran Journal :** carte réelle (`{{unlocked}}/{{total}} succès débloqués`), mène à
+    cette page — plus de succès/palier fictif affiché en dur.
 - **Données d'origine :** le lieu et les setups affichés sont les copies enregistrées avec la session. Le lien « Voir l'observatoire » (en-tête de la section Lieu) et le lien de chaque setup n'apparaissent que si l'élément existe encore dans le store.
 - **Suppression :** `removeAstronomySession(id)`, sans confirmation, comme les fiches du matériel. La sortie de l'écran se fait dans un `useEffect`, quand la session a disparu : `router.back()`, ou `router.replace("/tools/journal")` s'il n'y a pas d'historique.
 - **Pas de bouton Modifier :** `AddSession` ne sait pas encore se préremplir à partir d'une session existante (§6).
@@ -1502,6 +1559,17 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-02** — même commit — Journal : écrans Favoris, catalogue Messier et Succès (nouveau
+  fichier de config `achievements.config.ts` + moteur `achievementStats.ts`/`achievementProgress.ts`),
+  seeing moyen et cartes « dernière session »/« dernier objet observé » câblés sur le store (repli
+  texte si vide, plus de données d'exemple) — §2 Favoris/catalogue Messier/succès, §4 Cartes du
+  Journal, §2 enregistrement d'une session.
+- **2026-12-02** — même commit — `ObjectDetailsScreen` : consulter une fiche objet met à jour le
+  store (`recordObjectViewed`, avec un résumé catalogue en cache) ; les stats/succès dérivés
+  fusionnent désormais sessions et compteurs rapides (`getObservedObjects`) au lieu des seules
+  sessions. `ImageHeaderScrollView` gagne `roundedImageBottom`/`roundedImageFadeColor` (coupure nette
+  arrondie plutôt qu'un fondu, utilisé par la fiche objet avec photo) — §2 Suivi personnel d'un objet,
+  §4 `ImageHeaderScrollView`.
 - **2026-12-02** — `f55b1103` — Planétarium : les DSO calés sur le ciel (`image.sky`) affichent leur
   vraie photo à la place du point générique (fondu de bord/crépuscule, indicateur de chargement
   discret en bas à droite, corrige au passage une inversion verticale de l'image et un scintillement

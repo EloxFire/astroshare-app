@@ -5,7 +5,24 @@ export const journalScreenStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 10,
-    
+
+    // Repli quand l'utilisateur n'a encore enregistré aucune session (à la place de SessionCard,
+    // qui a besoin d'une vraie session) — même fond/rayon que SessionCard, juste un texte centré.
+    emptyCard: {
+      backgroundColor: app_colors.primary.main,
+      borderRadius: radius.heroCard,
+      padding: 20,
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
+
+      text: {
+        fontFamily: "DMMonoRegular" as const,
+        fontSize: 13,
+        color: withOpacity(app_colors.white, 0.8),
+        textAlign: "center" as const,
+      },
+    },
+
     stats: {
       display: "flex" as const,
       flexDirection: "row" as const,
@@ -19,7 +36,6 @@ export const journalScreenStyles = {
   observationsContainer: {
     display: "flex" as const,
     flexDirection: "column" as const,
-    gap: 10,
     marginTop: 20,
 
     seeAll: {
@@ -42,14 +58,20 @@ export const journalScreenStyles = {
       }
     },
 
+    // Même traitement que sessionsContainer.emptyCard : repli quand aucun objet n'a encore été observé.
     noObservations: {
-      display: "flex" as const,
-      flexDirection: "column" as const,
       alignItems: "center" as const,
       justifyContent: "center" as const,
       padding: 20,
-      backgroundColor: app_colors.white,
+      backgroundColor: app_colors.primary.main,
       borderRadius: radius.heroCard,
+
+      text: {
+        fontFamily: "DMMonoRegular" as const,
+        fontSize: 13,
+        color: withOpacity(app_colors.white, 0.8),
+        textAlign: "center" as const,
+      },
     },
 
     stats: {
@@ -74,91 +96,6 @@ export const journalScreenStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     marginTop: 20,
-
-    lastAchievementCard: {
-      backgroundColor: app_colors.yellow.light,
-      borderRadius: radius.heroCard,
-      padding: 10,
-      display: "flex" as const,
-      flexDirection: "column" as const,
-      marginTop: 10,
-
-      header: {
-        display: "flex" as const,
-        flexDirection: 'row' as const,
-        marginBottom: 10,
-
-        infos: {
-          display: "flex" as const,
-          flexDirection: 'row' as const,
-          alignItems: "center" as const,
-
-          iconContainer: {
-            display: "flex" as const,
-            flexDirection: 'row' as const,
-            justifyContent: "center" as const,
-            alignItems: "center" as const,
-            width: 50,
-            height: 50,
-            borderRadius: 50,
-            backgroundColor: app_colors.primary.main,
-            marginRight: 10,
-          },
-
-          title: {
-            fontSize: 20,
-            lineHeight: 20,
-            fontFamily: "ZTNatureBold" as const,
-            color: app_colors.primary.main,
-            marginTop: 5,
-          },
-  
-          subtitle: {
-            fontSize: 10,
-            fontFamily: "DMMonoMedium" as const,
-            color: app_colors.accent.main,
-            textTransform: "uppercase" as const,
-          }
-        }
-      },
-
-      content: {
-        display: "flex" as const,
-        flexDirection: 'row' as const,
-        alignItems: "center" as const,
-        justifyContent: "space-between" as const,
-
-        progressContainer: {
-          backgroundColor: withOpacity(app_colors.white, 0.5),
-          padding: 10,
-          borderRadius: radius.heroCard,
-          flex: 1,
-          display: "flex" as const,
-          flexDirection: 'column' as const,
-
-          text: {
-            fontSize: 12,
-            fontFamily: "DMMonoMedium" as const,
-            color: app_colors.primary.main,
-          },
-
-          bar: {
-            backgroundColor: app_colors.grey,
-            height: 10,
-            borderRadius: radius.heroCard,
-            flex: 1,
-            marginTop: 5,
-
-            fill: {
-              width: "70%" as const,
-              backgroundColor: app_colors.primary.main,
-              height: 10,
-              borderRadius: radius.heroCard,
-            }
-          }
-        }
-      }
-    },
 
     list: {
       display: "flex" as const,

@@ -1,0 +1,44 @@
+{
+  "title": "Achievements",
+  "unlocked": "{{count}} unlocked out of {{total}}",
+  "yourProgress": "Your progress",
+  "outOf": "out of {{total}}",
+  "tabs": {
+    "all": "All",
+    "messier": "Messier",
+    "exploration": "Exploration",
+    "solarSystem": "Solar system",
+    "challenges": "Challenges"
+  },
+  "categories": {
+    "messier": "Messier",
+    "exploration": "Exploration",
+    "solarSystem": "Solar system",
+    "challenges": "Challenges"
+  },
+  "list": {
+    "firstMessier": { "title": "First Messier", "description": "Observe one Messier catalog object" },
+    "tenMessier": { "title": "Ten Messier", "description": "Observe 10 Messier objects" },
+    "quarterCatalog": { "title": "A quarter of the catalog", "description": "Observe 28 Messier objects" },
+    "marathoner": { "title": "Marathoner", "description": "Observe all 110 Messier objects" },
+    "firstPhoto": { "title": "First shot", "description": "Photograph a Messier object" },
+    "tenPhotos": { "title": "Ten shots", "description": "Photograph 10 Messier objects" },
+    "sketchbook": { "title": "Sketchbook", "description": "Sketch a Messier object" },
+    "galaxyHunter": { "title": "Galaxy hunter", "description": "Observe 5 galaxies" },
+    "tenGalaxies": { "title": "Ten galaxies", "description": "Observe 10 galaxies" },
+    "nebulaDive": { "title": "Into the nebulae", "description": "Observe 10 nebulae" },
+    "faithfulPen": { "title": "Faithful pen", "description": "Write notes on 10 sessions" },
+    "sharpEye": { "title": "Sharp eye", "description": "Observe an object of magnitude 10 or fainter" },
+    "skyLimit": { "title": "Sky limit", "description": "Observe an object of magnitude 12 or fainter" },
+    "rarePhoton": { "title": "Rare photon", "description": "Observe an object of magnitude 14 or fainter" },
+    "sun": "Sun",
+    "moon": "Moon",
+    "mercury": "Mercury",
+    "venus": "Venus",
+    "mars": "Mars",
+    "jupiter": "Jupiter",
+    "saturn": "Saturn",
+    "uranus": "Uranus",
+    "neptune": "Neptune"
+  }
+}

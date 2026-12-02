@@ -7,9 +7,14 @@
   "observations": {
     "title": "Journal d'observations"
   },
+  "favorites": {
+    "title": "Favoris",
+    "empty": "Aucun objet en favori pour l'instant."
+  },
   "sessionsSummary": {
     "title": "Résumé de vos sessions",
     "lastSession": "Dernière session",
+    "noSessions": "Aucune session n'a encore été enregistrée.",
     "unknownLocation": "Lieu inconnu",
     "grades": {
       "seeing": "Seeing",
@@ -28,13 +33,14 @@
   "observationsSummary": {
     "title": "Vos observations & succès",
     "lastObservedObject": "Dernier objet observé",
+    "noObservations": "Aucun objet n'a encore été observé.",
     "stats": {
       "observedObjects": "Objets observés",
       "messierObserved": "Messier observés",
       "mostObservedObject": "Objet le plus observé"
     },
-    "lastAchievement": "Dernier succès - {{date}}",
-    "nextTier": "Prochain palier : {{name}}"
+    "achievementsSummary": "{{unlocked}}/{{total}} succès débloqués",
+    "viewAllAchievements": "Voir tous les succès"
   },
   "recentSessions": {
     "title": "Sessions récentes"
@@ -50,6 +56,15 @@
       "sheets_other": "{{count}} fiches",
       "setups_one": "{{count}} setup",
       "setups_other": "{{count}} setups"
+    },
+    "favorites": {
+      "title": "Favoris",
+      "objects_one": "{{count}} objet",
+      "objects_other": "{{count}} objets"
+    },
+    "messier": {
+      "title": "Messier",
+      "subtitle": "110 objets à explorer"
     }
   }
 }

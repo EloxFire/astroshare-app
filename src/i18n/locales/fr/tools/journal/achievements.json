@@ -1,0 +1,44 @@
+{
+  "title": "Succès",
+  "unlocked": "{{count}} débloqués sur {{total}}",
+  "yourProgress": "Votre progression",
+  "outOf": "sur {{total}}",
+  "tabs": {
+    "all": "Tous",
+    "messier": "Messier",
+    "exploration": "Exploration",
+    "solarSystem": "Système solaire",
+    "challenges": "Défis"
+  },
+  "categories": {
+    "messier": "Messier",
+    "exploration": "Exploration",
+    "solarSystem": "Système solaire",
+    "challenges": "Défis"
+  },
+  "list": {
+    "firstMessier": { "title": "Premier Messier", "description": "Observer un objet du catalogue Messier" },
+    "tenMessier": { "title": "Dix Messier", "description": "Observer 10 objets Messier" },
+    "quarterCatalog": { "title": "Un quart du catalogue", "description": "Observer 28 objets Messier" },
+    "marathoner": { "title": "Marathonien", "description": "Observer les 110 objets Messier" },
+    "firstPhoto": { "title": "Premier cliché", "description": "Photographier un objet Messier" },
+    "tenPhotos": { "title": "Dix clichés", "description": "Photographier 10 objets Messier" },
+    "sketchbook": { "title": "Carnet de croquis", "description": "Dessiner un objet Messier" },
+    "galaxyHunter": { "title": "Chasseur de galaxies", "description": "Observer 5 galaxies" },
+    "tenGalaxies": { "title": "Dix galaxies", "description": "Observer 10 galaxies" },
+    "nebulaDive": { "title": "Dans les nébuleuses", "description": "Observer 10 nébuleuses" },
+    "faithfulPen": { "title": "Plume fidèle", "description": "Écrire des notes sur 10 sessions" },
+    "sharpEye": { "title": "Œil affûté", "description": "Observer un objet de magnitude 10 ou plus faible" },
+    "skyLimit": { "title": "Limite du ciel", "description": "Observer un objet de magnitude 12 ou plus faible" },
+    "rarePhoton": { "title": "Photon rare", "description": "Observer un objet de magnitude 14 ou plus faible" },
+    "sun": "Soleil",
+    "moon": "Lune",
+    "mercury": "Mercure",
+    "venus": "Vénus",
+    "mars": "Mars",
+    "jupiter": "Jupiter",
+    "saturn": "Saturne",
+    "uranus": "Uranus",
+    "neptune": "Neptune"
+  }
+}

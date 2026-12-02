@@ -8,16 +8,18 @@ import { StatusBar } from "expo-status-bar"
 import { journalScreenStyles } from "./Journal.styles"
 import SectionHeader from "../../../../components/layout/SectionHeader/SectionHeader"
 import ValueCard from "../../../../components/cards/ValueCard/ValueCard"
-import { ArrowRight, Award, ChartColumn, CircleStar, Medal, MedalIcon, PlusIcon, Telescope } from "lucide-react-native"
+import { Award, ChartColumn, Heart, LayoutGrid, PlusIcon, Telescope } from "lucide-react-native"
 import IconButtonCard from "../../../../components/cards/IconButtonCard/IconButtonCard"
 import ObservationCard from "../../../../components/cards/ObservationCard/ObservationCard"
 import SessionCard from "../../../../components/cards/SessionCard/SessionCard"
 import { app_colors } from "../../../../helpers/variables"
 import { useUserDataStore } from "../../../../store/userData.store"
-import { formatCompactDuration, formatLocationLabel } from "../../../../helpers/format"
+import { formatCompactDuration, formatLocaleNumber, formatLocationLabel } from "../../../../helpers/format"
 import { useAppUnits } from "../../../../hooks/useAppUnits"
 import { AstronomySession } from "../../../../types/statistics/AstronomySession"
-import { getObjectObservationStats, getSessionMinutes } from "../../../../helpers/journal/sessions"
+import { getAverageSeeing, getObjectObservationStats, getSessionMinutes } from "../../../../helpers/journal/sessions"
+import { getAchievementStats } from "../../../../helpers/journal/achievementStats"
+import { getAchievementSummary } from "../../../../helpers/journal/achievementProgress"
 import Button from "../../../../components/buttons/Button/Button"
 
 // Les timestamps d'une session sont en millisecondes (voir AstronomySession), alors que
@@ -26,7 +28,7 @@ import Button from "../../../../components/buttons/Button/Button"
 
 
 const Journal = () => {
-  const { t } = useTranslation("tools/journal")
+  const { t, i18n } = useTranslation("tools/journal")
   // Horaires via useAppUnits plutôt que Date.getHours() : respecte le réglage UTC / fuseau de
   // l'utilisateur, et "HH:mm" garde les zéros (21:05, pas 21:5).
   const { formatDate } = useAppUnits()
@@ -34,6 +36,11 @@ const Journal = () => {
   const userSessions = useUserDataStore((state) => state.statistics.astronomySessions)
   const objectsObserved = useUserDataStore((state) => state.statistics.objectsObserved)
   const lastSession = userSessions.length > 0 ? userSessions[userSessions.length - 1] : null
+  const favoritesCount = useMemo(
+    () => Object.values(objectsObserved).filter((record) => record.favorite).length,
+    [objectsObserved]
+  )
+  const averageSeeing = useMemo(() => getAverageSeeing(userSessions), [userSessions])
 
   // Dernier objet observé, tous moments confondus : la plus récente des deux sources suivantes.
   // 1. La session la plus récente qui a au moins un objet observé (observedObjects est déjà "dans
@@ -72,7 +79,7 @@ const Journal = () => {
   }, [userSessions, objectsObserved, formatDate, t])
   const lastSessionDetails = lastSession
     ? `${formatDate(lastSession.startTime).format("HH:mm")} - ${formatDate(lastSession.endTime).format("HH:mm")} | ${formatCompactDuration(getSessionMinutes(lastSession))}`
-    : "21:10 - 00:45 | 3h35"
+    : undefined
   // Somme des minutes exactes, arrondie une seule fois à l'affichage (pas d'erreur d'arrondi cumulée).
   const totalObservedMinutes = userSessions.reduce((acc, session) => acc + getSessionMinutes(session), 0)
 
@@ -80,7 +87,11 @@ const Journal = () => {
   // toujours disponibles), pas de objectsObserved (qui ne garde que des ids, voir
   // ObjectObservationRecord — pas de quoi savoir si un id est "Messier" ou retrouver son nom sans
   // un appel catalogue par id).
-  const objectObservationStats = useMemo(() => getObjectObservationStats(userSessions), [userSessions])
+  const objectObservationStats = useMemo(() => getObjectObservationStats(userSessions, objectsObserved), [userSessions, objectsObserved])
+  const achievementsSummary = useMemo(
+    () => getAchievementSummary(getAchievementStats(userSessions, objectsObserved)),
+    [userSessions, objectsObserved]
+  )
 
   // Pas de reset au blur : chaque écran fixe déjà sa propre couleur à son propre focus (y compris
   // au retour sur celui-ci). Un reset ici entrerait en course avec l'effet de focus de l'écran
@@ -103,23 +114,28 @@ const Journal = () => {
             <SectionHeader
               title={t("sessionsSummary.title")}
             />
-            {/* CARTE DE LA DERNIERE SESSION AJOUTÉE - CARTE POUR INCITER A AJOUTER UNE SESSION SI AUCUNE TROUVÉE */}
-            <SessionCard
-              label={t("sessionsSummary.lastSession")}
-              date={lastSession ? new Date(lastSession.startTime) : new Date(2026, 0, 12)}
-              // formatLocationLabel plutôt que location.name : pour un observatoire, name n'est que le
-              // nom géocodé du lieu (hérité de GpsLocation), le nom choisi par l'utilisateur est display_name.
-              title={lastSession ? formatLocationLabel(lastSession.location, t("sessionsSummary.unknownLocation")) : "La Sinne"}
-              details={lastSessionDetails}
-              // Une note absente (null : non renseignée dans le formulaire) s'affiche comme 0.
-              grades={[
-                { label: t("sessionsSummary.grades.seeing"), value: lastSession?.grades.seeing ?? 0 },
-                { label: t("sessionsSummary.grades.transparency"), value: lastSession?.grades.transparency ?? 0 },
-                { label: t("sessionsSummary.grades.darkness"), value: lastSession?.grades.darkness ?? 0 },
-              ]}
-              // Sans session enregistrée, la carte d'exemple ne mène nulle part.
-              onPress={lastSession ? () => router.push(`/tools/journal/sessions/${lastSession.id}`) : undefined}
-            />
+            {/* Carte de la dernière session ajoutée, ou repli si l'utilisateur n'en a encore enregistré aucune. */}
+            {lastSession ? (
+              <SessionCard
+                label={t("sessionsSummary.lastSession")}
+                date={new Date(lastSession.startTime)}
+                // formatLocationLabel plutôt que location.name : pour un observatoire, name n'est que le
+                // nom géocodé du lieu (hérité de GpsLocation), le nom choisi par l'utilisateur est display_name.
+                title={formatLocationLabel(lastSession.location, t("sessionsSummary.unknownLocation"))}
+                details={lastSessionDetails}
+                // Une note absente (null : non renseignée dans le formulaire) s'affiche comme 0.
+                grades={[
+                  { label: t("sessionsSummary.grades.seeing"), value: lastSession.grades.seeing ?? 0 },
+                  { label: t("sessionsSummary.grades.transparency"), value: lastSession.grades.transparency ?? 0 },
+                  { label: t("sessionsSummary.grades.darkness"), value: lastSession.grades.darkness ?? 0 },
+                ]}
+                onPress={() => router.push(`/tools/journal/sessions/${lastSession.id}`)}
+              />
+            ) : (
+              <View style={journalScreenStyles.sessionsContainer.emptyCard}>
+                <Text style={journalScreenStyles.sessionsContainer.emptyCard.text}>{t("sessionsSummary.noSessions")}</Text>
+              </View>
+            )}
 
 
             <View style={journalScreenStyles.sessionsContainer.stats}>
@@ -128,7 +144,13 @@ const Journal = () => {
             </View>
 
             <View style={journalScreenStyles.sessionsContainer.stats}>
-              <ValueCard reverse title={t("sessionsSummary.stats.averageSeeing")} value="3.2/5" containerStyle={{backgroundColor: app_colors.yellow.light}}/>
+              <ValueCard
+                reverse
+                title={t("sessionsSummary.stats.averageSeeing")}
+                value={averageSeeing != null ? `${formatLocaleNumber(averageSeeing, i18n.language, 1)}/5` : "--"}
+                containerStyle={{backgroundColor: app_colors.yellow.light}}
+              />
+              {/* TODO : Implémenter la vraie valeur de lieux visités. Lieu visité = lieux uniques parmis toutes les sessions ajoutées */}
               <ValueCard reverse title={t("sessionsSummary.stats.visitedPlaces")} value="3"/>
             </View>
 
@@ -142,20 +164,22 @@ const Journal = () => {
               title={t("observationsSummary.title")}
             />
 
-            {
-              lastObservation ? (
-                <ObservationCard
-                  objectId={lastObservation.objectId}
-                  label={t("observationsSummary.lastObservedObject")}
-                  details={lastObservation.details}
-                  onPress={() => router.push(`/objects/${lastObservation.objectId}`)}
-                />
-              ) : (
-                <View style={journalScreenStyles.observationsContainer.noObservations}>
-                  
-                </View>
-              )
-            }
+            <View style={{marginTop: 10}}>
+              {
+                lastObservation ? (
+                  <ObservationCard
+                    objectId={lastObservation.objectId}
+                    label={t("observationsSummary.lastObservedObject")}
+                    details={lastObservation.details}
+                    onPress={() => router.push(`/objects/${lastObservation.objectId}`)}
+                  />
+                ) : (
+                  <View style={journalScreenStyles.observationsContainer.noObservations}>
+                    <Text style={journalScreenStyles.observationsContainer.noObservations.text}>{t("observationsSummary.noObservations")}</Text>
+                  </View>
+                )
+              }
+            </View>
 
             <View style={journalScreenStyles.observationsContainer.stats}>
               <ValueCard square reverse title={t("observationsSummary.stats.observedObjects")} value={objectObservationStats.distinctObjectsCount.toString()} valueStyle={{fontSize: 30, color: app_colors.yellow.main}} titleStyle={{color: app_colors.grey}} containerStyle={{backgroundColor: app_colors.primary.main}}/>
@@ -163,28 +187,15 @@ const Journal = () => {
               <ValueCard square reverse title={t("observationsSummary.stats.mostObservedObject")} value={objectObservationStats.mostObservedObject?.name ?? "--"} valueStyle={{fontSize: 25}} containerStyle={{backgroundColor: app_colors.yellow.light}}/>
             </View>
 
-            <View style={journalScreenStyles.recentSessionsList.lastAchievementCard}>
-              <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.header}>
-                <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.header.infos}>
-                  <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.header.infos.iconContainer}>
-                    <Award size={30} color={app_colors.ambre.main}/>
-                  </View>
-                  <View>
-                    <Text style={journalScreenStyles.recentSessionsList.lastAchievementCard.header.infos.subtitle}>{t("observationsSummary.lastAchievement", { date: "19 déc." })}</Text>
-                    <Text style={journalScreenStyles.recentSessionsList.lastAchievementCard.header.infos.title}>Observer 10 Messier</Text>
-                  </View>
-                </View>
-              </View>
-
-              <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.content}>
-                <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.content.progressContainer}>
-
-                  <Text style={journalScreenStyles.recentSessionsList.lastAchievementCard.content.progressContainer.text}>{t("observationsSummary.nextTier", { name: "Observer 30 Messier" })}</Text>
-                  <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.content.progressContainer.bar}>
-                    <View style={journalScreenStyles.recentSessionsList.lastAchievementCard.content.progressContainer.bar.fill}/>
-                  </View>
-                </View>
-              </View>
+            <View style={{ marginTop: 10 }}>
+              <IconButtonCard
+                fill
+                icon={Award}
+                badgeBackgroundColor={app_colors.yellow.light}
+                title={t("observationsSummary.achievementsSummary", { unlocked: achievementsSummary.unlocked, total: achievementsSummary.total })}
+                subtitle={t("observationsSummary.viewAllAchievements")}
+                onPress={() => router.push("/tools/journal/achievements")}
+              />
             </View>
 
             <View style={journalScreenStyles.observationsContainer.shortcuts}>
@@ -205,6 +216,24 @@ const Journal = () => {
                 onPress={() => router.push("/tools/journal/gear")}
               />
             </View>
+
+            <View style={journalScreenStyles.observationsContainer.shortcuts}>
+              <IconButtonCard
+                fill
+                icon={Heart}
+                title={t("shortcuts.favorites.title")}
+                subtitle={t("shortcuts.favorites.objects", { count: favoritesCount })}
+                onPress={() => router.push("/tools/journal/favorites")}
+              />
+              <IconButtonCard
+                fill
+                icon={LayoutGrid}
+                badgeBackgroundColor={app_colors.yellow.light}
+                title={t("shortcuts.messier.title")}
+                subtitle={t("shortcuts.messier.subtitle")}
+                onPress={() => router.push("/tools/journal/messier")}
+              />
+            </View>
           </View>
 
           {/* SECTION DÉDIÉE AUX SUCCÈS ET BADGES */}
@@ -214,7 +243,6 @@ const Journal = () => {
             />
 
             <View style={journalScreenStyles.recentSessionsList.list}>
-              {/* TODO : List last 3 sessions from user store */}
               {
                 userSessions.slice(-3).reverse().map((session) => {
                   return (
@@ -229,6 +257,7 @@ const Journal = () => {
                   )
                 })
               }
+              {/* TODO : Ajouter une carte si aucune session récente */}
             </View>
           </View>
         </View>

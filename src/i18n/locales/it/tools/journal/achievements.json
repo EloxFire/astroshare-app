@@ -1,0 +1,44 @@
+{
+  "title": "Successi",
+  "unlocked": "{{count}} sbloccati su {{total}}",
+  "yourProgress": "I tuoi progressi",
+  "outOf": "su {{total}}",
+  "tabs": {
+    "all": "Tutti",
+    "messier": "Messier",
+    "exploration": "Esplorazione",
+    "solarSystem": "Sistema solare",
+    "challenges": "Sfide"
+  },
+  "categories": {
+    "messier": "Messier",
+    "exploration": "Esplorazione",
+    "solarSystem": "Sistema solare",
+    "challenges": "Sfide"
+  },
+  "list": {
+    "firstMessier": { "title": "Primo Messier", "description": "Osserva un oggetto del catalogo Messier" },
+    "tenMessier": { "title": "Dieci Messier", "description": "Osserva 10 oggetti Messier" },
+    "quarterCatalog": { "title": "Un quarto del catalogo", "description": "Osserva 28 oggetti Messier" },
+    "marathoner": { "title": "Maratoneta", "description": "Osserva tutti i 110 oggetti Messier" },
+    "firstPhoto": { "title": "Primo scatto", "description": "Fotografa un oggetto Messier" },
+    "tenPhotos": { "title": "Dieci scatti", "description": "Fotografa 10 oggetti Messier" },
+    "sketchbook": { "title": "Taccuino di schizzi", "description": "Disegna un oggetto Messier" },
+    "galaxyHunter": { "title": "Cacciatore di galassie", "description": "Osserva 5 galassie" },
+    "tenGalaxies": { "title": "Dieci galassie", "description": "Osserva 10 galassie" },
+    "nebulaDive": { "title": "Tra le nebulose", "description": "Osserva 10 nebulose" },
+    "faithfulPen": { "title": "Penna fedele", "description": "Scrivi note su 10 sessioni" },
+    "sharpEye": { "title": "Occhio acuto", "description": "Osserva un oggetto di magnitudine 10 o più debole" },
+    "skyLimit": { "title": "Limite del cielo", "description": "Osserva un oggetto di magnitudine 12 o più debole" },
+    "rarePhoton": { "title": "Fotone raro", "description": "Osserva un oggetto di magnitudine 14 o più debole" },
+    "sun": "Sole",
+    "moon": "Luna",
+    "mercury": "Mercurio",
+    "venus": "Venere",
+    "mars": "Marte",
+    "jupiter": "Giove",
+    "saturn": "Saturno",
+    "uranus": "Urano",
+    "neptune": "Nettuno"
+  }
+}

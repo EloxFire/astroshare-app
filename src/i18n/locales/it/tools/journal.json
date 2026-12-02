@@ -7,9 +7,14 @@
   "observations": {
     "title": "Registro delle osservazioni"
   },
+  "favorites": {
+    "title": "Preferiti",
+    "empty": "Nessun oggetto preferito per ora."
+  },
   "sessionsSummary": {
     "title": "Riepilogo delle tue sessioni",
     "lastSession": "Ultima sessione",
+    "noSessions": "Nessuna sessione è stata ancora registrata.",
     "unknownLocation": "Luogo sconosciuto",
     "grades": {
       "seeing": "Seeing",
@@ -28,13 +33,14 @@
   "observationsSummary": {
     "title": "Le tue osservazioni e traguardi",
     "lastObservedObject": "Ultimo oggetto osservato",
+    "noObservations": "Nessun oggetto è stato ancora osservato.",
     "stats": {
       "observedObjects": "Oggetti osservati",
       "messierObserved": "Messier osservati",
       "mostObservedObject": "Oggetto più osservato"
     },
-    "lastAchievement": "Ultimo traguardo - {{date}}",
-    "nextTier": "Prossimo livello: {{name}}"
+    "achievementsSummary": "{{unlocked}}/{{total}} successi sbloccati",
+    "viewAllAchievements": "Vedi tutti i successi"
   },
   "recentSessions": {
     "title": "Sessioni recenti"
@@ -50,6 +56,15 @@
       "sheets_other": "{{count}} schede",
       "setups_one": "{{count}} setup",
       "setups_other": "{{count}} setup"
+    },
+    "favorites": {
+      "title": "Preferiti",
+      "objects_one": "{{count}} oggetto",
+      "objects_other": "{{count}} oggetti"
+    },
+    "messier": {
+      "title": "Catalogo Messier",
+      "subtitle": "110 oggetti da esplorare"
     }
   }
 }

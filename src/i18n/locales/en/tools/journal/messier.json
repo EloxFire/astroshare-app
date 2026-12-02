@@ -1,0 +1,8 @@
+{
+  "title": "Messier catalog",
+  "progress": "{{count}} / 110 observed",
+  "outOf": "out of 110",
+  "nextMilestone": "Next milestone:",
+  "nextMilestoneTarget_one": "{{count}} object",
+  "nextMilestoneTarget_other": "{{count}} objects"
+}

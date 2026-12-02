@@ -1,0 +1,8 @@
+{
+  "title": "Catalogo Messier",
+  "progress": "{{count}} / 110 osservati",
+  "outOf": "su 110",
+  "nextMilestone": "Prossimo traguardo:",
+  "nextMilestoneTarget_one": "{{count}} oggetto",
+  "nextMilestoneTarget_other": "{{count}} oggetti"
+}
