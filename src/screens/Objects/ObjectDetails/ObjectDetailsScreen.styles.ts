@@ -1,12 +1,12 @@
 import { app_colors, radius, spacing, withOpacity } from "../../../helpers/variables";
 
 export const objectDetailsScreenStyles = {
-  // Fusion ScreenHeader + bloc attenant (même fond, arrondi seulement en bas) : même technique que
-  // SatelliteDetailsScreen/ChecklistDetailsScreen (docs/agents-reference.md §4, ScreenHeader).
-  // Utilisé uniquement en repli, quand l'objet n'a pas de vraie photo (content.images vide — voir
-  // CatalogObjectImage) : avec une photo, c'est ImageHeaderScrollView qui la pose en plein cadre
-  // jusqu'en haut de l'écran, avec parallaxe/fondu (voir headerInfo ci-dessous pour le bloc
-  // badges/désignations/stats, commun aux deux variantes).
+  // Bloc badges/désignations/stats (headerInfo) sur fond primary.main arrondi en bas — commun aux
+  // deux cas : sans photo, posé juste sous un ScreenHeader fusionné (même fond, flush, même
+  // technique que SatelliteDetailsScreen/ChecklistDetailsScreen, docs/agents-reference.md §4) avec
+  // en plus l'illustration de catégorie ; avec une photo, posé tel quel (sans l'illustration) comme
+  // premier enfant d'ImageHeaderScrollView, dont le fondu se termine en primary.main (`fadeColor`)
+  // pour un raccord sans coupure avec ce bloc — voir ObjectDetailsScreen.tsx.
   heroHeader: {
     backgroundColor: app_colors.primary.main,
     paddingHorizontal: spacing.screen.horizontal,
@@ -31,7 +31,7 @@ export const objectDetailsScreenStyles = {
     credit: {
       fontFamily: "DMMonoRegular",
       fontSize: 11,
-      color: withOpacity(app_colors.white, 0.6),
+      color: app_colors.primary.medium,
       textAlign: "center" as const,
     },
 
@@ -55,9 +55,9 @@ export const objectDetailsScreenStyles = {
     },
   },
 
-  // Badges/désignations/crédit/stats, commun aux deux variantes du header (voir heroHeader) — seul
-  // l'espacement vertical est partagé ici, les couleurs sont choisies au cas par cas dans le
-  // composant (fond sombre fusionné vs fond clair du contenu sous la photo, voir ObjectDetailsScreen.tsx).
+  // Badges/désignations/crédit/stats, commun aux deux variantes du header (voir heroHeader) —
+  // toujours sur fond sombre (uni ou photo assombrie), donc toujours le même traitement clair dans
+  // ObjectDetailsScreen.tsx. Seul l'espacement vertical vit ici.
   headerInfo: {
     display: "flex" as const,
     flexDirection: "column" as const,
@@ -80,9 +80,8 @@ export const objectDetailsScreenStyles = {
       flexBasis: "48%" as const,
       flexGrow: 1,
 
-      // Fond sombre semi-transparent : seulement sur le header fusionné (sans photo). Avec photo,
-      // le tile reste sur le fond clair du contenu et garde les couleurs par défaut de ValueCard
-      // (accent.light + texte primary), pas besoin d'un style dédié ici.
+      // Fond sombre semi-transparent : toujours appliqué dans le bloc d'en-tête (uni ou photo), qui
+      // est désormais toujours sombre — voir headerInfo ci-dessus.
       onDark: {
         backgroundColor: withOpacity(app_colors.white, 0.1),
       },

@@ -14,9 +14,12 @@ import { imageHeaderScrollViewStyles } from "./ImageHeaderScrollView.styles";
 const IMAGE_PARALLAX_SPEED = 0.5;
 // Distance de scroll sur laquelle la barre compacte apparaît en fondu.
 const COMPACT_HEADER_FADE_DISTANCE = 40;
-// Fondu image → couleur de fond : 16 stops pour que la courbe adoucie reste parfaitement lisse
-// sur toute sa hauteur (voir IMAGE_FADE_HEIGHT dans ImageHeaderScrollView.styles.ts).
+// Fondu image → couleur cible : 16 stops pour que la courbe adoucie reste parfaitement lisse sur
+// toute sa hauteur (voir IMAGE_FADE_HEIGHT dans ImageHeaderScrollView.styles.ts).
 const IMAGE_FADE_STOPS = easedGradientStops(0, 1, 0, 1, 16);
+// Petit fondu de la variante `roundedImageBottom` (voir ROUNDED_IMAGE_FADE_HEIGHT) : moins de stops,
+// la hauteur est bien plus courte donc la courbe reste lisse avec moins de paliers.
+const ROUNDED_IMAGE_FADE_STOPS = easedGradientStops(0, 1, 0, 1, 10);
 
 interface ImageHeaderScrollViewProps {
   title: string;
@@ -29,6 +32,16 @@ interface ImageHeaderScrollViewProps {
   // que de lui faire deviner sa propre couleur selon l'état de collapse, on le limite à l'état initial,
   // pleinement visible tant qu'on n'a pas scrollé.
   trailingElement?: ReactNode;
+  // Coins bas arrondis (radius.heroCard) plutôt que le fondu par défaut vers la couleur de fond —
+  // pour quand le premier élément de `children` est déjà un bloc opaque avec sa propre couleur (ex:
+  // ObjectDetailsScreen, dont le bloc badges/stats reprend le fond primary.main du repli sans
+  // photo) : une coupure nette et arrondie plutôt qu'un dégradé, qui ferait de toute façon
+  // apparaître la couleur de CE bloc en-dessous du fondu, pas celle du fond de page normal.
+  roundedImageBottom?: boolean;
+  // Couleur du petit fondu local en bas de l'image, seulement avec `roundedImageBottom` (ignoré
+  // sinon) — à assortir à la couleur du bloc opaque juste en dessous pour une transition adoucie
+  // plutôt qu'une coupure net. Omis : coupure nette, sans fondu (comportement par défaut).
+  roundedImageFadeColor?: string;
   children: ReactNode;
 }
 
@@ -38,7 +51,7 @@ interface ImageHeaderScrollViewProps {
 // titre) apparaît en fondu et reste collée en haut, et la barre de statut repasse en icônes
 // foncées. Le contenu est rendu dans un ScrollView : pas de FlatList dedans (une liste virtualisée
 // ne peut pas vivre dans un ScrollView vertical).
-export const ImageHeaderScrollView = ({ title, subtitle, image, disableBackButton, trailingElement, children }: ImageHeaderScrollViewProps) => {
+export const ImageHeaderScrollView = ({ title, subtitle, image, disableBackButton, trailingElement, roundedImageBottom = false, roundedImageFadeColor, children }: ImageHeaderScrollViewProps) => {
   const scrollY = useRef(new Animated.Value(0)).current;
   const [compactHeaderHeight, setCompactHeaderHeight] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
@@ -95,28 +108,47 @@ export const ImageHeaderScrollView = ({ title, subtitle, image, disableBackButto
       {/* bounces={false} : sur iOS, tirer au-delà du haut ferait apparaître la couleur de fond
           au-dessus de l'image. */}
       <Animated.ScrollView onScroll={handleScroll} scrollEventThrottle={16} bounces={false}>
-        <Animated.View style={{ transform: [{ translateY: imageHeaderTranslateY }] }}>
+        <Animated.View style={[{ transform: [{ translateY: imageHeaderTranslateY }] }, roundedImageBottom && imageHeaderScrollViewStyles.roundedImageContainer]}>
           <ScreenHeader title={title} subtitle={subtitle} main={false} image={image} disableBackButton={disableBackButton} trailingElement={trailingElement} />
+
+          {roundedImageBottom && roundedImageFadeColor && (
+            <View pointerEvents="none" style={imageHeaderScrollViewStyles.roundedImageContainer.bottomFade}>
+              <Svg width="100%" height="100%">
+                <Defs>
+                  <LinearGradient id="imageHeaderScrollViewRoundedFade" x1="0" y1="0" x2="0" y2="1">
+                    {ROUNDED_IMAGE_FADE_STOPS.map(({ offset, opacity }) => (
+                      <Stop key={offset} offset={offset} stopColor={roundedImageFadeColor} stopOpacity={opacity} />
+                    ))}
+                  </LinearGradient>
+                </Defs>
+                <Rect width="100%" height="100%" fill="url(#imageHeaderScrollViewRoundedFade)" />
+              </Svg>
+            </View>
+          )}
         </Animated.View>
 
-        <View style={imageHeaderScrollViewStyles.content}>
-          {/* Une seule couleur (celle du fond) dont seule l'opacité varie, jamais "transparent" :
-              transparent = noir à 0% d'opacité, ce qui salirait le milieu du fondu. */}
-          <View pointerEvents="none" style={imageHeaderScrollViewStyles.content.fade}>
-            <Svg width="100%" height="100%">
-              <Defs>
-                <LinearGradient id="imageHeaderScrollViewFade" x1="0" y1="0" x2="0" y2="1">
-                  {IMAGE_FADE_STOPS.map(({ offset, opacity }) => (
-                    <Stop key={offset} offset={offset} stopColor={app_colors.background} stopOpacity={opacity} />
-                  ))}
-                </LinearGradient>
-              </Defs>
-              <Rect width="100%" height="100%" fill="url(#imageHeaderScrollViewFade)" />
-            </Svg>
-          </View>
+        <View style={[imageHeaderScrollViewStyles.content, roundedImageBottom && imageHeaderScrollViewStyles.content.noOverlap]}>
+          {!roundedImageBottom && (
+            <>
+              {/* Une seule couleur (celle du fond) dont seule l'opacité varie, jamais "transparent" :
+                  transparent = noir à 0% d'opacité, ce qui salirait le milieu du fondu. */}
+              <View pointerEvents="none" style={imageHeaderScrollViewStyles.content.fade}>
+                <Svg width="100%" height="100%">
+                  <Defs>
+                    <LinearGradient id="imageHeaderScrollViewFade" x1="0" y1="0" x2="0" y2="1">
+                      {IMAGE_FADE_STOPS.map(({ offset, opacity }) => (
+                        <Stop key={offset} offset={offset} stopColor={app_colors.background} stopOpacity={opacity} />
+                      ))}
+                    </LinearGradient>
+                  </Defs>
+                  <Rect width="100%" height="100%" fill="url(#imageHeaderScrollViewFade)" />
+                </Svg>
+              </View>
 
-          {/* Après le fondu : recouvre sa dernière rangée de pixels (voir FADE_SEAM_COVER). */}
-          <View pointerEvents="none" style={imageHeaderScrollViewStyles.content.background} />
+              {/* Après le fondu : recouvre sa dernière rangée de pixels (voir FADE_SEAM_COVER). */}
+              <View pointerEvents="none" style={imageHeaderScrollViewStyles.content.background} />
+            </>
+          )}
 
           {children}
         </View>

@@ -35,7 +35,7 @@ export type UserSettingsState = {
     astronomySessions: AstronomySession[];
     // Clé = CatalogObjectSummary.id (ex: "NGC1976", "SS-MARS") — jamais l'objet lui-même, voir
     // ObjectObservationRecord.
-    objectsObserved: Record<string, ObjectObservationRecord>;
+    objectsObserved: Record<string, ObjectObservationRecord>; // Liste complète des objets observés par l'utilisateur, avec compteurs et notes personnelles.
   },
   gear: {
     telescopes: Telescope[];
@@ -77,11 +77,12 @@ export type UserSettingsActions = {
   // Statistics actions
   addAstronomySession: (newSession: AstronomySession) => void;
   removeAstronomySession: (sessionIdToRemove: string) => void;
-  // Suivi personnel d'un objet (fiche détail) : favori, compteurs, notes — voir
-  // ObjectObservationRecord. Les trois créent l'enregistrement de l'objet s'il n'existe pas encore.
+  // Suivi personnel d'un objet (fiche détail) : favori, compteurs, notes, consultation de la fiche —
+  // voir ObjectObservationRecord. Toutes créent l'enregistrement de l'objet s'il n'existe pas encore.
   toggleFavoriteObject: (objectId: string) => void;
   incrementObjectObservationCount: (objectId: string, kind: "observation" | "drawing" | "photograph") => void;
   setObjectNotes: (objectId: string, notes: string) => void;
+  recordObjectViewed: (objectId: string, summary: { primary: string; name: string; category: string; magnitude: number | null }) => void;
   // Gear management actions
   addTelescope: (newTelescope: Telescope) => void;
   updateTelescope: (telescopeId: string, updatedTelescope: Telescope) => void;

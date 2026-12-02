@@ -198,6 +198,15 @@ export const useUserDataStore = create<UserSettingsData>()(
           },
         };
       }),
+      recordObjectViewed: (objectId, summary) => set((state) => {
+        const existing = state.statistics.objectsObserved[objectId] ?? createDefaultObjectObservationRecord();
+        return {
+          statistics: {
+            ...state.statistics,
+            objectsObserved: { ...state.statistics.objectsObserved, [objectId]: { ...existing, ...summary, lastObservedAt: Date.now() } },
+          },
+        };
+      }),
       // Gear and statistics related data
       addTelescope: (newTelescope) => set((state) => ({gear: {...state.gear, telescopes: [...state.gear.telescopes, newTelescope]}})),
       addMount: (newMount) => set((state) => ({gear: {...state.gear, mounts: [...state.gear.mounts, newMount]}})),

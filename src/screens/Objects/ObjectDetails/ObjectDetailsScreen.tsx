@@ -74,6 +74,7 @@ const ObjectDetailsScreen = () => {
   const toggleFavoriteObject = useUserDataStore((state) => state.toggleFavoriteObject);
   const incrementObjectObservationCount = useUserDataStore((state) => state.incrementObjectObservationCount);
   const setObjectNotes = useUserDataStore((state) => state.setObjectNotes);
+  const recordObjectViewed = useUserDataStore((state) => state.recordObjectViewed);
 
   // Notes : état local, commité au store seulement à la perte du focus (pas à chaque frappe, pour
   // ne pas écrire — et persister sur AsyncStorage — à chaque caractère). Resynchronisé seulement au
@@ -120,6 +121,20 @@ const ObjectDetailsScreen = () => {
   useEffect(() => {
     if (!isLoading && !object) router.back();
   }, [isLoading, object]);
+
+  // Visite de la fiche = "consulté" (voir recordObjectViewed), avec un résumé catalogue minimal
+  // (primary/name/category/magnitude) pour les statistiques/succès qui ne viennent pas d'une
+  // session (voir getObservedObjects, sessions.ts) — seulement une fois l'objet chargé, pour ne pas
+  // enregistrer un id invalide.
+  useEffect(() => {
+    if (!object) return;
+    recordObjectViewed(objectId, {
+      primary: object.primary,
+      name: object.name,
+      category: object.category,
+      magnitude: object.magnitude ?? object.photometry.v,
+    });
+  }, [object, objectId, recordObjectViewed]);
 
   // Courbe d'altitude "ce soir à <ville>" : pour un objet à position fixe (étoile, DSO) comme pour
   // un objet du système solaire (Soleil, Lune, planète — position toujours null côté catalogue pour
@@ -260,13 +275,13 @@ const ObjectDetailsScreen = () => {
   const isFavorite = observationRecord?.favorite ?? false;
 
   // Badges "neutres" (constellation, œil nu — la catégorie garde son jaune dans tous les cas) et
-  // tuiles de stats : couleurs adaptées selon qu'elles reposent sur le header fusionné sombre (pas
-  // de photo) ou sur le fond clair du contenu, sous la photo (voir heroHeader/headerInfo dans
-  // ObjectDetailsScreen.styles.ts).
-  const neutralBadgeBg = heroImage ? app_colors.accent.light : withOpacity(app_colors.white, 0.15);
-  const neutralBadgeFg = heroImage ? app_colors.primary.main : app_colors.white;
-  const statsTileStyle = heroImage ? objectDetailsScreenStyles.statsGrid.tile : [objectDetailsScreenStyles.statsGrid.tile, objectDetailsScreenStyles.statsGrid.tile.onDark];
-  const statsTextStyle = heroImage ? undefined : { color: app_colors.white };
+  // tuiles de stats : toujours le traitement "fond sombre", qu'il soit uni (pas de photo) ou une
+  // photo assombrie vers primary.main (voir ImageHeaderScrollView, variante "card") — les deux cas
+  // posent désormais headerInfo sur un fond sombre, plus de variante claire.
+  const neutralBadgeBg = withOpacity(app_colors.white, 0.15);
+  const neutralBadgeFg = app_colors.white;
+  const statsTileStyle = [objectDetailsScreenStyles.statsGrid.tile, objectDetailsScreenStyles.statsGrid.tile.onDark];
+  const statsTextStyle = { color: app_colors.white };
 
   const favoriteButton = (
     <TouchableOpacity
@@ -275,7 +290,7 @@ const ObjectDetailsScreen = () => {
       accessibilityRole="button"
       accessibilityLabel={t(isFavorite ? "favorite.remove" : "favorite.add")}
     >
-      <Heart size={24} color={app_colors.white} fill={isFavorite ? app_colors.white : "transparent"} />
+      <Heart size={24} color={isFavorite ? app_colors.red.main : app_colors.white} fill={isFavorite ? app_colors.red.main : "transparent"} />
     </TouchableOpacity>
   );
 
@@ -295,18 +310,7 @@ const ObjectDetailsScreen = () => {
         )}
       </View>
 
-      {designationsLabel && (
-        <Text style={[objectDetailsScreenStyles.heroHeader.designations, heroImage && { color: app_colors.primary.medium }]}>
-          {designationsLabel}
-        </Text>
-      )}
-      {/* Crédit obligatoire dès qu'il est fourni (plusieurs sources possibles pour les images du
-          catalogue) — absent : on n'affiche rien plutôt qu'un texte inventé. */}
-      {heroImage?.credit && (
-        <Text style={[objectDetailsScreenStyles.heroHeader.credit, heroImage && { color: app_colors.primary.medium }]}>
-          © {heroImage.credit}
-        </Text>
-      )}
+      {designationsLabel && <Text style={objectDetailsScreenStyles.heroHeader.designations}>{designationsLabel}</Text>}
 
       <View style={objectDetailsScreenStyles.statsGrid}>
         {magnitude != null && (
@@ -433,43 +437,49 @@ const ObjectDetailsScreen = () => {
         <SectionHeader title={t("technicalSheet")} />
         <ListCard items={technicalItems} additionalContainerStyles={{marginTop: 10}} />
       </View>
+
+      {/* Crédit obligatoire dès qu'il est fourni (plusieurs sources possibles pour les images du
+          catalogue) — absent : on n'affiche rien plutôt qu'un texte inventé. */}
+      {heroImage?.credit && <Text style={objectDetailsScreenStyles.heroHeader.credit}>Image © {heroImage.credit}</Text>}
     </>
   );
 
-  // Avec une vraie photo : ImageHeaderScrollView (même composant que ObservatoryDetails) l'étire
-  // jusqu'en haut de l'écran avec parallaxe/fondu, plutôt qu'un cadre plaqué sous la barre de statut.
-  // Sans photo : ScreenHeader + bloc fusionné existant, avec l'illustration de catégorie centrée.
-  if (heroImage) {
-    return (
-      <View style={globalStyles.screen}>
-        <ImageHeaderScrollView title={object.name} image={{ uri: heroImage.url }} trailingElement={favoriteButton}>
-          <View style={[globalStyles.screen.content, { backgroundColor: "transparent" }]}>
-            {headerInfo}
-          </View>
-          <View style={globalStyles.content}>
-            {mainContent}
-          </View>
-        </ImageHeaderScrollView>
-      </View>
-    );
-  }
-
+  // Même bloc badges/stats (heroHeader) dans les deux cas, toujours en clair. Sans photo :
+  // ScreenHeader pinné (fond uni primary.main) + ce bloc juste en dessous, avec l'illustration de
+  // catégorie. Avec une photo : ImageHeaderScrollView (même composant que ObservatoryDetails) gère
+  // le header — image jusqu'en haut de l'écran (sous la barre de statut), parallaxe, barre compacte
+  // au scroll — avec `roundedImageBottom` : coins arrondis (radius.heroCard) au lieu du fondu par
+  // défaut, qui aurait soit teinté tout le reste de la page en primary.main (en changeant sa
+  // couleur), soit fini sur une couleur différente de ce bloc juste en dessous. `roundedImageFadeColor`
+  // ajoute un petit fondu local vers cette même couleur, borné à l'image (voir ses propres
+  // commentaires) : adoucit juste la coupure, sans réintroduire ce risque de débordement.
   return (
     <View style={globalStyles.screen}>
-      <ScreenHeader backgroundColor={app_colors.primary.main} title={object.name} trailingElement={favoriteButton} />
-
-      <ScrollView>
-        <View style={objectDetailsScreenStyles.heroHeader}>
-          <View style={objectDetailsScreenStyles.heroHeader.illustration}>
-            <CatalogObjectIcon object={object} size={150} contentSize={112} backgroundColor="transparent" />
-          </View>
-          {headerInfo}
-        </View>
-
-        <View style={globalStyles.content}>
-          {mainContent}
-        </View>
-      </ScrollView>
+      {heroImage ? (
+        <ImageHeaderScrollView
+          title={object.name}
+          image={{ uri: heroImage.url }}
+          trailingElement={favoriteButton}
+          roundedImageBottom
+          roundedImageFadeColor={app_colors.primary.main}
+        >
+          <View style={objectDetailsScreenStyles.heroHeader}>{headerInfo}</View>
+          <View style={globalStyles.content}>{mainContent}</View>
+        </ImageHeaderScrollView>
+      ) : (
+        <>
+          <ScreenHeader backgroundColor={app_colors.primary.main} title={object.name} trailingElement={favoriteButton} />
+          <ScrollView>
+            <View style={objectDetailsScreenStyles.heroHeader}>
+              <View style={objectDetailsScreenStyles.heroHeader.illustration}>
+                <CatalogObjectIcon object={object} size={150} contentSize={112} backgroundColor="transparent" />
+              </View>
+              {headerInfo}
+            </View>
+            <View style={globalStyles.content}>{mainContent}</View>
+          </ScrollView>
+        </>
+      )}
     </View>
   );
 };

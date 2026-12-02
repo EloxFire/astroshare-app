@@ -1,6 +1,7 @@
 import type { TFunction } from "i18next";
 import { AstronomySession, SessionObservedObject } from "../../types/statistics/AstronomySession";
 import { CatalogObjectSummary } from "../../types/catalog/CatalogObject";
+import { ObjectObservationRecord } from "../../types/statistics/ObjectObservationRecord";
 
 export const getSessionMinutes = (session: AstronomySession): number => (session.endTime - session.startTime) / 60_000
 
@@ -53,32 +54,96 @@ export const countObservedObjectsWith = (
   flag: "observedAtEyepiece" | "photographed" | "sketched"
 ): number => observedObjects.filter(entry => entry[flag]).length
 
+// Moyenne du seeing, toutes sessions confondues — ignore les sessions sans note (grades.seeing
+// `null`, "non renseignée dans le formulaire") plutôt que de les compter comme 0, ce qui tirerait
+// la moyenne vers le bas à tort. `null` si aucune session n'a de note de seeing.
+export const getAverageSeeing = (sessions: AstronomySession[]): number | null => {
+  const graded = sessions.filter((session) => session.grades.seeing != null);
+  if (graded.length === 0) return null;
+  return graded.reduce((acc, session) => acc + (session.grades.seeing as number), 0) / graded.length;
+};
+
+// Un objet observé, qu'il vienne d'une session ou d'un compteur rapide posé depuis sa fiche (voir
+// recordObjectViewed) — sessionCount ne compte que les apparitions en session (0 pour un objet vu
+// uniquement via la fiche), photographed/sketched sont vrais dès qu'UNE des deux sources le dit.
+export type ObservedObject = {
+  id: string;
+  primary: string;
+  name: string;
+  category: string;
+  magnitude: number | null;
+  sessionCount: number;
+  photographed: boolean;
+  sketched: boolean;
+};
+
+// Fusionne les deux sources du store en une seule liste d'objets distincts. Un compteur rapide
+// (favori ou un des 3 compteurs) ne compte que s'il a un résumé catalogue en cache (primary/name/
+// category) — absent pour les enregistrements posés avant recordObjectViewed, ou jamais visités.
+export const getObservedObjects = (
+  sessions: AstronomySession[],
+  objectsObserved: Record<string, ObjectObservationRecord>
+): Map<string, ObservedObject> => {
+  const observed = new Map<string, ObservedObject>();
+
+  for (const session of sessions) {
+    for (const { object, photographed, sketched } of session.observedObjects) {
+      const existing = observed.get(object.id);
+      if (existing) {
+        existing.sessionCount += 1;
+        existing.photographed = existing.photographed || photographed;
+        existing.sketched = existing.sketched || sketched;
+      } else {
+        observed.set(object.id, {
+          id: object.id, primary: object.primary, name: object.name, category: object.category,
+          magnitude: object.magnitude, sessionCount: 1, photographed, sketched,
+        });
+      }
+    }
+  }
+
+  for (const [id, record] of Object.entries(objectsObserved)) {
+    if (!record.primary || !record.name || !record.category) continue;
+    if (!record.favorite && record.observationCount === 0 && record.drawingCount === 0 && record.photographCount === 0) continue;
+
+    const existing = observed.get(id);
+    if (existing) {
+      existing.photographed = existing.photographed || record.photographCount > 0;
+      existing.sketched = existing.sketched || record.drawingCount > 0;
+    } else {
+      observed.set(id, {
+        id, primary: record.primary, name: record.name, category: record.category, magnitude: record.magnitude ?? null,
+        sessionCount: 0, photographed: record.photographCount > 0, sketched: record.drawingCount > 0,
+      });
+    }
+  }
+
+  return observed;
+};
+
 export type ObjectObservationStats = {
   distinctObjectsCount: number;
   messierObservedCount: number;
   mostObservedObject: { name: string; count: number } | null;
 }
 
-// Statistiques par objet distinct observé, toutes sessions confondues : un même objet observé dans
-// plusieurs sessions ne compte qu'une fois pour distinctObjectsCount/messierObservedCount, mais
-// chaque session où il apparaît incrémente son compteur d'apparitions (pour mostObservedObject).
-export const getObjectObservationStats = (sessions: AstronomySession[]): ObjectObservationStats => {
-  const occurrences = new Map<string, { object: CatalogObjectSummary; count: number }>()
+// Statistiques par objet distinct observé (sessions + compteurs rapides, voir getObservedObjects) :
+// un même objet ne compte qu'une fois pour distinctObjectsCount/messierObservedCount ; pour
+// mostObservedObject, ses apparitions en session comptent (1 par défaut pour un objet vu seulement
+// via sa fiche, jamais en session).
+export const getObjectObservationStats = (
+  sessions: AstronomySession[],
+  objectsObserved: Record<string, ObjectObservationRecord>
+): ObjectObservationStats => {
+  const observed = getObservedObjects(sessions, objectsObserved);
 
-  for (const session of sessions) {
-    for (const { object } of session.observedObjects) {
-      const existing = occurrences.get(object.id)
-      if (existing) existing.count += 1
-      else occurrences.set(object.id, { object, count: 1 })
-    }
+  let mostObservedObject: { name: string; count: number } | null = null;
+  let messierObservedCount = 0;
+  for (const { primary, name, sessionCount } of observed.values()) {
+    const count = sessionCount || 1;
+    if (/^M\s?\d/.test(primary)) messierObservedCount += 1;
+    if (!mostObservedObject || count > mostObservedObject.count) mostObservedObject = { name, count };
   }
 
-  let mostObservedObject: { name: string; count: number } | null = null
-  let messierObservedCount = 0
-  for (const { object, count } of occurrences.values()) {
-    if (isMessierObject(object)) messierObservedCount += 1
-    if (!mostObservedObject || count > mostObservedObject.count) mostObservedObject = { name: object.name, count }
-  }
-
-  return { distinctObjectsCount: occurrences.size, messierObservedCount, mostObservedObject }
+  return { distinctObjectsCount: observed.size, messierObservedCount, mostObservedObject };
 }

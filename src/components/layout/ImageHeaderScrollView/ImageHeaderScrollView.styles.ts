@@ -1,4 +1,4 @@
-import { app_colors } from "../../../helpers/variables";
+import { app_colors, radius } from "../../../helpers/variables";
 import { IMAGE_HEADER_HEIGHT } from "../ScreenHeader/ScreenHeader.styles";
 
 // Hauteur du fondu de l'image vers la couleur de fond (bas de l'image) : assez long pour rester
@@ -13,6 +13,10 @@ const CONTENT_OVERLAP = 40;
 // partiellement couverte et laissait voir l'image brute, sombre — une ligne parasite. Le fond
 // opaque, lui, a des bords nets.
 const FADE_SEAM_COVER = 2;
+// Petit fondu local en bas de l'image, variante `roundedImageBottom` (voir roundedImageContainer) :
+// bien plus court que IMAGE_FADE_HEIGHT, juste de quoi adoucir la coupure nette des coins arrondis
+// sans masquer l'essentiel de l'image.
+const ROUNDED_IMAGE_FADE_HEIGHT = 70;
 
 export const imageHeaderScrollViewStyles = {
   container: {
@@ -21,6 +25,13 @@ export const imageHeaderScrollViewStyles = {
 
   content: {
     marginTop: -CONTENT_OVERLAP,
+
+    // Variante `roundedImageBottom` : pas de fondu à raccorder, juste assez de remontée pour que ce
+    // bloc (opaque, coins carrés en haut) couvre l'encoche des coins bas arrondis de l'image avec
+    // son propre fond plein — voir roundedImageContainer et ImageHeaderScrollView.tsx.
+    noOverlap: {
+      marginTop: -radius.heroCard,
+    },
 
     // Le contenu glisse par-dessus l'image (parallaxe) : il lui faut un fond opaque, sinon
     // l'image, qui défile plus lentement, apparaîtrait derrière le texte de la page. Ce fond ne
@@ -46,6 +57,26 @@ export const imageHeaderScrollViewStyles = {
       right: 0,
       top: CONTENT_OVERLAP - IMAGE_FADE_HEIGHT,
       height: IMAGE_FADE_HEIGHT,
+    },
+  },
+
+  // Coins bas arrondis plutôt qu'un fondu (voir `roundedImageBottom`) : recadre l'image (et son
+  // scrim de titre, posé par ScreenHeader) à ce rayon — seuls les coins bas sont visibles, les
+  // coins haut sont sous la barre de statut/hors écran.
+  roundedImageContainer: {
+    overflow: "hidden" as const,
+    borderBottomLeftRadius: radius.heroCard,
+    borderBottomRightRadius: radius.heroCard,
+
+    // Petit fondu local (voir ROUNDED_IMAGE_FADE_HEIGHT) : à l'intérieur de ce conteneur, donc
+    // recadré par les mêmes coins arrondis et borné à la hauteur de l'image — ne peut pas déborder
+    // sur le reste de la page (voir le précédent essai avec `fadeColor` sur content.background).
+    bottomFade: {
+      position: "absolute" as const,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      height: ROUNDED_IMAGE_FADE_HEIGHT,
     },
   },
 
