@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next"
 import { globalStyles } from "../../../../helpers/globalStyles"
 import { ScreenHeader } from "../../../../components/layout/ScreenHeader/ScreenHeader"
 import { router, useFocusEffect } from "expo-router"
-import { useCallback } from "react"
+import { useCallback, useMemo } from "react"
 import { StatusBar } from "expo-status-bar"
 import { journalScreenStyles } from "./Journal.styles"
 import SectionHeader from "../../../../components/layout/SectionHeader/SectionHeader"
@@ -17,7 +17,7 @@ import { useUserDataStore } from "../../../../store/userData.store"
 import { formatCompactDuration, formatLocationLabel } from "../../../../helpers/format"
 import { useAppUnits } from "../../../../hooks/useAppUnits"
 import { AstronomySession } from "../../../../types/statistics/AstronomySession"
-import { getSessionMinutes } from "../../../../helpers/journal/sessions"
+import { getObjectObservationStats, getSessionMinutes } from "../../../../helpers/journal/sessions"
 import Button from "../../../../components/buttons/Button/Button"
 
 // Les timestamps d'une session sont en millisecondes (voir AstronomySession), alors que
@@ -32,12 +32,55 @@ const Journal = () => {
   const { formatDate } = useAppUnits()
 
   const userSessions = useUserDataStore((state) => state.statistics.astronomySessions)
+  const objectsObserved = useUserDataStore((state) => state.statistics.objectsObserved)
   const lastSession = userSessions.length > 0 ? userSessions[userSessions.length - 1] : null
+
+  // Dernier objet observé, tous moments confondus : la plus récente des deux sources suivantes.
+  // 1. La session la plus récente qui a au moins un objet observé (observedObjects est déjà "dans
+  //    l'ordre d'ajout", voir AstronomySession), son dernier objet ajouté. Pas forcément lastSession :
+  //    une session plus récente peut n'avoir aucun objet observé (juste des notes/observations libres).
+  // 2. Le dernier objet touché directement depuis sa fiche (bouton favori, ou un des compteurs
+  //    observation/dessin/photo) sans passer par une session complète — voir ObjectDetailsScreen,
+  //    objectsObserved[id].lastObservedAt.
+  const lastObservation = useMemo(() => {
+    let fromSession: { objectId: string; timestamp: number; details: string } | null = null
+    for (let i = userSessions.length - 1; i >= 0; i--) {
+      const observedObjects = userSessions[i].observedObjects
+      if (observedObjects.length > 0) {
+        const session = userSessions[i]
+        fromSession = {
+          objectId: observedObjects[observedObjects.length - 1].object.id,
+          timestamp: session.startTime,
+          details: `${formatDate(session.startTime).format("DD MMM")} - ${formatLocationLabel(session.location, t("sessionsSummary.unknownLocation"))}`,
+        }
+        break
+      }
+    }
+
+    let fromQuickAction: { objectId: string; timestamp: number } | null = null
+    for (const [objectId, record] of Object.entries(objectsObserved)) {
+      if (record.lastObservedAt && (!fromQuickAction || record.lastObservedAt > fromQuickAction.timestamp)) {
+        fromQuickAction = { objectId, timestamp: record.lastObservedAt }
+      }
+    }
+
+    if (!fromSession && !fromQuickAction) return null
+    if (!fromSession || (fromQuickAction && fromQuickAction.timestamp > fromSession.timestamp)) {
+      return { objectId: fromQuickAction!.objectId, details: undefined as string | undefined }
+    }
+    return { objectId: fromSession.objectId, details: fromSession.details as string | undefined }
+  }, [userSessions, objectsObserved, formatDate, t])
   const lastSessionDetails = lastSession
     ? `${formatDate(lastSession.startTime).format("HH:mm")} - ${formatDate(lastSession.endTime).format("HH:mm")} | ${formatCompactDuration(getSessionMinutes(lastSession))}`
     : "21:10 - 00:45 | 3h35"
   // Somme des minutes exactes, arrondie une seule fois à l'affichage (pas d'erreur d'arrondi cumulée).
   const totalObservedMinutes = userSessions.reduce((acc, session) => acc + getSessionMinutes(session), 0)
+
+  // Objets distincts/Messier/le plus observé : dérivés des sessions (object.primary/.name y sont
+  // toujours disponibles), pas de objectsObserved (qui ne garde que des ids, voir
+  // ObjectObservationRecord — pas de quoi savoir si un id est "Messier" ou retrouver son nom sans
+  // un appel catalogue par id).
+  const objectObservationStats = useMemo(() => getObjectObservationStats(userSessions), [userSessions])
 
   // Pas de reset au blur : chaque écran fixe déjà sa propre couleur à son propre focus (y compris
   // au retour sur celui-ci). Un reset ici entrerait en course avec l'effet de focus de l'écran
@@ -99,17 +142,25 @@ const Journal = () => {
               title={t("observationsSummary.title")}
             />
 
-            <ObservationCard
-              label={t("observationsSummary.lastObservedObject")}
-              title="M31"
-              name="Galaxie d'Andromède"
-              details="12 jan. - Plateau de Valensole"
-            />
+            {
+              lastObservation ? (
+                <ObservationCard
+                  objectId={lastObservation.objectId}
+                  label={t("observationsSummary.lastObservedObject")}
+                  details={lastObservation.details}
+                  onPress={() => router.push(`/objects/${lastObservation.objectId}`)}
+                />
+              ) : (
+                <View style={journalScreenStyles.observationsContainer.noObservations}>
+                  
+                </View>
+              )
+            }
 
             <View style={journalScreenStyles.observationsContainer.stats}>
-              <ValueCard square reverse title={t("observationsSummary.stats.observedObjects")} value="42" valueStyle={{fontSize: 30, color: app_colors.yellow.main}} titleStyle={{color: app_colors.grey}} containerStyle={{backgroundColor: app_colors.primary.main}}/>
-              <ValueCard square reverse title={t("observationsSummary.stats.messierObserved")} value="31" valueStyle={{fontSize: 30}}/>
-              <ValueCard square reverse title={t("observationsSummary.stats.mostObservedObject")} value="Saturne" valueStyle={{fontSize: 25}} containerStyle={{backgroundColor: app_colors.yellow.light}}/>
+              <ValueCard square reverse title={t("observationsSummary.stats.observedObjects")} value={objectObservationStats.distinctObjectsCount.toString()} valueStyle={{fontSize: 30, color: app_colors.yellow.main}} titleStyle={{color: app_colors.grey}} containerStyle={{backgroundColor: app_colors.primary.main}}/>
+              <ValueCard square reverse title={t("observationsSummary.stats.messierObserved")} value={objectObservationStats.messierObservedCount.toString()} valueStyle={{fontSize: 30}}/>
+              <ValueCard square reverse title={t("observationsSummary.stats.mostObservedObject")} value={objectObservationStats.mostObservedObject?.name ?? "--"} valueStyle={{fontSize: 25}} containerStyle={{backgroundColor: app_colors.yellow.light}}/>
             </View>
 
             <View style={journalScreenStyles.recentSessionsList.lastAchievementCard}>

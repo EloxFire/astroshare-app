@@ -8,6 +8,19 @@
   "tonightAt": "Stasera a {{city}}",
   "discoveredBy": "Scoperta",
   "technicalSheet": "Scheda tecnica",
+  "favorite": {
+    "add": "Aggiungi ai preferiti",
+    "remove": "Rimuovi dai preferiti"
+  },
+  "tracking": {
+    "title": "Il mio monitoraggio",
+    "observation": "Osservato all'oculare",
+    "drawing": "Disegnato",
+    "photograph": "Fotografato",
+    "increment": "+1",
+    "notesLabel": "Note personali",
+    "notesPlaceholder": "Le tue osservazioni, impressioni..."
+  },
   "stats": {
     "magnitude": "Magnitudine",
     "apparentSize": "Dimensione apparente",

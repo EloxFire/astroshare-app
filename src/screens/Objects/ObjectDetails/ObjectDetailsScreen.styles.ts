@@ -118,6 +118,50 @@ export const objectDetailsScreenStyles = {
     },
   },
 
+  trackingRow: {
+    display: "flex" as const,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    justifyContent: "space-between" as const,
+    paddingVertical: 10,
+    gap: 10,
+
+    withBorder: {
+      borderBottomWidth: 1,
+      borderBottomColor: app_colors.primary.light,
+    },
+
+    label: {
+      display: "flex" as const,
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
+      gap: 8,
+      flex: 1,
+
+      text: {
+        flex: 1,
+        fontFamily: "DMMonoMedium",
+        fontSize: 13,
+        color: app_colors.primary.main,
+      },
+
+      count: {
+        fontFamily: "ZTNatureBold",
+        fontSize: 15,
+        color: app_colors.accent.main,
+      },
+    },
+
+    incrementButton: {
+      paddingVertical: 6,
+      paddingHorizontal: 14,
+    },
+  },
+
+  notesSpacer: {
+    marginTop: 10,
+  },
+
   notFound: {
     fontFamily: "DMMonoRegular",
     color: app_colors.primary.medium,

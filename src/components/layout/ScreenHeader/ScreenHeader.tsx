@@ -38,9 +38,13 @@ interface ScreenHeaderProps {
   // avec un bloc attenant qui porte déjà la mise en avant visuelle (voir SatelliteDetailsScreen).
   // Ignoré si `!main` (la variante secondaire a déjà sa propre petite taille).
   compact?: boolean;
+  // Élément aligné à droite du titre (ex: bouton favori) — le bloc titre/sous-titre passe alors en
+  // `flex: 1` pour le pousser contre le bord opposé au bouton retour, sans changer sa mise en page
+  // par ailleurs (titre toujours aligné à gauche).
+  trailingElement?: React.ReactNode;
 }
 
-export const ScreenHeader = ({ title, main = true, disableBackButton = false, subtitle, customElement, image, noBackground = false, backgroundColor, compact = false }: ScreenHeaderProps) => {
+export const ScreenHeader = ({ title, main = true, disableBackButton = false, subtitle, customElement, image, noBackground = false, backgroundColor, compact = false, trailingElement }: ScreenHeaderProps) => {
   const canGoBack = router.canGoBack();
   const pathname = usePathname();
 
@@ -114,7 +118,7 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
           )}
           {
             title && (
-              <View >
+              <View style={trailingElement ? screenHeaderStyles.container.titleContainer.titleBlock : undefined}>
                 <Text style={[screenHeaderStyles.container.titleContainer.title, !main && screenHeaderStyles.container.titleContainer.title.light, withImage && screenHeaderStyles.container.titleContainer.title.onImage, noBackground && screenHeaderStyles.container.titleContainer.title.noBackground, main && compact && screenHeaderStyles.container.titleContainer.title.compact]}>{title}</Text>
                 {subtitle && (
                   <Text style={[screenHeaderStyles.container.titleContainer.subtitle, withImage && screenHeaderStyles.container.titleContainer.subtitle.onImage, main && screenHeaderStyles.container.titleContainer.subtitle.onDark]}>{subtitle}</Text>
@@ -123,6 +127,7 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
               </View>
             )
           }
+          {trailingElement}
         </View>
       </SafeAreaView>
     );

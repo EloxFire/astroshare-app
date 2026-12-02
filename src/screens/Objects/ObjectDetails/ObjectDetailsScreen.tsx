@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { InteractionManager, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
-import { Eye, InfoIcon, Telescope } from "lucide-react-native";
+import { Camera, Eye, Heart, InfoIcon, PenTool, Telescope } from "lucide-react-native";
 import { convertEquatorialToHorizontal, earth, getBodyNextRise, getBodyNextSet, getConstellation, getPlanetaryHeliocentricDistance, getPlanetaryPositions } from "@observerly/astrometry";
 import type { Constellation } from "@observerly/astrometry";
 import { getObjectEquatorialCoordinateResolver } from "../../../helpers/catalog/objectEphemeris";
@@ -24,11 +24,13 @@ import ValueCard from "../../../components/cards/ValueCard/ValueCard";
 import ListCard from "../../../components/cards/ListCard/ListCard";
 import AltitudeChart from "../../../components/charts/AltitudeChart/AltitudeChart";
 import SkyPreview from "../../../components/charts/SkyPreview/SkyPreview";
+import { InputWithIcon } from "../../../components/inputs/InputWithIcon/InputWithIcon";
 import type { CatalogObjectDetail } from "../../../types/catalog/CatalogObject";
 import { objectDetailsScreenStyles } from "./ObjectDetailsScreen.styles";
 import InfoCard from "../../../components/cards/InfoCard/InfoCard";
 import { getConstellationName } from "../../../helpers/astrometry/constellations/constellationName";
 import { getConstellationByAbbreviation } from "../../../helpers/astrometry/constellations/getConstellationByAbbreviation";
+import { useUserDataStore } from "../../../store/userData.store";
 
 // RA en degrés (convention du catalogue, vérifiée en direct) → h/min/s (÷15, 360° = 24h).
 const formatRightAscension = (raDegrees: number): string => {
@@ -66,6 +68,20 @@ const ObjectDetailsScreen = () => {
   const objectId = useLocalSearchParams().id as string;
   const { location } = useLocation();
   const { formatDate } = useAppUnits();
+
+  const observationRecord = useUserDataStore((state) => state.statistics.objectsObserved[objectId]);
+  const toggleFavoriteObject = useUserDataStore((state) => state.toggleFavoriteObject);
+  const incrementObjectObservationCount = useUserDataStore((state) => state.incrementObjectObservationCount);
+  const setObjectNotes = useUserDataStore((state) => state.setObjectNotes);
+
+  // Notes : état local, commité au store seulement à la perte du focus (pas à chaque frappe, pour
+  // ne pas écrire — et persister sur AsyncStorage — à chaque caractère). Resynchronisé seulement au
+  // changement d'objet (pas à chaque mise à jour du store, sinon un "+1" ailleurs sur cette même
+  // fiche écraserait un brouillon de notes en cours de frappe).
+  const [notesInput, setNotesInput] = useState("");
+  useEffect(() => {
+    setNotesInput(useUserDataStore.getState().statistics.objectsObserved[objectId]?.notes ?? "");
+  }, [objectId]);
 
   const [object, setObject] = useState<CatalogObjectDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -236,9 +252,24 @@ const ObjectDetailsScreen = () => {
   if (object.dso?.size.pa != null) technicalItems.push({ title: t("technical.positionAngle"), value: `${object.dso.size.pa}°` });
   if (object.dso) technicalItems.push({ title: t("technical.morphology"), value: object.dso.morphology ?? t("technical.unknown") });
 
+  const isFavorite = observationRecord?.favorite ?? false;
+
   return (
     <View style={globalStyles.screen}>
-      <ScreenHeader backgroundColor={app_colors.primary.main} title={object.name} />
+      <ScreenHeader
+        backgroundColor={app_colors.primary.main}
+        title={object.name}
+        trailingElement={
+          <TouchableOpacity
+            onPress={() => toggleFavoriteObject(objectId)}
+            hitSlop={10}
+            accessibilityRole="button"
+            accessibilityLabel={t(isFavorite ? "favorite.remove" : "favorite.add")}
+          >
+            <Heart size={24} color={app_colors.white} fill={isFavorite ? app_colors.white : "transparent"} />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView>
         <View style={objectDetailsScreenStyles.heroHeader}>
@@ -353,6 +384,47 @@ const ObjectDetailsScreen = () => {
               onPress={() => router.push(`/tools/field-simulator?objectId=${object.id}`)}
               style={{ flex: 1 }}
             />
+          </View>
+
+          <View>
+            <SectionHeader title={t("tracking.title")} />
+            <View style={globalStyles.defaultCard}>
+              {([
+                { kind: "observation" as const, icon: Eye, label: t("tracking.observation"), count: observationRecord?.observationCount ?? 0 },
+                { kind: "drawing" as const, icon: PenTool, label: t("tracking.drawing"), count: observationRecord?.drawingCount ?? 0 },
+                { kind: "photograph" as const, icon: Camera, label: t("tracking.photograph"), count: observationRecord?.photographCount ?? 0 },
+              ]).map((row, index, rows) => (
+                <View
+                  key={row.kind}
+                  style={[objectDetailsScreenStyles.trackingRow, index < rows.length - 1 && objectDetailsScreenStyles.trackingRow.withBorder]}
+                >
+                  <View style={objectDetailsScreenStyles.trackingRow.label}>
+                    <row.icon size={16} color={app_colors.primary.main} />
+                    <Text style={objectDetailsScreenStyles.trackingRow.label.text}>{row.label}</Text>
+                    <Text style={objectDetailsScreenStyles.trackingRow.label.count}>{row.count}</Text>
+                  </View>
+                  <Button
+                    label={t("tracking.increment")}
+                    variant="info"
+                    style={objectDetailsScreenStyles.trackingRow.incrementButton}
+                    onPress={() => incrementObjectObservationCount(objectId, row.kind)}
+                  />
+                </View>
+              ))}
+
+              <View style={objectDetailsScreenStyles.notesSpacer}>
+                <InputWithIcon
+                  fill
+                  multiline
+                  label={t("tracking.notesLabel")}
+                  placeholder={t("tracking.notesPlaceholder")}
+                  value={notesInput}
+                  onChangeText={setNotesInput}
+                  onBlur={() => setObjectNotes(objectId, notesInput)}
+                  action={() => {}}
+                />
+              </View>
+            </View>
           </View>
 
           <View style={{ marginTop: 20 }}>

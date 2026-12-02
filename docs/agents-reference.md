@@ -3,7 +3,7 @@
 Point d'entrée pour un agent qui intervient sur ce dépôt : état du projet, conventions, pièges connus
 et, en détail, le rendu 3D de la Lune (`MoonPhase`) et les calculs astronomiques associés.
 
-- **État décrit** : 1 décembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
+- **État décrit** : 2 décembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
   avant de te fier à un détail d'ici : ce document peut avoir pris du retard.
 - **Langue** : le code est commenté en français, et l'utilisateur échange en français. Garde ces deux usages.
 - **Contenu versionné** : ce fichier est commité. N'y ajoute jamais de secret, de valeur du `.env`, d'URL
@@ -175,6 +175,35 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   d'altitude) et par l'outil Conjonctions (recherche de rapprochements dans le temps) — tout nouveau
   besoin de suivre un objet du catalogue dans le temps doit repartir de cette fonction plutôt que de
   réimplémenter le `switch` sur `ephemeris.body`.
+
+### Suivi personnel d'un objet (`src/types/statistics/ObjectObservationRecord.ts`, `src/store/userData.store.ts`)
+
+Bouton favori (header d'`ObjectDetailsScreen`, `trailingElement` de `ScreenHeader`) + section « Mon
+suivi » (compteurs observé/dessiné/photographié, notes personnelles) sur la fiche objet.
+
+- **`statistics.objectsObserved: Record<string, ObjectObservationRecord>`** — clé = `CatalogObjectSummary.id`,
+  jamais l'objet lui-même (décision utilisateur, comme `trackedSatellites` qui ne garde que des IDs
+  NORAD) : `{ favorite, lastObservedAt, observationCount, drawingCount, photographCount, notes }`.
+  Dictionnaire creux (un objet n'y apparaît qu'après une première interaction), pas un enregistrement
+  par objet du catalogue déjà vu autrement (ex: une session).
+- **Trois actions** (`toggleFavoriteObject`, `incrementObjectObservationCount`,
+  `setObjectNotes`) créent l'enregistrement de l'objet s'il n'existe pas encore. Mettre en favori pose
+  `lastObservedAt` à maintenant (signal direct "je viens de m'intéresser à cet objet") ; en retirer un
+  favori ne l'efface pas, c'est un historique. Les notes sont en état local dans
+  `ObjectDetailsScreen`, commitées au store seulement à la perte du focus du champ (pas à chaque
+  frappe, pour ne pas écrire — et persister sur AsyncStorage — à chaque caractère) ; resynchronisées
+  seulement au changement d'objet, pas à chaque mise à jour du store (sinon un `+1` ailleurs sur la
+  même fiche écraserait un brouillon de notes en cours de frappe).
+- **`Journal.tsx`, dernier objet observé :** la plus récente de deux sources — la session la plus
+  récente avec au moins un objet observé (son dernier objet ajouté), et le `lastObservedAt` le plus
+  récent de `objectsObserved`. Favoriser/incrémenter un objet depuis sa fiche fait donc remonter la
+  carte « Dernier objet observé » du Journal même sans passer par une session complète.
+- **Stats « Objets observés »/« Messier observés »/« Objet le plus observé »** (`Journal.tsx`,
+  `getObjectObservationStats`/`isMessierObject` dans `src/helpers/journal/sessions.ts`) : dérivées des
+  **sessions**, pas de `objectsObserved` — `CatalogObjectSummary` (stocké dans
+  `session.observedObjects`) a `primary`/`name`, nécessaires pour détecter "Messier" (regex
+  `/^M\s?\d/` sur `primary`, même garde que `getCatalogObjectSubtitle`) et afficher un nom, ce que
+  `objectsObserved` ne peut pas fournir (il ne garde qu'un id, voir plus haut).
 
 ### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
 
@@ -967,6 +996,7 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
 - **Prop `compact` :** en `main`, ramène le titre à la taille de la variante secondaire (20px) tout en gardant le blanc — pour un header fusionné avec un bloc attenant qui reprend déjà le titre en grand (voir `SatelliteDetailsScreen` ci-dessous). Sans effet si `!main`.
 - **Prop `backgroundColor` :** remplace la couleur de fond par défaut (celle de `main`/secondaire), sans toucher à la couleur du texte/bouton retour ni à l'affichage du sous-titre, qui restent pilotés par `main` seul.
 - **Prop `customElement` :** rendu juste sous le titre/sous-titre (déclarée de longue date dans l'interface, jamais câblée avant — maintenant branchée).
+- **Prop `trailingElement` :** élément aligné à droite du titre (ex: bouton favori d'`ObjectDetailsScreen`). Le bloc titre/sous-titre passe alors en `flex: 1` (uniquement quand `trailingElement` est fourni) pour le pousser contre le bord opposé au bouton retour, sans changer sa propre mise en page (toujours aligné à gauche).
 - **Fusionner le header avec un bloc attenant (même fond, un seul bord arrondi en bas)** : header en `main` sans `title`, puis un `View` juste en dessous avec le même `backgroundColor: app_colors.primary.main` et l'arrondi (`radius.heroCard`) uniquement sur les coins du bas — aucun des deux blocs n'a de gap ni de radius en haut, donc ils se lisent comme une seule pièce. Pattern déjà utilisé par `ProfileScreen` (photo de profil), repris par `SatelliteDetailsScreen` (titre en `compact` directement dans le header, puis badges + carte de trace au sol dans le bloc attenant).
 
 ### `Button` (`src/components/buttons/Button/`)
@@ -1057,7 +1087,7 @@ cale sur la constellation plutôt que sur les deux cibles elles-mêmes.
 - **`IconButtonCard` :** carte-bouton avec une pastille de 44 px à gauche, un titre et un sous-titre.
   - La pastille contient une icône (`icon`) ou une date (`date` : jour et mois abrégé, qui l'emporte sur l'icône). Il faut au moins l'un des deux, le type l'impose.
   - Autres props : `badgeBackgroundColor`/`badgeContentColor`, `fill` pour partager une ligne, et `selected` pour un choix unique (fond violet clair, bordure violette).
-- **`ObservationCard` :** une observation, avec une illustration ronde (disque sombre sans `image`), la désignation, le nom et les détails. Le chevron est toujours affiché.
+- **`ObservationCard` :** prend un `objectId?` (plus `title`/`name`/`image` déjà résolus) et résout elle-même la fiche complète (`getObjectById`) pour en tirer désignation, nom (seulement s'il diffère de la désignation) et image (`content.images[0]` — toujours vide aujourd'hui côté API, d'où le disque sombre de repli la plupart du temps). `objectId` absent : carte d'exemple figée (M 31, même esprit que la carte de session factice de `Journal.tsx`), jamais cliquable. Pendant le chargement d'un vrai objet, rien ne s'affiche plutôt qu'une carte à moitié vide (pas de squelette de chargement ailleurs dans l'app pour un composant aussi petit). Le chevron est toujours affiché.
 - **`SessionCard` :** une session, sur carte sombre. Elle montre une pastille de date, le lieu, les horaires, et une colonne par note (`grades: { label, value }[]`, note sur `MAX_GRADE` = 5).
 - **`CheckboxCard` :** carte cochable qui contient la `Checkbox`. Toute la carte coche ou décoche. La `Checkbox` n'y est qu'un indicateur (`pointerEvents="none"`, masquée pour l'accessibilité), pour éviter un double déclenchement et une case annoncée deux fois. Prop `trailing` (facultative, `ReactNode`) : contenu libre aligné à droite, ex. une valeur chiffrée (voir Simulateur de champ) — `texts` garde toute la largeur restante quand elle est absente, rétrocompatible avec les usages existants.
 - **`ObjectCardLite` :** ligne d'objet observé, avec trois pastilles (oculaire, photo, dessin) et un bouton de suppression. `onPress`, `onRemove` et l'action de chaque pastille sont facultatifs : sans eux, la ligne est en lecture seule, avec des pastilles qui ne servent que d'indicateurs et sans bouton de suppression (exemple : `SessionDetails`).
@@ -1390,6 +1420,12 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-02** — même commit — Suivi personnel d'un objet (bouton favori dans le header, compteurs
+  observé/dessiné/photographié, notes personnelles) : `statistics.objectsObserved`, nouveau
+  `trailingElement` sur `ScreenHeader`, `ObservationCard` revue pour résoudre elle-même sa fiche à
+  partir d'un `objectId`. Stats du Journal (objets observés, Messier, objet le plus observé) et
+  "dernier objet observé" branchés en conséquence — §2 (nouvelle sous-section « Suivi personnel d'un
+  objet », `ObservationCard` mise à jour), §4 (`ScreenHeader`).
 - **2026-12-01** — même commit — Illustrations de catégorie (pastilles bitmap sur fond `primary.main`
   en repli quand `content.images` est vide) câblées dans la recherche, la fiche objet, la sélection
   du planétarium, les conjonctions et le sélecteur d'objet ; mapping `(category, type)`/id système

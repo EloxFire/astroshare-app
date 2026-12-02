@@ -11,6 +11,7 @@ import { Focuser } from "./gear/Focuser";
 import { Setup } from "./gear/Setup";
 import { Checklist, ChecklistItem } from "./checklists/Checklist";
 import { WorldClockEntry } from "./worldClocks/WorldClockEntry";
+import { ObjectObservationRecord } from "./statistics/ObjectObservationRecord";
 
 export type UserSettingsState = {
   nightMode: false | true;
@@ -32,9 +33,9 @@ export type UserSettingsState = {
   },
   statistics: {
     astronomySessions: AstronomySession[];
-    objectsObserved: {
-      
-    }
+    // Clé = CatalogObjectSummary.id (ex: "NGC1976", "SS-MARS") — jamais l'objet lui-même, voir
+    // ObjectObservationRecord.
+    objectsObserved: Record<string, ObjectObservationRecord>;
   },
   gear: {
     telescopes: Telescope[];
@@ -76,6 +77,11 @@ export type UserSettingsActions = {
   // Statistics actions
   addAstronomySession: (newSession: AstronomySession) => void;
   removeAstronomySession: (sessionIdToRemove: string) => void;
+  // Suivi personnel d'un objet (fiche détail) : favori, compteurs, notes — voir
+  // ObjectObservationRecord. Les trois créent l'enregistrement de l'objet s'il n'existe pas encore.
+  toggleFavoriteObject: (objectId: string) => void;
+  incrementObjectObservationCount: (objectId: string, kind: "observation" | "drawing" | "photograph") => void;
+  setObjectNotes: (objectId: string, notes: string) => void;
   // Gear management actions
   addTelescope: (newTelescope: Telescope) => void;
   updateTelescope: (telescopeId: string, updatedTelescope: Telescope) => void;

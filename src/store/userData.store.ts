@@ -4,6 +4,16 @@ import { UserSettingsData, UserSettingsState } from "../types/userSettingsData";
 import { create } from 'zustand'
 import { Observatory } from "../types/observatory";
 import { GpsLocation } from "../types/gpsLocation";
+import { ObjectObservationRecord } from "../types/statistics/ObjectObservationRecord";
+
+const createDefaultObjectObservationRecord = (): ObjectObservationRecord => ({
+  favorite: false,
+  lastObservedAt: null,
+  observationCount: 0,
+  drawingCount: 0,
+  photographCount: 0,
+  notes: "",
+});
 
 const defaultUserData: UserSettingsState = {
   nightMode: false,
@@ -23,9 +33,7 @@ const defaultUserData: UserSettingsState = {
   },
   statistics: {
     astronomySessions: [],
-    objectsObserved: {
-      
-    }
+    objectsObserved: {},
   },
   gear: {
     telescopes: [
@@ -151,6 +159,45 @@ export const useUserDataStore = create<UserSettingsData>()(
       resetUserData: () => set(defaultUserData),
       addAstronomySession: (newSession) => set((state) => ({statistics: {...state.statistics, astronomySessions: [...state.statistics.astronomySessions, newSession]}})),
       removeAstronomySession: (sessionIdToRemove) => set((state) => ({statistics: {...state.statistics, astronomySessions: state.statistics.astronomySessions.filter(session => session.id !== sessionIdToRemove)}})),
+      // Suivi personnel d'un objet (fiche détail) : les trois actions créent l'enregistrement de
+      // l'objet s'il n'existe pas encore (objectsObserved reste un dictionnaire creux, pas un objet
+      // par id vu au moins une fois). Mettre en favori pose lastObservedAt (signal direct "je viens
+      // de m'intéresser à cet objet") ; en retirer un favori ne l'efface pas, c'est un historique.
+      toggleFavoriteObject: (objectId) => set((state) => {
+        const existing = state.statistics.objectsObserved[objectId] ?? createDefaultObjectObservationRecord();
+        const favorite = !existing.favorite;
+        return {
+          statistics: {
+            ...state.statistics,
+            objectsObserved: {
+              ...state.statistics.objectsObserved,
+              [objectId]: { ...existing, favorite, lastObservedAt: favorite ? Date.now() : existing.lastObservedAt },
+            },
+          },
+        };
+      }),
+      incrementObjectObservationCount: (objectId, kind) => set((state) => {
+        const existing = state.statistics.objectsObserved[objectId] ?? createDefaultObjectObservationRecord();
+        const countKey = kind === "observation" ? "observationCount" : kind === "drawing" ? "drawingCount" : "photographCount";
+        return {
+          statistics: {
+            ...state.statistics,
+            objectsObserved: {
+              ...state.statistics.objectsObserved,
+              [objectId]: { ...existing, [countKey]: existing[countKey] + 1, lastObservedAt: Date.now() },
+            },
+          },
+        };
+      }),
+      setObjectNotes: (objectId, notes) => set((state) => {
+        const existing = state.statistics.objectsObserved[objectId] ?? createDefaultObjectObservationRecord();
+        return {
+          statistics: {
+            ...state.statistics,
+            objectsObserved: { ...state.statistics.objectsObserved, [objectId]: { ...existing, notes } },
+          },
+        };
+      }),
       // Gear and statistics related data
       addTelescope: (newTelescope) => set((state) => ({gear: {...state.gear, telescopes: [...state.gear.telescopes, newTelescope]}})),
       addMount: (newMount) => set((state) => ({gear: {...state.gear, mounts: [...state.gear.mounts, newMount]}})),

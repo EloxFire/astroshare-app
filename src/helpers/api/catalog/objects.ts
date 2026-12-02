@@ -74,6 +74,7 @@ export const searchObjects = async (query: string, limit?: number): Promise<Cata
 // sensible à la casse — pas de recherche floue ici, passer par searchObjects pour ça. null si l'id
 // n'existe pas (404). Le bloc propre au kind (dso, star, solar_system) n'est présent que pour ce kind.
 export const getObjectById = async (id: string): Promise<CatalogObjectDetail | null> => {
+  console.log(`Fetching object by id: ${id}`);
   try {
     const response = await fetch(`${process.env.EXPO_PUBLIC_ASTROSHARE_API_URL}/objects/${encodeURIComponent(id)}`);
     if (!response.ok) {

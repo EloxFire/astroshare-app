@@ -70,6 +70,12 @@ export const screenHeaderStyles = {
       alignItems: "center" as const,
       marginTop: 10,
 
+      // Seulement quand trailingElement est fourni : pousse ce dernier contre le bord droit, sans
+      // changer la mise en page du titre/sous-titre par ailleurs (toujours alignés à gauche).
+      titleBlock: {
+        flex: 1,
+      },
+
       title: {
         ...typography.ztNature.screenTitle,
         color: app_colors.white,

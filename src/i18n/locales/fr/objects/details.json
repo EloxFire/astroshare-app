@@ -8,6 +8,19 @@
   "tonightAt": "Ce soir à {{city}}",
   "discoveredBy": "Découverte",
   "technicalSheet": "Fiche technique",
+  "favorite": {
+    "add": "Ajouter aux favoris",
+    "remove": "Retirer des favoris"
+  },
+  "tracking": {
+    "title": "Mon suivi",
+    "observation": "Observé à l'oculaire",
+    "drawing": "Dessiné",
+    "photograph": "Photographié",
+    "increment": "+1",
+    "notesLabel": "Notes personnelles",
+    "notesPlaceholder": "Vos observations, impressions..."
+  },
   "infoCard": {
     "title": "Informations",
     "noDescription": "Aucune description disponible pour cet objet."

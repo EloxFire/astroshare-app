@@ -42,6 +42,16 @@ export const journalScreenStyles = {
       }
     },
 
+    noObservations: {
+      display: "flex" as const,
+      flexDirection: "column" as const,
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
+      padding: 20,
+      backgroundColor: app_colors.white,
+      borderRadius: radius.heroCard,
+    },
+
     stats: {
       display: "flex" as const,
       flexDirection: "row" as const,

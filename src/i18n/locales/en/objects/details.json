@@ -8,6 +8,19 @@
   "tonightAt": "Tonight in {{city}}",
   "discoveredBy": "Discovery",
   "technicalSheet": "Technical sheet",
+  "favorite": {
+    "add": "Add to favorites",
+    "remove": "Remove from favorites"
+  },
+  "tracking": {
+    "title": "My tracking",
+    "observation": "Observed at the eyepiece",
+    "drawing": "Drawn",
+    "photograph": "Photographed",
+    "increment": "+1",
+    "notesLabel": "Personal notes",
+    "notesPlaceholder": "Your observations, impressions..."
+  },
   "stats": {
     "magnitude": "Magnitude",
     "apparentSize": "Apparent size",
