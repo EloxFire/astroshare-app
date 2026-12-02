@@ -167,6 +167,16 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   - `solar_system.facts` est un dictionnaire libre (masse, diamètre, période orbitale…) : vérifie le type de chaque valeur à l'usage.
   - À confirmer côté API : sa doc annonce `"ly" | "yr"` pour l'unité de distance, et `"yr"` ressemble à une coquille. Les blocs `photometry`, `physical`, `discovery`, `content` et `custom` de la fiche complète sont typés non nuls ; à vérifier sur une vraie réponse d'objet du système solaire.
 - **Affichage dans une liste :** `getCatalogObjectTitle` et `getCatalogObjectSubtitle` (`src/helpers/journal/sessions.ts`). Le sous-titre traduit la catégorie via `tools/journal/sessions/add` (`observedObjects.categories`) : toute nouvelle catégorie de l'API doit y être ajoutée dans les trois langues, sinon sa valeur brute s'affiche. Le libellé de catalogue (Messier, NGC, IC) n'est déduit que d'un préfixe suivi d'un numéro, pour ne pas étiqueter « IC » un nom comme « Icarus ». `getCatalogObjectTitle` n'affiche que `name` quand l'objet a un nom propre différent de sa désignation (plus de « Primary · Name »), utilisé par le Journal, l'outil Conjonctions et `ObjectPicker`.
+- **Images d'un objet** (`CatalogObjectImage`/`CatalogObjectImageSky` — catalogue V3 alpha.12) :
+  `content.images[]` sur la fiche complète ET un `image: CatalogObjectImage | null` allégé directement
+  sur `CatalogObjectSummary` (donc déjà présent dans les listes en vrac `/v3/objects`/`/v3/objects/search`,
+  sans requête par objet — indispensable pour le planétarium, qui ne voit jamais que des résumés en
+  masse). `image.sky` (coins RA/Dec dans cet ordre fixe : haut-gauche, haut-droit, bas-droit,
+  bas-gauche + `fov`/`method`/`render?`) n'est présent que pour les DSO réellement calés sur le ciel
+  (`origin: "planetarium"`) — voir `layers/DsoImageLayer.ts` plus bas. **Ne jamais interpoler ces
+  coins en RA/Dec brut** (certains chevauchent RA 0°/360° ou sont proches d'un pôle céleste) : toujours
+  convertir en vecteurs 3D unitaires d'abord. Préférer `thumb` à `url` pour une vignette (une liste),
+  `url` pour un usage pleine taille ; `credit` doit être affiché dès qu'il est fourni.
 - **Position d'un objet à une date donnée, résolue une fois pour toutes** (`getObjectEquatorialCoordinateResolver`,
   `src/helpers/catalog/objectEphemeris.ts`, extrait de la courbe d'altitude d'`ObjectDetailsScreen`) :
   renvoie une fonction `(atDate: Date) => EquatorialCoordinate` — position fixe (`object.position`) si
@@ -207,9 +217,10 @@ suivi » (compteurs observé/dessiné/photographié, notes personnelles) sur la 
 
 ### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
 
-- `content.images` de la fiche complète est toujours vide côté API pour l'instant : une pastille
-  d'illustration bitmap (fond `primary.main`) sert de repli, un cran au-dessus du simple pictogramme
-  Lucide par catégorie (`categoryIcon.ts`, conservé comme repli final).
+- `content.images` de la fiche complète peut maintenant contenir de vraies photos (voir
+  `CatalogObjectImage` dans `CatalogObject.ts`, §2 Catalogue d'objets) : une pastille d'illustration
+  bitmap (fond `primary.main`) ne sert plus de repli QUE quand c'est vide, un cran au-dessus du simple
+  pictogramme Lucide par catégorie (`categoryIcon.ts`, conservé comme repli final).
 - **Tout le mapping vit dans `catalogIllustrations.config.ts`** (le seul fichier à éditer pour changer
   une image) : un registre d'images (`assets/images/catalog-icons/*.png`, toutes en 512×512 — une
   image plus petite s'affiche floue une fois agrandie à 150px, déjà vu une fois) puis trois tables
@@ -220,8 +231,9 @@ suivi » (compteurs observé/dessiné/photographié, notes personnelles) sur la 
   pictogramme Lucide plutôt que d'afficher une image qui ne correspond pas.
   `categoryIllustration.ts` ne fait que la résolution, sans aucune logique propre.
 - `CatalogObjectIcon` (`object`, `size`, `contentSize`, `backgroundColor?`) : le composant partagé,
-  utilisé par `SearchResultRow`, le héros de `ObjectDetailsScreen` (150px, affiché seulement si
-  `content.images.length === 0`), `ObjectSelectionSheet` (synthétise `{id, category: "solar_system"}`
+  utilisé par `SearchResultRow`, le héros de `ObjectDetailsScreen` (150px, affiché seulement en repli
+  quand l'objet n'a pas de vraie photo — sinon c'est elle qui occupe tout le héros, voir §4
+  `ImageHeaderScrollView`), `ObjectSelectionSheet` (synthétise `{id, category: "solar_system"}`
   depuis `SOLAR_SYSTEM_CATALOG_ID` tant que la fiche complète d'un corps du système solaire n'a pas
   répondu), et `ConjunctionCard` (x2, badges qui se chevauchent). `ObjectPicker`/`IconButtonCard` n'en
   a pas besoin : `IconButtonCard` a gagné une prop `badgeContent` générique à la place, pour ne pas
@@ -711,11 +723,13 @@ pré-enregistrée dans `tools.ts` (`id: "astro-glossary"`).
 l'outil "Planétarium" de `ToolsScreen` (`src/helpers/tools/tools.ts`, `route: "/explore"` — corrigé
 depuis `/tools/planetarium`, qui n'existe plus). Reconstruit de zéro par rapport à la version sur
 `main` (`src/screens/skymap/Planetarium.tsx`) : données du catalogue API (`/v3/objects`) au lieu des
-anciennes routes `/stars`/`/dso`, pas d'images DSO bundlées (`content.images` toujours vide côté API)
-ni de textures planètes (voir §6) — points colorés par catégorie/taille à la place. Architecture et
-maths de `main` lues comme référence (`git show main:<chemin>`, jamais portées telles quelles) ; son UI
-a servi de modèle après qu'un premier essai personnel (dock flottant animé) a été jugé « moche » par
-l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
+anciennes routes `/stars`/`/dso`, pas de textures planètes (voir §6) — points colorés par catégorie/
+taille, remplacés par la vraie photo pour les DSO qui en ont une calée sur le ciel (voir plus bas,
+`DsoImageLayer.ts` — `content.images` n'est plus toujours vide côté API, contrairement à ce qui était
+vrai au tout début de cette fonctionnalité). Architecture et maths de `main` lues comme référence
+(`git show main:<chemin>`, jamais portées telles quelles) ; son UI a servi de modèle après qu'un
+premier essai personnel (dock flottant animé) a été jugé « moche » par l'utilisateur, qui a
+explicitement refusé ce genre d'animation ajoutée.
 
 - **Un seul contexte GL pour tout l'écran** (`SceneBuilder.ts`/`SceneShutdown.ts`) : étoiles, DSO,
   système solaire, grilles, constellations, sol, atmosphère sont tous des objets de la MÊME scène
@@ -740,7 +754,12 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
 - **Sélection d'un objet tapé : pas un raycast three.js, une recherche du point projeté à l'écran le
   plus proche** (`selection/ObjectPicker.ts`) — plus simple et robuste qu'un seuil de raycast en unités
   monde à recalibrer sans arrêt, vu que la taille affichée des points varie avec le FOV (`uFovScale`).
-  Priorité planète/Soleil/Lune > étoile > DSO, un rayon de tolérance par catégorie.
+  Priorité planète/Soleil/Lune en premier dans tous les cas ; entre étoile et DSO, l'ordre dépend du
+  FOV courant (`DSO_PRIORITY_FOV_DEGREES` = 30° : au-delà, DSO testé avant étoile — retour utilisateur,
+  un DSO visé se faisait sinon systématiquement voler par une étoile plus proche en pixels une fois
+  dézoomé, les étoiles étant bien plus nombreuses). Un objet masqué par le LOD (voir plus bas) n'est
+  jamais un candidat valide, avec la même tolérance `LOD_FEATHER` que le fondu visuel — pas de
+  sélection "invisible".
 - **Étiquettes 2D — TOUTES (grilles, constellations, boussole, Soleil/Lune/planètes, noms de DSO) :
   texte bitmap 3D DANS la scène GL, plus aucun recouvrement `<Text>` React Native**
   (`PlanetariumLabelsOverlay.tsx` supprimé) — exactement le mécanisme de `main`
@@ -796,6 +815,13 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   n'ont que des shared values Reanimated. `Gesture.Race` (pas `Simultaneous`) entre le tap et pan/pinch :
   un tap s'active vite sur un appui bref et quasi immobile, un pan a besoin d'un minimum de déplacement —
   le premier à s'activer « gagne » et annule l'autre.
+- **Zoom (pincement) centré sur l'objet sélectionné** (`PinchHandler.onPinchMove`, appelé avec la
+  position RA/Dec courante de la sélection) : recale `controller.lookRa/lookDec` dessus à CHAQUE frame
+  du pincement, après avoir appliqué le zoom. Nécessaire même si `applyZoom` seul ne touche jamais la
+  visée : `panGesture` tourne EN MÊME TEMPS sur le même contact (`Gesture.Simultaneous`, pas
+  `Gesture.Race`, entre pan et pinch), et un pincement à 2 doigts n'est jamais parfaitement centré
+  (tremblement de la main) — sans ce recalage, zoomer sur une sélection la faisait dériver hors champ.
+  Ne touche qu'au chemin du pincement : un pan à un seul doigt reste intact, sélection ou non.
 - **Perf pendant qu'une fiche de sélection est affichée :** `observer` (objet `GeographicCoordinate`)
   doit être mémoïsé (`useMemo`, pas recréé à chaque rendu de l'écran) et les callbacks passés en
   `useCallback`, sinon `React.memo(ObjectSelectionSheet)` ne sert à rien — tout l'intérieur de la feuille
@@ -813,9 +839,16 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
 - **Simulateur de champ intégré :** réutilise directement les types/formules de l'outil Simulateur de
   champ existant (`getFieldSimulatorCombos`, `getComboFieldOfView`, voir plus haut) — aucune nouvelle
   logique de calcul de champ. Le cadre affiché (cercle oculaire/rectangle capteur, `FieldOfViewOverlay`)
-  est toujours centré à l'écran (la direction de visée sert de « viseur »), mis à l'échelle en direct
-  avec le zoom via un `transform: scale` piloté par une `SharedValue` — pas un recalcul de
-  `width`/`height` à chaque frame, plus coûteux (propriétés de mise en page, pas seulement de rendu).
+  est toujours centré à l'écran (la direction de visée sert de « viseur »). **Piège résolu :** sa
+  taille était d'abord calculée une fois (`useMemo`) puis mise à l'échelle via `transform: scale` piloté
+  par une `SharedValue` (`cameraFovDeg`, 60 fps) — un ratio FOV linéaire, qui ne correspond pas à la
+  vraie perspective (`THREE.PerspectiveCamera` utilise `tan(fov/2)`, voir `projectRaDecToScreen`) et
+  divergeait donc de plus en plus du champ réellement vu en s'éloignant du FOV de référence ; en plus,
+  `transform: scale` grossit/rétrécit aussi l'épaisseur de la bordure avec le zoom, puisqu'il met à
+  l'échelle tout le rendu (bordure comprise) — les deux signalés par l'utilisateur. Corrigé en recalant
+  `width`/`height`/`borderRadius` directement dans le style animé à chaque frame, avec la vraie formule
+  perspective (`tan(angle/2) / tan(FOV caméra/2)`, reprise de `PlanetariumFOVLayer.tsx`/`perspectivePx`
+  sur `main`) — plus de `transform`, donc une bordure toujours à sa taille réelle à l'écran.
 - **Coordonnées de grille en bordure d'écran** (`layers/GridLabelsLayer.ts`, porté depuis `main`) :
   contrairement à l'ancien `utils/gridEdgeLabels.ts` (supprimé, un seul point d'ancrage par ligne), un
   mesh d'étiquette par traversée réelle de bord d'écran — une parallèle qui sort à gauche ET à droite
@@ -902,6 +935,50 @@ l'utilisateur, qui a explicitement refusé ce genre d'animation ajoutée.
   court-circuite ce seuil à "toujours visible" quand la couche est désactivée. Même traitement pour
   la voie lactée (`BackgroundLayer.ts`, calculé côté JS). Le Soleil/la Lune/les planètes n'ont PAS ce
   seuil (toujours visibles, pas de fondu jour/nuit dessus).
+- **Vraies photos pour les DSO calés sur le ciel** (`layers/DsoImageLayer.ts`) : remplace le point
+  générique de `DsoLayer` par `content.images[0]` quand `image.sky` est présent (corners RA/Dec, voir
+  `CatalogObjectImage`/`CatalogObjectImageSky` dans `CatalogObject.ts`) — un sous-ensemble minuscule du
+  catalogue pour l'instant (quelques dizaines d'objets, ex. M42/NGC7635), strictement additif, le
+  nuage de points reste la norme pour tout le reste.
+  - Chargement réseau (`expo-three` `TextureLoader`) JAMAIS attendu par `SceneBuilder` : la scène est
+    utilisable tout de suite avec les points, chaque photo apparaît par-dessus dès qu'elle finit de
+    charger ; le point correspondant n'est masqué (`aSize`/`aBrightness` à 0) qu'à ce moment précis, et
+    reste affiché pour de bon si le chargement échoue (repli silencieux, pas d'erreur visible).
+  - **Piège résolu (orientation) :** l'image sortait inversée verticalement (position correcte,
+    confirmé en direct sur appareil) — `expo-three` charge la texture "verbatim" sur natif
+    (`isDataTexture`, voir son `TextureLoader.ts`) sans le flip-Y habituel de three.js pour un chemin
+    d'image classique. Corrigé en inversant seulement la coordonnée V de l'attribut UV stocké
+    (`1 - v`), le placement des sommets restait déjà correct.
+  - **Piège résolu (étoiles scintillant "sous" l'image) :** le quad utilisait un `MeshBasicMaterial`
+    avec son `depthWrite` par défaut (`true`), alors qu'il est au même rayon (10) que les points
+    étoiles/DSO de `StarsLayer`/`DsoLayer` (`depthWrite: false` chez eux) — un z-fighting quasi
+    aléatoire entre le quad et les points voisins, visible en capture. Corrigé en passant ce matériau
+    en `ShaderMaterial` avec `depthWrite: false`, comme les deux autres couches.
+  - **Intégration visuelle** (retour utilisateur, "les images doivent se fondre dans le fond de ciel") :
+    fondu doux sur les 12% du bord du quad (`smoothstep` en U et V) plutôt qu'une découpe nette, et
+    même seuil de crépuscule par magnitude que le point remplacé (`uSunAlt`/`uAtmosphereOn`, sans quoi
+    l'image restait à pleine opacité en plein jour pendant que le reste du ciel s'estompait).
+  - **Indicateur de chargement discret** (bas à droite, `ExploreScreen.backgroundLoader`, à la
+    Stellarium) : désignation courte (`primary`) de la dernière photo de DSO encore en vol + un
+    compteur `+N` si plusieurs chargent à la fois, remonté via `onPendingChange` (callback, pas un
+    store) depuis `createDsoImageLayer` jusqu'à `buildScene`.
+  - **Non vérifié sans appareil :** le winding des triangles du quad (`side: THREE.DoubleSide` posé par
+    prudence) et le rendu réel des corrections ci-dessus — tout ce sous-système n'a pu être validé que
+    par retour utilisateur successif, pas testé en local.
+- **LOD par magnitude selon le zoom** (`utils/lod.ts`, `planetariumConfig.lod`) : au-delà de
+  `wideFovDeg` (dézoomé), seuls les objets `wideLimitMagnitude` et plus brillants restent visibles ;
+  en-deçà de `narrowFovDeg` (zoomé), tout ce qui a été récupéré apparaît (`fullLimitMagnitude`, borné
+  par `STAR_MAX_MAGNITUDE`/`DSO_MAX_MAGNITUDE` de `SceneBuilder.ts` — zoomer ne peut pas révéler un
+  objet jamais chargé). Interpolation en `log2(FOV)` (le zoom perçu est multiplicatif, pas additif),
+  `wideFovDeg` volontairement SOUS le FOV par défaut (75°) pour que la vue par défaut soit déjà dans la
+  zone de révélation plutôt qu'à son tout début. Même mécanique que le fondu crépuscule : un uniform
+  `uLimitMag` par couche (`StarsLayer`/`DsoLayer`/chaque mesh de `DsoImageLayer`), mis à jour à 60 fps
+  (le FOV change en continu pendant un pincement, contrairement à `uSunAlt` rythmé par l'éphéméride),
+  fondu `smoothstep` de ±`LOD_FEATHER` (0.5 mag) pour ne pas faire "clignoter" les objets pile au
+  seuil. `ObjectPicker.ts` applique le même calcul (+ `LOD_FEATHER`) pour ne jamais rendre sélectionnable
+  un objet que le LOD a masqué. Valeurs de départ non testées sur appareil, déjà ajustées une fois sur
+  retour utilisateur ("plus d'objets, plus tôt dans le zoom") — voir le commentaire dans
+  `planetariumConfig.ts` avant de retoucher ces 4 nombres par catégorie.
 - **Tout le réglage visuel centralisé dans `src/helpers/planetarium/planetariumConfig.ts`** (retour
   utilisateur) : taille de police (base + bornes min/max d'échelle + largeur max du bloc de texte) et
   couleur par type d'étiquette, couleur/opacité/épaisseur/tirets par type de trait, couleurs+tailles
@@ -1032,12 +1109,17 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
 
 ### `ImageHeaderScrollView` (`src/components/layout/ImageHeaderScrollView/`)
 
-- **Rôle :** un écran dont le header à image défile avec le contenu. Utilisé dans `ObservatoryDetails`.
+- **Rôle :** un écran dont le header à image défile avec le contenu. Utilisé dans `ObservatoryDetails`
+  et dans le héros d'`ObjectDetailsScreen` quand l'objet a une vraie photo (`content.images[0]`, sinon
+  repli sur `ScreenHeader` + bloc fusionné avec `CatalogObjectIcon`, voir §2 Planétarium/Catalogue).
 - **Défilement :** l'image défile en parallaxe, deux fois moins vite que le contenu (`IMAGE_PARALLAX_SPEED`). Le contenu, opaque, glisse par-dessus.
 - **Barre compacte :** le header secondaire classique apparaît en fondu, collé en haut, une fois l'image sortie. La barre de statut bascule aussi à ce moment.
 - **Fondu de l'image :** il est attaché au haut du **contenu**, pas au header. Avec la parallaxe, un fondu fixé au header laisserait apparaître une ligne nette.
 - **Chevauchement :** le contenu remonte de `CONTENT_OVERLAP` (40 px) sur la fin du fondu.
 - **Pas de `FlatList` dans le contenu :** c'est un `ScrollView`. L'utilisateur s'engage à ne pas y mettre de `FlatList`.
+- **`trailingElement`** (ex: bouton favori) : posé seulement sur le header plein (sur l'image), pas sur
+  la barre compacte — celle-ci a une teinte de fond différente et l'élément devrait deviner sa propre
+  couleur selon l'état de collapse ; plutôt que ça, il reste visible tant qu'on n'a pas scrollé.
 
 ### `SelectInput` (`src/components/inputs/SelectInput/`)
 
@@ -1420,6 +1502,22 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-02** — `f55b1103` — Planétarium : les DSO calés sur le ciel (`image.sky`) affichent leur
+  vraie photo à la place du point générique (fondu de bord/crépuscule, indicateur de chargement
+  discret en bas à droite, corrige au passage une inversion verticale de l'image et un scintillement
+  des étoiles voisines par z-fighting) ; zoom-pincement recentré sur l'objet sélectionné (le pan
+  simultané sur le même contact et le tremblement naturel d'un pincement le faisaient dériver hors
+  champ) ; LOD par magnitude selon le FOV (étoiles/DSO/photos de DSO s'estompent progressivement
+  dézoomé plutôt que de noyer l'écran, seuils déjà réajustés une fois sur retour utilisateur) ;
+  priorité étoile/DSO à la sélection dépendante du FOV (un DSO visé se faisait voler par une étoile
+  voisine dézoomé) ; et correction de la taille réelle du cadre du simulateur de champ (mauvaise
+  formule de perspective + bordure qui grossissait avec le zoom) — §2 Planétarium 3D (plusieurs
+  sous-sections, dont une nouvelle pour les photos de DSO).
+- **2026-12-02** — `623786ed` — Schéma d'image du catalogue (`CatalogObjectImage`/
+  `CatalogObjectImageSky`, V3 alpha.12) câblé dans `ObservationCard` et dans le héros
+  d'`ObjectDetailsScreen`, qui passe sur `ImageHeaderScrollView` (photo plein cadre jusqu'en haut de
+  l'écran) quand l'objet en a une, au lieu du bloc fusionné + icône de catégorie — §2 Catalogue
+  d'objets (nouvelle sous-section), §2 Illustrations de catégorie, §4 `ImageHeaderScrollView`.
 - **2026-12-02** — même commit — Suivi personnel d'un objet (bouton favori dans le header, compteurs
   observé/dessiné/photographié, notes personnelles) : `statistics.objectsObserved`, nouveau
   `trailingElement` sur `ScreenHeader`, `ObservationCard` revue pour résoudre elle-même sa fiche à
