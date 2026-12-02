@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, PixelRatio, StatusBar, View } from "react-native";
+import { ActivityIndicator, PixelRatio, StatusBar, Text, View } from "react-native";
 import * as THREE from "three";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,8 +22,9 @@ import type { CatalogObjectDetail } from "../../types/catalog/CatalogObject";
 import { buildScene, type SceneRefs } from "../../helpers/planetarium/SceneBuilder";
 import { shutdownScene } from "../../helpers/planetarium/SceneShutdown";
 import { loadBitmapFont } from "../../helpers/planetarium/utils/BitmapText";
-import { updateStarFovScale } from "../../helpers/planetarium/layers/StarsLayer";
-import { updateDsoFovScale } from "../../helpers/planetarium/layers/DsoLayer";
+import { updateStarFovScale, updateStarLod } from "../../helpers/planetarium/layers/StarsLayer";
+import { updateDsoFovScale, updateDsoLod } from "../../helpers/planetarium/layers/DsoLayer";
+import { updateDsoImageSkyFade, updateDsoImageLod } from "../../helpers/planetarium/layers/DsoImageLayer";
 import { updateBackgroundLayer } from "../../helpers/planetarium/layers/BackgroundLayer";
 import { orientGroundToHorizon } from "../../helpers/planetarium/layers/GroundLayer";
 import { updateAtmosphere } from "../../helpers/planetarium/layers/AtmosphereLayer";
@@ -126,6 +127,12 @@ export const ExploreScreen = () => {
 
   const [isLoading, setIsLoading] = useState(true);
 
+  // Petit indicateur de chargement en arrière-plan (bas à droite, à la Stellarium — retour
+  // utilisateur) : désignations courtes (`primary`, ex: "M 42") des photos de DSO encore en vol
+  // (voir createDsoImageLayer/buildScene), PAS le chargement initial de la scène (déjà couvert par
+  // isLoading ci-dessus).
+  const [pendingImageLabels, setPendingImageLabels] = useState<readonly string[]>([]);
+
   // ─── Sélection (phase 5) ──────────────────────────────────────────────────
   const [selectedObject, setSelectedObject] = useState<PickedObject | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<CatalogObjectDetail | null>(null);
@@ -156,8 +163,8 @@ export const ExploreScreen = () => {
   const floatingPanelOpen = layersPanelVisible || fieldPickerVisible;
   const [selectedCombo, setSelectedCombo] = useState<FieldSimulatorCombo | null>(null);
   // FOV vertical courant de la caméra (degrés) — écrit à 60 fps par la boucle RAF, lu par
-  // FieldOfViewOverlay pour mettre à l'échelle le cadre en direct pendant un pinch (voir ce
-  // composant : un simple `transform: scale`, pas de recalcul de mise en page à chaque frame).
+  // FieldOfViewOverlay pour recalculer la taille du cadre en perspective pendant un pinch (voir ce
+  // composant pour la formule).
   const cameraFovShared = useSharedValue(75);
   const fieldOfView = useMemo(() => (selectedCombo ? getComboFieldOfView(selectedCombo) : null), [selectedCombo]);
 
@@ -390,7 +397,7 @@ export const ExploreScreen = () => {
     const now = new Date();
     lastEphemerisDateRef.current = now;
 
-    const refs = await buildScene(gl, observerRef.current, now, tRef.current);
+    const refs = await buildScene(gl, observerRef.current, now, tRef.current, setPendingImageLabels);
     sceneRef.current = refs;
     glViewWidthLogicalRef.current = refs.glViewWidth / PixelRatio.get();
     setIsLoading(false);
@@ -408,6 +415,9 @@ export const ExploreScreen = () => {
       controller.tickFov();
       updateStarFovScale(refs2.starsCloud, controller.fov);
       updateDsoFovScale(refs2.dsoCloud, controller.fov);
+      updateStarLod(refs2.starsCloud, controller.fov);
+      updateDsoLod(refs2.dsoCloud, controller.fov);
+      updateDsoImageLod(refs2.dsoImages, controller.fov);
       updateSolarSystemFovScale(refs2.solarSystem, controller.fov);
       cameraFovShared.value = controller.fov;
 
@@ -495,6 +505,7 @@ export const ExploreScreen = () => {
         const starsMaterial = refs2.starsCloud.material as THREE.ShaderMaterial;
         if (starsMaterial.uniforms?.uAtmosphereOn) starsMaterial.uniforms.uAtmosphereOn.value = atmosphereOn;
         if (dsoMaterial.uniforms?.uAtmosphereOn) dsoMaterial.uniforms.uAtmosphereOn.value = atmosphereOn;
+        updateDsoImageSkyFade(refs2.dsoImages, sunHorizontal.alt, atmosphereOn);
 
         const solarSystemSnapshot = computeSolarSystemSnapshot(rafDate, obs);
         updateSolarSystemLayer(refs2.solarSystem, solarSystemSnapshot);
@@ -601,7 +612,16 @@ export const ExploreScreen = () => {
     .runOnJS(true)
     .onTouchesDown((event) => onPinchDown(event))
     .onTouchesMove((event) => {
-      if (sceneRef.current) onPinchMove(event, sceneRef.current.controller);
+      if (!sceneRef.current) return;
+      // Même calcul que le marqueur de sélection (RAF loop ci-dessus) : position courante de
+      // l'objet sélectionné, mobile pour le système solaire — voir le commentaire de onPinchMove.
+      const selected = selectedRef.current;
+      const coord = selected
+        ? selected.kind === "solar_system"
+          ? solarSystemSnapshotRef.current[selected.bodyId]
+          : selected.object.position ?? null
+        : null;
+      onPinchMove(event, sceneRef.current.controller, coord);
     });
 
   // `Gesture.Race` (pas `Simultaneous`) entre le tap et pan/pinch : un tap s'active vite sur un
@@ -640,19 +660,6 @@ export const ExploreScreen = () => {
 
       <SelectionMarker point={selectionPoint} />
 
-      {selectedObject && (
-        <ObjectSelectionSheet
-          picked={selectedObject}
-          detail={selectedDetail}
-          observer={observer}
-          minimized={sheetMinimized}
-          onExpand={expandSheet}
-          onMinimize={minimizeSheet}
-          onClose={clearSelection}
-          bottomInset={insets.bottom}
-        />
-      )}
-
       {isLoading && (
         <View style={styles.loaderOverlay}>
           <ActivityIndicator size="large" color={app_colors.white} />
@@ -677,6 +684,33 @@ export const ExploreScreen = () => {
         viewportWidth={layoutSize?.width ?? 0}
         viewportHeight={layoutSize?.height ?? 0}
       />
+
+      {/* Discret, à la Stellarium : juste de quoi remarquer qu'une photo de DSO charge encore en
+          arrière-plan (nom + spinner, opacité réduite) — ni bloquant ni lié au chargement initial
+          de la scène (isLoading, lui plein écran). Un seul nom affiché (le dernier entré, voir
+          createDsoImageLayer) + un compteur "+N" s'il y en a d'autres en vol en même temps. */}
+      {!isLoading && pendingImageLabels.length > 0 && (
+        <View style={[styles.backgroundLoader, { bottom: insets.bottom + 16, right: insets.right + 16 }]} pointerEvents="none">
+          <Text style={styles.backgroundLoader.label}>
+            {pendingImageLabels[pendingImageLabels.length - 1]}
+            {pendingImageLabels.length > 1 ? ` +${pendingImageLabels.length - 1}` : ""}
+          </Text>
+          <ActivityIndicator size="small" color={app_colors.white} />
+        </View>
+      )}
+
+      {selectedObject && (
+        <ObjectSelectionSheet
+          picked={selectedObject}
+          detail={selectedDetail}
+          observer={observer}
+          minimized={sheetMinimized}
+          onExpand={expandSheet}
+          onMinimize={minimizeSheet}
+          onClose={clearSelection}
+          bottomInset={insets.bottom}
+        />
+      )}
 
       {!isLoading && (
         <>

@@ -144,6 +144,22 @@ export const PLANETARIUM_CONFIG = {
     fieldThresholdDeg: 1,
   },
 
+  // Magnitude limite affichée/sélectionnable selon le zoom (voir utils/lod.ts) : en-dessous de
+  // `wideFovDeg` (dézoomé, vue d'ensemble) seuls les objets `wideLimitMagnitude` et plus brillants
+  // restent visibles ; à partir de `narrowFovDeg` (zoomé), tout ce qui a été récupéré apparaît —
+  // `fullLimitMagnitude` DOIT rester <= la limite de récupération du catalogue (STAR_MAX_MAGNITUDE/
+  // DSO_MAX_MAGNITUDE dans SceneBuilder.ts), zoomer ne peut pas montrer un objet jamais chargé.
+  // `wideFovDeg` est volontairement SOUS le FOV par défaut (75°, voir CameraController) : sans ça,
+  // la vue par défaut reste quasiment collée à `wideLimitMagnitude` (très peu d'objets) puisqu'on
+  // n'a pas encore commencé à zoomer — ici, dès l'ouverture, on est déjà dans la zone de révélation
+  // plutôt qu'à son tout début (retour utilisateur : plus d'objets, plus tôt dans le zoom).
+  lod: {
+    star: { wideFovDeg: 65, narrowFovDeg: 35, wideLimitMagnitude: 4.3, fullLimitMagnitude: 5.5 },
+    // Les DSO sont bien plus nombreux à magnitude égale que les étoiles (retour utilisateur :
+    // c'est surtout eux qui noient l'écran dézoomé) — fenêtre de révélation plus large.
+    dso: { wideFovDeg: 65, narrowFovDeg: 30, wideLimitMagnitude: 8, fullLimitMagnitude: 12 },
+  },
+
   background: {
     // Luminosité maximale ("nuit noire") de la voie lactée — voir layers/BackgroundLayer.ts.
     nightBrightness: 0.05,

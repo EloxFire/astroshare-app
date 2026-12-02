@@ -3,6 +3,7 @@ import { PixelRatio } from "react-native";
 import { raDecToVec3 } from "../utils/coordinates";
 import { PLANETARIUM_CONFIG } from "../planetariumConfig";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
+import { computeLimitingMagnitude } from "../utils/lod";
 import type { CatalogObjectCategory, CatalogObjectSummary } from "../../../types/catalog/CatalogObject";
 
 // Phase 4 du plan : objets du ciel profond en points colorés PAR CATÉGORIE (pas d'image réelle
@@ -71,6 +72,11 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
       // pas depuis l'altitude réelle du Soleil — court-circuite le seuil de crépuscule ci-dessous
       // quand l'atmosphère est désactivée, pour que les DSO restent visibles même en plein jour.
       uAtmosphereOn: { value: 1.0 },
+      // Magnitude limite du LOD (voir utils/lod.ts/updateDsoLod) : au-delà, le point s'estompe —
+      // dézoomé, ne garder que les DSO les plus marquants plutôt que de noyer l'écran de points
+      // (retour utilisateur) et, de fait, retirer les plus faibles de la liste des candidats au tap
+      // (voir ObjectPicker.ts, qui applique le même calcul côté sélection).
+      uLimitMag: { value: 99.0 },
     },
     vertexShader: `
       attribute float aSize;
@@ -97,6 +103,7 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
       varying float vMagnitude;
       uniform float uSunAlt;
       uniform float uAtmosphereOn;
+      uniform float uLimitMag;
 
       void main() {
         vec2  coord = gl_PointCoord - vec2(0.5);
@@ -110,7 +117,12 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
         float threshold = -relMag * 8.5;
         float appear    = mix(1.0, smoothstep(threshold + 1.5, threshold - 1.5, uSunAlt), uAtmosphereOn);
 
-        float alpha = shape * appear * vBrightness;
+        // LOD : fondu doux de part et d'autre du seuil (±0.5 mag, voir LOD_FEATHER dans utils/lod.ts
+        // — à garder synchronisé, GLSL ne peut pas importer cette constante) plutôt qu'une coupure
+        // nette, pour ne pas faire "clignoter" les points pile au seuil pendant un pinch.
+        float appearLod = smoothstep(uLimitMag + 0.5, uLimitMag - 0.5, vMagnitude);
+
+        float alpha = shape * appear * appearLod * vBrightness;
         if (alpha < 0.02) discard;
         gl_FragColor = vec4(vColor, alpha);
       }
@@ -131,6 +143,12 @@ export const createDsoLayer = (dsoObjects: CatalogObjectSummary[]): THREE.Points
 export const updateDsoFovScale = (cloud: THREE.Points, currentFov: number, baseFov = 75): void => {
   const material = cloud.material as THREE.ShaderMaterial;
   if (material.uniforms?.uFovScale) material.uniforms.uFovScale.value = baseFov / Math.max(1, currentFov);
+};
+
+// À 60 fps comme updateDsoFovScale (le FOV change en continu pendant un pinch) : voir utils/lod.ts.
+export const updateDsoLod = (cloud: THREE.Points, currentFov: number): void => {
+  const material = cloud.material as THREE.ShaderMaterial;
+  if (material.uniforms?.uLimitMag) material.uniforms.uLimitMag.value = computeLimitingMagnitude(currentFov, PLANETARIUM_CONFIG.lod.dso);
 };
 
 export const disposeDsoLayer = (points: THREE.Points): void => {

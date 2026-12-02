@@ -19,6 +19,7 @@ import { createGroundLayer } from "./layers/GroundLayer";
 import { createAtmosphereLayer, updateAtmosphere } from "./layers/AtmosphereLayer";
 import { createStarsLayer } from "./layers/StarsLayer";
 import { createDsoLayer } from "./layers/DsoLayer";
+import { createDsoImageLayer } from "./layers/DsoImageLayer";
 import { createDsoOutlineLayer, fetchDsoOutlineCandidates, type DsoOutlineLayerResult } from "./layers/DsoOutlineLayer";
 import { createConstellationBoundaries, createConstellationLabels, createConstellationLines } from "./layers/ConstellationsLayer";
 import { FocusedConstellationLayer } from "./layers/FocusedConstellationLayer";
@@ -49,6 +50,7 @@ export type SceneRefs = {
   atmosphere: THREE.Mesh;
   starsCloud: THREE.Points;
   dsoCloud: THREE.Points;
+  dsoImages: THREE.Group;
   dsoOutlines: DsoOutlineLayerResult;
   // Données sources des deux nuages de points ci-dessus, dans le MÊME ORDRE que leurs attributs de
   // géométrie (l'index d'un point retrouvé par la sélection — phase 5 — pointe directement dans ces
@@ -86,7 +88,10 @@ export const buildScene = async (
   gl: ExpoWebGLRenderingContext,
   observer: GeographicCoordinate,
   date: Date,
-  t: TFunction
+  t: TFunction,
+  // Petit indicateur de chargement en bas à droite (voir ExploreScreen) : désignations courtes des
+  // photos de DSO encore en vol, jamais attendu ici (voir le commentaire de createDsoImageLayer).
+  onPendingImagesChange?: (labels: readonly string[]) => void
 ): Promise<SceneRefs> => {
   const glViewWidth = gl.drawingBufferWidth;
   const glViewHeight = gl.drawingBufferHeight;
@@ -124,6 +129,12 @@ export const buildScene = async (
 
   const dsoCloud = createDsoLayer(dsoObjects);
   scene.add(dsoCloud);
+
+  // Remplace le point générique par la vraie photo pour les DSO qui en ont une calée sur le ciel
+  // (chargement réseau, jamais attendu ici — voir le commentaire de createDsoImageLayer) : groupe
+  // vide au départ, rempli au fur et à mesure que chaque texture finit de charger.
+  const dsoImages = createDsoImageLayer(dsoObjects, dsoCloud, onPendingImagesChange);
+  scene.add(dsoImages);
 
   // Ellipse + nom pour les DSO brillants (mag < 4) ou de grand champ apparent (> 1°, voir le
   // commentaire de fetchDsoOutlineCandidates) — un sous-ensemble minuscule du nuage de points
@@ -176,6 +187,7 @@ export const buildScene = async (
     atmosphere,
     starsCloud,
     dsoCloud,
+    dsoImages,
     dsoOutlines,
     stars,
     dsoObjects,

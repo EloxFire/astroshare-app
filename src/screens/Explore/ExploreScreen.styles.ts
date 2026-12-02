@@ -51,4 +51,20 @@ export const exploreScreenStyles = {
     width: BUTTON_SIZE,
     height: BUTTON_SIZE,
   },
+
+  // Indicateur de chargement en arrière-plan (bas à droite, voir ExploreScreen) : opacité réduite,
+  // volontairement discret — ce n'est qu'un signal d'activité réseau, pas une alerte.
+  backgroundLoader: {
+    position: "absolute" as const,
+    flexDirection: "row" as const,
+    alignItems: "center" as const,
+    gap: 6,
+    opacity: 0.5,
+
+    label: {
+      fontFamily: "DMMonoRegular",
+      fontSize: 11,
+      color: app_colors.white,
+    },
+  },
 };

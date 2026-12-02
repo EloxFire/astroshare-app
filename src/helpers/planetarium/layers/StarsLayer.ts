@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { PixelRatio } from "react-native";
 import { raDecToVec3 } from "../utils/coordinates";
 import { LAYER_NAMES, RENDER_ORDER } from "../utils/renderOrders";
+import { computeLimitingMagnitude } from "../utils/lod";
+import { PLANETARIUM_CONFIG } from "../planetariumConfig";
 import type { CatalogObjectSummary } from "../../../types/catalog/CatalogObject";
 
 // Construit (ou reconstruit) le nuage de points des étoiles à partir d'une page du catalogue — pas
@@ -53,6 +55,9 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
       // sinon désactiver la couche atmosphère (le dôme bleu) ne changerait rien : les étoiles
       // resteraient cachées par leur propre seuil de crépuscule, indépendant du dôme visible ou non.
       uAtmosphereOn: { value: 1.0 },
+      // Voir le même uniform dans DsoLayer.ts/utils/lod.ts : magnitude limite du LOD, au-delà de
+      // laquelle l'étoile s'estompe selon le zoom.
+      uLimitMag: { value: 99.0 },
     },
     vertexShader: `
       attribute float aSize;
@@ -75,6 +80,7 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
       varying   float vMagnitude;
       uniform   float uSunAlt;
       uniform   float uAtmosphereOn;
+      uniform   float uLimitMag;
 
       void main() {
         vec2  coord = gl_PointCoord - vec2(0.5);
@@ -92,7 +98,11 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
         float threshold = -relMag * 8.5;
         float appear    = mix(1.0, smoothstep(threshold + 1.5, threshold - 1.5, uSunAlt), uAtmosphereOn);
 
-        float alpha = shape * appear * vBrightness;
+        // LOD (voir DsoLayer.ts/utils/lod.ts, même fondu ±0.5 mag — LOD_FEATHER, à garder
+        // synchronisé, GLSL ne peut pas importer cette constante).
+        float appearLod = smoothstep(uLimitMag + 0.5, uLimitMag - 0.5, vMagnitude);
+
+        float alpha = shape * appear * appearLod * vBrightness;
         if (alpha < 0.01) discard;
         gl_FragColor = vec4(vec3(1.0) * shape, alpha);
       }
@@ -116,6 +126,12 @@ export const createStarsLayer = (stars: CatalogObjectSummary[]): THREE.Points =>
 export const updateStarFovScale = (cloud: THREE.Points, currentFov: number, baseFov = 75): void => {
   const material = cloud.material as THREE.ShaderMaterial;
   if (material.uniforms?.uFovScale) material.uniforms.uFovScale.value = baseFov / Math.max(1, currentFov);
+};
+
+// À 60 fps comme updateStarFovScale (le FOV change en continu pendant un pinch) : voir utils/lod.ts.
+export const updateStarLod = (cloud: THREE.Points, currentFov: number): void => {
+  const material = cloud.material as THREE.ShaderMaterial;
+  if (material.uniforms?.uLimitMag) material.uniforms.uLimitMag.value = computeLimitingMagnitude(currentFov, PLANETARIUM_CONFIG.lod.star);
 };
 
 // Libère la géométrie/le matériau GPU avant de reconstruire le nuage (ex: nouveau filtre de

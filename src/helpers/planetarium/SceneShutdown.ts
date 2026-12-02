@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { disposeBackgroundLayer } from "./layers/BackgroundLayer";
 import { disposeStarsLayer } from "./layers/StarsLayer";
 import { disposeDsoLayer } from "./layers/DsoLayer";
+import { disposeDsoImageLayer } from "./layers/DsoImageLayer";
 import { disposeDsoOutlineLayer } from "./layers/DsoOutlineLayer";
 import { disposeSolarSystemLayer } from "./layers/SolarSystemLayer";
 import type { SceneRefs } from "./SceneBuilder";
@@ -49,6 +50,7 @@ export const shutdownScene = (refs: SceneRefs): void => {
   disposeBackgroundLayer(refs.background);
   disposeStarsLayer(refs.starsCloud);
   disposeDsoLayer(refs.dsoCloud);
+  disposeDsoImageLayer(refs.dsoImages);
   disposeDsoOutlineLayer(refs.dsoOutlines);
   disposeSolarSystemLayer(refs.solarSystem);
   disposeMesh(refs.ground);

@@ -5,6 +5,12 @@ export const RENDER_ORDER = {
   atmosphere: -30,
   solarSystem: -25,
   dso: -21,
+  // Juste au-dessus du nuage de points DSO qu'elles remplacent (voir DsoImageLayer.ts) : le point
+  // correspondant est masqué (taille/luminosité à 0) dès que son image a fini de charger, donc pas
+  // de recouvrement réel une fois l'image en place — seul l'ordre pendant le chargement (point
+  // encore visible) a un peu d'importance, et dso/dsoImages restent côte à côte comme dso/
+  // dsoOutlines (RENDER_ORDER.dso, réutilisé tel quel par DsoOutlineLayer).
+  dsoImages: -21,
   stars: -20,
   azGrid: -10,
   eqGrid: -9,
@@ -21,6 +27,7 @@ export const LAYER_NAMES = {
   background: "background",
   stars: "stars",
   dso: "dso",
+  dsoImages: "dsoImages",
   dsoOutlines: "dsoOutlines",
   dsoOutlineLabels: "dsoOutlineLabels",
   solarSystem: "solarSystem",
