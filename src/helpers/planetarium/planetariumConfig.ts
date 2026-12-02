@@ -75,8 +75,8 @@ export const PLANETARIUM_CONFIG = {
     } satisfies LabelTypeConfig,
 
     gridCoordinate: {
-      pixelScale: 0.00056,
-      minScale: 0.5,
+      pixelScale: 0.00030,
+      minScale: 0.8,
       maxScale: 1.5,
       opacity: 0.9,
       equatorialColor: 0x8fc1f0, // bleu clair — grille équatoriale

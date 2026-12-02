@@ -5,6 +5,7 @@ export const comboSelectionListStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 10,
+    marginTop: 20,
   },
 
   // Titre en forme de séparateur ("AVEC QUEL SETUP ?" barré de chaque côté par un trait), comme sur

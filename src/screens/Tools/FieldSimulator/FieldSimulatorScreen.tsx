@@ -154,7 +154,7 @@ const FieldSimulatorScreen = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ScreenHeader title={t("screen.title")} subtitle={t("screen.subtitle")} main={false} />
+      <ScreenHeader title={t("screen.title")} main={false} />
 
       {/* keyboardShouldPersistTaps="handled" : sinon, clavier ouvert, le premier appui sur une
           suggestion de recherche ne fait que le fermer au lieu de la sélectionner (voir le même

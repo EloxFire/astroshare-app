@@ -30,7 +30,7 @@ const CatalogObjectIcon = ({ object, size, contentSize, backgroundColor = app_co
   const Icon = getCatalogObjectIcon(object.category);
 
   return (
-    <View style={[styles.badge, { width: size, height: size, borderRadius: size / 2, backgroundColor }, style]}>
+    <View style={[styles.badge, { width: size, height: size, backgroundColor }, style]}>
       {illustration ? (
         <Image source={illustration} style={{ width: contentSize, height: contentSize }} resizeMode="contain" />
       ) : (

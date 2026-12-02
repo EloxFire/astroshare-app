@@ -73,6 +73,7 @@ const ExploreSearchModal = ({ visible, onClose, onSelectObject }: ExploreSearchM
                     object={object}
                     withBorder={index < results.length - 1}
                     onPress={() => handleSelect(object)}
+                    variant="light"
                   />
                 ))
               ))}

@@ -19,7 +19,7 @@ export const layerSettingsPanelStyles = {
   card: {
     position: "absolute" as const,
     right: 16,
-    width: ITEM_SIZE * 3 + ITEM_GAP * 2 + 16,
+    width: ITEM_SIZE * 4 + ITEM_GAP * 2 + 16,
     backgroundColor: DARK_GLASS_BG,
     borderRadius: radius.heroCard,
     borderWidth: 1,
@@ -28,6 +28,7 @@ export const layerSettingsPanelStyles = {
     display: "flex" as const,
     flexDirection: "row" as const,
     flexWrap: "wrap" as const,
+    justifyContent: "space-between" as const,
     gap: ITEM_GAP,
   },
 

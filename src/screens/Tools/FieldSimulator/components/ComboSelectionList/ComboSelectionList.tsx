@@ -6,6 +6,7 @@ import CheckboxCard from "../../../../../components/cards/CheckboxCard/CheckboxC
 import { app_colors } from "../../../../../helpers/variables";
 import { FieldSimulatorCombo } from "../../../../../helpers/fieldSimulator/setupCombos";
 import { comboSelectionListStyles } from "./ComboSelectionList.styles";
+import SectionHeader from "../../../../../components/layout/SectionHeader/SectionHeader";
 
 export type ComboSelectionRow = {
   combo: FieldSimulatorCombo;
@@ -35,11 +36,7 @@ const ComboSelectionList = ({ title, rows, selectedComboIds, onToggle }: ComboSe
 
   return (
     <View style={comboSelectionListStyles.container}>
-      <View style={comboSelectionListStyles.titleRow}>
-        <View style={comboSelectionListStyles.titleRow.line} />
-        <Text style={comboSelectionListStyles.titleRow.text}>{title}</Text>
-        <View style={comboSelectionListStyles.titleRow.line} />
-      </View>
+      <SectionHeader title={title} />
 
       {
         rows.map(({ combo, label, subtitle, value }) => (

@@ -13,6 +13,11 @@ export const searchResultRowStyles = {
       borderBottomColor: app_colors.primary.light,
     },
 
+    withBorderLight: {
+      borderBottomWidth: 1,
+      borderBottomColor: app_colors.accent.light,
+    },
+
     texts: {
       flex: 1,
       display: "flex" as const,
@@ -25,10 +30,18 @@ export const searchResultRowStyles = {
         color: app_colors.primary.main,
       },
 
+      titleLight: {
+        color: app_colors.accent.light,
+      },
+
       subtitle: {
         fontFamily: "DMMonoRegular",
         fontSize: 11,
         color: app_colors.primary.medium,
+      },
+
+      subtitleLight: {
+        color: app_colors.accent.light,
       },
     },
 
@@ -45,10 +58,18 @@ export const searchResultRowStyles = {
         color: app_colors.primary.main,
       },
 
+      valueLight: {
+        color: app_colors.accent.light,
+      },
+
       caption: {
         fontFamily: "DMMonoRegular",
         fontSize: 9,
         color: app_colors.primary.medium,
+      },
+
+      captionLight: {
+        color: app_colors.accent.light,
       },
     },
   },

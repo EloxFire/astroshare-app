@@ -82,7 +82,7 @@ const ObjectSelectionSheet = ({ picked, detail, observer, minimized, onExpand, o
       bottomInset={bottomInset}
       header={
         <View style={styles.header}>
-          <CatalogObjectIcon object={illustrationTarget} size={34} contentSize={26} />
+          <CatalogObjectIcon object={illustrationTarget} size={50} contentSize={45} />
           <View style={styles.header.textBloc}>
             <Text style={styles.header.textBloc.name} numberOfLines={1}>
               {displayName}
