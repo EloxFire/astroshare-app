@@ -54,7 +54,10 @@ const ObservationCard = ({ objectId, label, details, onPress }: ObservationCardP
   // Le nom n'est affiché que s'il apporte quelque chose de plus que la désignation (même logique
   // que getCatalogObjectTitle, src/helpers/journal/sessions.ts).
   const name = objectId ? (object!.name !== object!.primary ? object!.name : undefined) : PLACEHOLDER_NAME;
-  const image = object?.content.images?.[0] ? { uri: object.content.images[0] } : undefined;
+  // thumb (vignette) si fournie, sinon l'image pleine taille — jamais thumb+url en même temps,
+  // voir le commentaire de CatalogObjectImage.
+  const firstImage = object?.content.images?.[0];
+  const image = firstImage ? { uri: firstImage.thumb ?? firstImage.url } : undefined;
   const canPress = Boolean(objectId && onPress);
 
   return (

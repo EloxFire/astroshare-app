@@ -40,6 +40,11 @@ export type CatalogObjectSummary = {
   position: CatalogObjectPosition | null;
   magnitude: number | null; // magnitude visuelle - plus petit = plus brillant (convention astro standard) ; null pour le système solaire
   distance: CatalogObjectDistance | null; // null pour le système solaire
+  // Image PRINCIPALE de l'objet (la première de content.images sur la fiche complète, même forme
+  // complète — voir CatalogObjectImage, y compris `sky` si calée) : exposée aussi sur le format
+  // liste pour que le planétarium puisse savoir quels objets ont une image calée sans faire un
+  // appel /v3/objects/:id par objet (des milliers de DSO). null si l'objet n'a aucune image.
+  image: CatalogObjectImage | null;
 };
 
 export type CatalogObjectNames = {
@@ -111,9 +116,68 @@ export type CatalogObjectDiscovery = {
   confidence: CatalogObjectMeasurementConfidence | null;
 };
 
+// Un coin (ou centre) d'image calée sur le ciel, voir CatalogObjectImageSky.
+export type CatalogObjectImageSkyPoint = {
+  ra: number; // degrés J2000
+  dec: number;
+};
+
+// Calage d'une image sur la sphère céleste (superposition planétarium) — absent (`sky: null`) pour
+// une image qui ne sert qu'en vignette/fiche, sans overlay possible.
+export type CatalogObjectImageSky = {
+  // 4 coins de l'IMAGE AFFICHÉE (pas de l'image source), dans cet ordre fixe : haut-gauche,
+  // haut-droit, bas-droit, bas-gauche — sert à mapper les coordonnées de texture (0,0)/(1,0)/(1,1)/
+  // (0,1) sur la sphère céleste. Ne jamais interpoler en RA/Dec entre ces coins : certaines images
+  // chevauchent RA 0°/360° (ex. NGC 7789) ou sont proches d'un pôle céleste — convertir chaque coin
+  // en vecteur unitaire 3D (ra, dec → x, y, z) et dessiner le quad dans cet espace. Pour un champ
+  // (`fov`) de plus de 2°, subdiviser le quad (grille 8×8 par exemple) pour suivre la courbure.
+  corners: [CatalogObjectImageSkyPoint, CatalogObjectImageSkyPoint, CatalogObjectImageSkyPoint, CatalogObjectImageSkyPoint];
+  center: CatalogObjectImageSkyPoint;
+  fov: { width_deg: number; height_deg: number };
+  method: "stellarium" | "corners" | "wcs" | (string & {});
+  // Seuils d'affichage repris de Stellarium (résolution/magnitude limite) — seulement si origin
+  // === "planetarium" ; peut servir de seuil indicatif de fondu selon le zoom, absent des images
+  // "survey".
+  render?: { min_resolution: number; max_brightness: number };
+  // Solution astrométrique d'origine (WCS) — seulement si origin === "survey". Forme pas précisée
+  // par la doc API : à typer le jour où on la consomme.
+  wcs?: unknown;
+  y_axis?: unknown;
+};
+
+// Image d'un objet du catalogue (`content.images`) — catalogue V3 alpha.12. Schéma unique quelle que
+// soit l'origine (saisie à la main, "planetarium", "survey"), seuls certains champs varient avec
+// `origin`/`sky` (voir leurs commentaires).
+export type CatalogObjectImage = {
+  url: string; // image pleine taille, toujours présente
+  thumb: string | null; // vignette ; null → se replier sur `url`
+  width: number | null; // pixels ; null si inconnu (lire alors naturalWidth/Height au chargement)
+  height: number | null;
+  // À AFFICHER avec l'image dès qu'il est présent (plusieurs sources possibles) — absent : ne rien
+  // afficher plutôt qu'un texte inventé.
+  credit: string | null;
+  license: string | null; // null = non renseignée
+  source_url: string | null; // page d'origine, à proposer en lien "source" si présent
+  caption: string | null;
+  // Absent pour une image saisie à la main ; "planetarium" (overlay ciel, PNG pleine taille SANS
+  // vignette — prévoir un cache image et un affichage progressif) ou "survey" (relevé astronomique)
+  // sinon.
+  origin?: "planetarium" | "survey" | (string & {});
+  // Seulement si origin === "survey".
+  survey?: "panstarrs" | "skymapper" | "2mass" | (string & {});
+  // null = image non calée sur le ciel (vignette/fiche seulement, pas d'overlay planétarium
+  // possible pour elle). S'il existe plusieurs images calées pour un même objet, n'afficher que la
+  // première dans le planétarium.
+  sky: CatalogObjectImageSky | null;
+};
+
 export type CatalogObjectContent = {
   description: { fr: string | null; en: string | null; origin: string } | null;
-  images: string[];
+  // Ordre déjà trié côté serveur : images saisies à la main, puis "planetarium", puis "survey" —
+  // images[0] est donc l'image principale (vignette de fiche/liste : images[0]?.thumb ??
+  // images[0]?.url). Tableau vide si l'objet n'a aucune image (voir CatalogObjectIcon, repli par
+  // catégorie).
+  images: CatalogObjectImage[];
 };
 
 export type CatalogObjectCustom = {

@@ -23,6 +23,12 @@ interface ImageHeaderScrollViewProps {
   subtitle?: string;
   image: ImageSourcePropType;
   disableBackButton?: boolean;
+  // Élément aligné à droite du titre (ex: bouton favori, voir ScreenHeader) — posé seulement sur le
+  // header plein (sur l'image) : une fois la barre compacte apparue, le bouton serait rendu une
+  // seconde fois dans ce header-là, qui n'a pas la même teinte de fond (voir ScreenHeader) ; plutôt
+  // que de lui faire deviner sa propre couleur selon l'état de collapse, on le limite à l'état initial,
+  // pleinement visible tant qu'on n'a pas scrollé.
+  trailingElement?: ReactNode;
   children: ReactNode;
 }
 
@@ -32,7 +38,7 @@ interface ImageHeaderScrollViewProps {
 // titre) apparaît en fondu et reste collée en haut, et la barre de statut repasse en icônes
 // foncées. Le contenu est rendu dans un ScrollView : pas de FlatList dedans (une liste virtualisée
 // ne peut pas vivre dans un ScrollView vertical).
-export const ImageHeaderScrollView = ({ title, subtitle, image, disableBackButton, children }: ImageHeaderScrollViewProps) => {
+export const ImageHeaderScrollView = ({ title, subtitle, image, disableBackButton, trailingElement, children }: ImageHeaderScrollViewProps) => {
   const scrollY = useRef(new Animated.Value(0)).current;
   const [compactHeaderHeight, setCompactHeaderHeight] = useState(0);
   const [collapsed, setCollapsed] = useState(false);
@@ -90,7 +96,7 @@ export const ImageHeaderScrollView = ({ title, subtitle, image, disableBackButto
           au-dessus de l'image. */}
       <Animated.ScrollView onScroll={handleScroll} scrollEventThrottle={16} bounces={false}>
         <Animated.View style={{ transform: [{ translateY: imageHeaderTranslateY }] }}>
-          <ScreenHeader title={title} subtitle={subtitle} main={false} image={image} disableBackButton={disableBackButton} />
+          <ScreenHeader title={title} subtitle={subtitle} main={false} image={image} disableBackButton={disableBackButton} trailingElement={trailingElement} />
         </Animated.View>
 
         <View style={imageHeaderScrollViewStyles.content}>

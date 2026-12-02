@@ -17,6 +17,7 @@ import { getAltitudeCurve, findPreviousHorizonCrossing } from "../../../helpers/
 import { useLocation } from "../../../context/LocationContext";
 import { useAppUnits } from "../../../hooks/useAppUnits";
 import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHeader";
+import { ImageHeaderScrollView } from "../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
 import SectionHeader from "../../../components/layout/SectionHeader/SectionHeader";
 import Badge from "../../../components/Badges/Badge/Badge";
 import Button from "../../../components/buttons/Button/Button";
@@ -213,6 +214,10 @@ const ObjectDetailsScreen = () => {
   const magnitude = object.magnitude ?? object.photometry.v;
   const designationsLabel = formatDesignations(object.designations);
   const description = i18n.language === "en" ? (object.content.description?.en ?? object.content.description?.fr) : object.content.description?.fr;
+  // `url` (pleine taille) plutôt que `thumb` pour cette illustration de 150px : une vignette, pensée
+  // pour un petit avatar de liste (voir ObservationCard), serait souvent plus petite que ce cadre et
+  // ressortirait floue une fois agrandie.
+  const heroImage = object.content.images[0];
 
   // Carte "Position" (constellation tracée + repère de l'objet dedans) : seulement quand on a à la
   // fois une position (fixe pour une étoile/DSO, en direct pour une planète — voir planetEphemeris
@@ -254,183 +259,215 @@ const ObjectDetailsScreen = () => {
 
   const isFavorite = observationRecord?.favorite ?? false;
 
+  // Badges "neutres" (constellation, œil nu — la catégorie garde son jaune dans tous les cas) et
+  // tuiles de stats : couleurs adaptées selon qu'elles reposent sur le header fusionné sombre (pas
+  // de photo) ou sur le fond clair du contenu, sous la photo (voir heroHeader/headerInfo dans
+  // ObjectDetailsScreen.styles.ts).
+  const neutralBadgeBg = heroImage ? app_colors.accent.light : withOpacity(app_colors.white, 0.15);
+  const neutralBadgeFg = heroImage ? app_colors.primary.main : app_colors.white;
+  const statsTileStyle = heroImage ? objectDetailsScreenStyles.statsGrid.tile : [objectDetailsScreenStyles.statsGrid.tile, objectDetailsScreenStyles.statsGrid.tile.onDark];
+  const statsTextStyle = heroImage ? undefined : { color: app_colors.white };
+
+  const favoriteButton = (
+    <TouchableOpacity
+      onPress={() => toggleFavoriteObject(objectId)}
+      hitSlop={10}
+      accessibilityRole="button"
+      accessibilityLabel={t(isFavorite ? "favorite.remove" : "favorite.add")}
+    >
+      <Heart size={24} color={app_colors.white} fill={isFavorite ? app_colors.white : "transparent"} />
+    </TouchableOpacity>
+  );
+
+  const headerInfo = (
+    <View style={objectDetailsScreenStyles.headerInfo}>
+      <View style={objectDetailsScreenStyles.heroHeader.badgesRow}>
+        <Badge
+          text={t(`tools/journal/sessions/add:observedObjects.categories.${object.category}`, { defaultValue: object.category })}
+          backgroundColor={app_colors.yellow.main}
+          foregroundColor={app_colors.primary.main}
+        />
+        {object.position?.const && (
+          <Badge text={getConstellationName(object.position.const) || ""} backgroundColor={neutralBadgeBg} foregroundColor={neutralBadgeFg} />
+        )}
+        {object.custom.naked_eye && (
+          <Badge icon={Eye} text={t("nakedEye")} backgroundColor={neutralBadgeBg} foregroundColor={neutralBadgeFg} />
+        )}
+      </View>
+
+      {designationsLabel && (
+        <Text style={[objectDetailsScreenStyles.heroHeader.designations, heroImage && { color: app_colors.primary.medium }]}>
+          {designationsLabel}
+        </Text>
+      )}
+      {/* Crédit obligatoire dès qu'il est fourni (plusieurs sources possibles pour les images du
+          catalogue) — absent : on n'affiche rien plutôt qu'un texte inventé. */}
+      {heroImage?.credit && (
+        <Text style={[objectDetailsScreenStyles.heroHeader.credit, heroImage && { color: app_colors.primary.medium }]}>
+          © {heroImage.credit}
+        </Text>
+      )}
+
+      <View style={objectDetailsScreenStyles.statsGrid}>
+        {magnitude != null && (
+          <ValueCard
+            containerStyle={statsTileStyle}
+            title={t("stats.magnitude")}
+            value={formatLocaleNumber(magnitude, i18n.language, 1)}
+            valueStyle={statsTextStyle}
+            titleStyle={statsTextStyle}
+          />
+        )}
+        {angularSize && (
+          <ValueCard
+            containerStyle={statsTileStyle}
+            title={t("stats.apparentSize")}
+            value={formatAngularSizeLabel(angularSize, i18n.language, formatLocaleNumber)}
+            valueStyle={statsTextStyle}
+            titleStyle={statsTextStyle}
+          />
+        )}
+        {object.physical.distance && (
+          <ValueCard
+            containerStyle={statsTileStyle}
+            title={t("stats.distance")}
+            value={`${formatLocaleNumber(object.physical.distance.value, i18n.language, 0)} ${object.physical.distance.unit === "ly" ? t("lightYearsAbbr") : object.physical.distance.unit}`}
+            valueStyle={statsTextStyle}
+            titleStyle={statsTextStyle}
+          />
+        )}
+        {((object.custom.best_months?.length ?? 0) > 0 || object.custom.difficulty) && (
+          <ValueCard
+            containerStyle={statsTileStyle}
+            title={t("stats.bestMonths")}
+            value={object.custom.best_months?.length ? object.custom.best_months.map((month) => formatDate(new Date(2000, month - 1, 1)).format("MMM")).join(" · ") : "--"}
+            small
+            valueStyle={statsTextStyle}
+            titleStyle={statsTextStyle}
+          />
+        )}
+      </View>
+    </View>
+  );
+
+  const mainContent = (
+    <>
+      {altitudeData && location && (
+        <View style={globalStyles.defaultCard}>
+          <Text style={globalStyles.categoryTitle}>{t("tonightAt", { city: location.name ?? "" })}</Text>
+          <AltitudeChart points={altitudeData.points} riseDate={altitudeData.riseDate} setDate={altitudeData.setDate} variant="light" />
+        </View>
+      )}
+
+      {mapConstellation && mapTarget && <SkyPreview constellation={mapConstellation} target={mapTarget} />}
+
+      <InfoCard
+        title={t("infoCard.title")}
+        description={description ? description : t("infoCard.noDescription")}
+        icon={InfoIcon}
+      />
+
+      {(object.discovery?.by || object.discovery?.year) && (
+        <View style={objectDetailsScreenStyles.discoveryCard}>
+          <View style={objectDetailsScreenStyles.discoveryCard.yearBadge}>
+            <Text style={objectDetailsScreenStyles.discoveryCard.yearBadge.text}>{object.discovery.year ?? "?"}</Text>
+          </View>
+          <View style={objectDetailsScreenStyles.discoveryCard.texts}>
+            <Text style={objectDetailsScreenStyles.discoveryCard.texts.title}>{t("discoveredBy")}</Text>
+            <Text style={objectDetailsScreenStyles.discoveryCard.texts.subtitle}>{object.discovery.by ?? t("technical.unknown")}</Text>
+          </View>
+        </View>
+      )}
+
+      <View style={objectDetailsScreenStyles.actionsRow}>
+        <Button
+          label={t("viewInFieldSimulator")}
+          icon={Telescope}
+          onPress={() => router.push(`/tools/field-simulator?objectId=${object.id}`)}
+          style={{ flex: 1 }}
+        />
+      </View>
+
+      <View>
+        <SectionHeader title={t("tracking.title")} />
+        <View style={globalStyles.defaultCard}>
+          {([
+            { kind: "observation" as const, icon: Eye, label: t("tracking.observation"), count: observationRecord?.observationCount ?? 0 },
+            { kind: "drawing" as const, icon: PenTool, label: t("tracking.drawing"), count: observationRecord?.drawingCount ?? 0 },
+            { kind: "photograph" as const, icon: Camera, label: t("tracking.photograph"), count: observationRecord?.photographCount ?? 0 },
+          ]).map((row, index, rows) => (
+            <View
+              key={row.kind}
+              style={[objectDetailsScreenStyles.trackingRow, index < rows.length - 1 && objectDetailsScreenStyles.trackingRow.withBorder]}
+            >
+              <View style={objectDetailsScreenStyles.trackingRow.label}>
+                <row.icon size={16} color={app_colors.primary.main} />
+                <Text style={objectDetailsScreenStyles.trackingRow.label.text}>{row.label}</Text>
+                <Text style={objectDetailsScreenStyles.trackingRow.label.count}>{row.count}</Text>
+              </View>
+              <Button
+                label={t("tracking.increment")}
+                variant="info"
+                style={objectDetailsScreenStyles.trackingRow.incrementButton}
+                onPress={() => incrementObjectObservationCount(objectId, row.kind)}
+              />
+            </View>
+          ))}
+
+          <View style={objectDetailsScreenStyles.notesSpacer}>
+            <InputWithIcon
+              fill
+              multiline
+              label={t("tracking.notesLabel")}
+              placeholder={t("tracking.notesPlaceholder")}
+              value={notesInput}
+              onChangeText={setNotesInput}
+              onBlur={() => setObjectNotes(objectId, notesInput)}
+              action={() => {}}
+            />
+          </View>
+        </View>
+      </View>
+
+      <View style={{ marginTop: 20 }}>
+        <SectionHeader title={t("technicalSheet")} />
+        <ListCard items={technicalItems} additionalContainerStyles={{marginTop: 10}} />
+      </View>
+    </>
+  );
+
+  // Avec une vraie photo : ImageHeaderScrollView (même composant que ObservatoryDetails) l'étire
+  // jusqu'en haut de l'écran avec parallaxe/fondu, plutôt qu'un cadre plaqué sous la barre de statut.
+  // Sans photo : ScreenHeader + bloc fusionné existant, avec l'illustration de catégorie centrée.
+  if (heroImage) {
+    return (
+      <View style={globalStyles.screen}>
+        <ImageHeaderScrollView title={object.name} image={{ uri: heroImage.url }} trailingElement={favoriteButton}>
+          <View style={[globalStyles.screen.content, { backgroundColor: "transparent" }]}>
+            {headerInfo}
+          </View>
+          <View style={globalStyles.content}>
+            {mainContent}
+          </View>
+        </ImageHeaderScrollView>
+      </View>
+    );
+  }
+
   return (
     <View style={globalStyles.screen}>
-      <ScreenHeader
-        backgroundColor={app_colors.primary.main}
-        title={object.name}
-        trailingElement={
-          <TouchableOpacity
-            onPress={() => toggleFavoriteObject(objectId)}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel={t(isFavorite ? "favorite.remove" : "favorite.add")}
-          >
-            <Heart size={24} color={app_colors.white} fill={isFavorite ? app_colors.white : "transparent"} />
-          </TouchableOpacity>
-        }
-      />
+      <ScreenHeader backgroundColor={app_colors.primary.main} title={object.name} trailingElement={favoriteButton} />
 
       <ScrollView>
         <View style={objectDetailsScreenStyles.heroHeader}>
-
-          {/* "Illustration de type" : affichée tant que content.images est vide côté API (toujours
-          le cas pour l'instant, voir le commentaire du style heroHeader) — à retirer du rendu, pas
-          du code, le jour où l'API fournit de vraies photos. */}
-          {object.content.images.length === 0 && (
-            <View style={objectDetailsScreenStyles.heroHeader.illustration}>
-              <CatalogObjectIcon object={object} size={150} contentSize={112} backgroundColor="transparent" />
-            </View>
-          )}
-
-          <View style={objectDetailsScreenStyles.heroHeader.badgesRow}>
-            <Badge
-              text={t(`tools/journal/sessions/add:observedObjects.categories.${object.category}`, { defaultValue: object.category })}
-              backgroundColor={app_colors.yellow.main}
-              foregroundColor={app_colors.primary.main}
-            />
-            {object.position?.const && (
-              <Badge text={getConstellationName(object.position.const) || ""} backgroundColor={withOpacity(app_colors.white, 0.15)} foregroundColor={app_colors.white} />
-            )}
-            {object.custom.naked_eye && (
-              <Badge
-                icon={Eye}
-                text={t("nakedEye")}
-                backgroundColor={withOpacity(app_colors.white, 0.15)}
-                foregroundColor={app_colors.white}
-              />
-            )}
+          <View style={objectDetailsScreenStyles.heroHeader.illustration}>
+            <CatalogObjectIcon object={object} size={150} contentSize={112} backgroundColor="transparent" />
           </View>
-
-          {designationsLabel && <Text style={objectDetailsScreenStyles.heroHeader.designations}>{designationsLabel}</Text>}
-
-          <View style={objectDetailsScreenStyles.statsGrid}>
-            {magnitude != null && (
-              <ValueCard
-                containerStyle={objectDetailsScreenStyles.statsGrid.tile}
-                title={t("stats.magnitude")}
-                value={formatLocaleNumber(magnitude, i18n.language, 1)}
-                valueStyle={{color: app_colors.white}}
-                titleStyle={{color: app_colors.white}}
-              />
-            )}
-            {angularSize && (
-              <ValueCard
-                containerStyle={objectDetailsScreenStyles.statsGrid.tile}
-                title={t("stats.apparentSize")}
-                value={formatAngularSizeLabel(angularSize, i18n.language, formatLocaleNumber)}
-                valueStyle={{color: app_colors.white}}
-                titleStyle={{color: app_colors.white}}
-              />
-            )}
-            {object.physical.distance && (
-              <ValueCard
-                containerStyle={objectDetailsScreenStyles.statsGrid.tile}
-                title={t("stats.distance")}
-                value={`${formatLocaleNumber(object.physical.distance.value, i18n.language, 0)} ${object.physical.distance.unit === "ly" ? t("lightYearsAbbr") : object.physical.distance.unit}`}
-                valueStyle={{color: app_colors.white}}
-                titleStyle={{color: app_colors.white}}
-              />
-            )}
-            {((object.custom.best_months?.length ?? 0) > 0 || object.custom.difficulty) && (
-              <ValueCard
-                containerStyle={objectDetailsScreenStyles.statsGrid.tile}
-                title={t("stats.bestMonths")}
-                value={object.custom.best_months?.length ? object.custom.best_months.map((month) => formatDate(new Date(2000, month - 1, 1)).format("MMM")).join(" · ") : "--"}
-                small
-                valueStyle={{color: app_colors.white}}
-                titleStyle={{color: app_colors.white}}
-              />
-            )}
-          </View>
+          {headerInfo}
         </View>
 
         <View style={globalStyles.content}>
-                  
-
-          {altitudeData && location && (
-            <View style={globalStyles.defaultCard}>
-              <Text style={globalStyles.categoryTitle}>{t("tonightAt", { city: location.name ?? "" })}</Text>
-              <AltitudeChart points={altitudeData.points} riseDate={altitudeData.riseDate} setDate={altitudeData.setDate} variant="light" />
-            </View>
-          )}
-
-          {mapConstellation && mapTarget && <SkyPreview constellation={mapConstellation} target={mapTarget} />}
-
-          <InfoCard
-            title={t("infoCard.title")}
-            description={description ? description : t("infoCard.noDescription")}
-            icon={InfoIcon}
-
-          />
-
-
-          {(object.discovery?.by || object.discovery?.year) && (
-            <View style={objectDetailsScreenStyles.discoveryCard}>
-              <View style={objectDetailsScreenStyles.discoveryCard.yearBadge}>
-                <Text style={objectDetailsScreenStyles.discoveryCard.yearBadge.text}>{object.discovery.year ?? "?"}</Text>
-              </View>
-              <View style={objectDetailsScreenStyles.discoveryCard.texts}>
-                <Text style={objectDetailsScreenStyles.discoveryCard.texts.title}>{t("discoveredBy")}</Text>
-                <Text style={objectDetailsScreenStyles.discoveryCard.texts.subtitle}>{object.discovery.by ?? t("technical.unknown")}</Text>
-              </View>
-            </View>
-          )}
-
-          <View style={objectDetailsScreenStyles.actionsRow}>
-            <Button
-              label={t("viewInFieldSimulator")}
-              icon={Telescope}
-              onPress={() => router.push(`/tools/field-simulator?objectId=${object.id}`)}
-              style={{ flex: 1 }}
-            />
-          </View>
-
-          <View>
-            <SectionHeader title={t("tracking.title")} />
-            <View style={globalStyles.defaultCard}>
-              {([
-                { kind: "observation" as const, icon: Eye, label: t("tracking.observation"), count: observationRecord?.observationCount ?? 0 },
-                { kind: "drawing" as const, icon: PenTool, label: t("tracking.drawing"), count: observationRecord?.drawingCount ?? 0 },
-                { kind: "photograph" as const, icon: Camera, label: t("tracking.photograph"), count: observationRecord?.photographCount ?? 0 },
-              ]).map((row, index, rows) => (
-                <View
-                  key={row.kind}
-                  style={[objectDetailsScreenStyles.trackingRow, index < rows.length - 1 && objectDetailsScreenStyles.trackingRow.withBorder]}
-                >
-                  <View style={objectDetailsScreenStyles.trackingRow.label}>
-                    <row.icon size={16} color={app_colors.primary.main} />
-                    <Text style={objectDetailsScreenStyles.trackingRow.label.text}>{row.label}</Text>
-                    <Text style={objectDetailsScreenStyles.trackingRow.label.count}>{row.count}</Text>
-                  </View>
-                  <Button
-                    label={t("tracking.increment")}
-                    variant="info"
-                    style={objectDetailsScreenStyles.trackingRow.incrementButton}
-                    onPress={() => incrementObjectObservationCount(objectId, row.kind)}
-                  />
-                </View>
-              ))}
-
-              <View style={objectDetailsScreenStyles.notesSpacer}>
-                <InputWithIcon
-                  fill
-                  multiline
-                  label={t("tracking.notesLabel")}
-                  placeholder={t("tracking.notesPlaceholder")}
-                  value={notesInput}
-                  onChangeText={setNotesInput}
-                  onBlur={() => setObjectNotes(objectId, notesInput)}
-                  action={() => {}}
-                />
-              </View>
-            </View>
-          </View>
-
-          <View style={{ marginTop: 20 }}>
-            <SectionHeader title={t("technicalSheet")} />
-            <ListCard items={technicalItems} additionalContainerStyles={{marginTop: 10}} />
-          </View>
+          {mainContent}
         </View>
       </ScrollView>
     </View>

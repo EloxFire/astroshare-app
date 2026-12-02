@@ -2,10 +2,11 @@ import { app_colors, radius, spacing, withOpacity } from "../../../helpers/varia
 
 export const objectDetailsScreenStyles = {
   // Fusion ScreenHeader + bloc attenant (même fond, arrondi seulement en bas) : même technique que
-  // SatelliteDetailsScreen/ChecklistDetailsScreen (docs/agents-reference.md §4, ScreenHeader) —
-  // pas de vraie image d'objet (content.images toujours vide côté API), donc pas
-  // d'ImageHeaderScrollView ici, juste un halo décoratif (glow) en View plutôt qu'en SVG, pas besoin
-  // d'un dégradé exact pour un simple aplat semi-transparent.
+  // SatelliteDetailsScreen/ChecklistDetailsScreen (docs/agents-reference.md §4, ScreenHeader).
+  // Utilisé uniquement en repli, quand l'objet n'a pas de vraie photo (content.images vide — voir
+  // CatalogObjectImage) : avec une photo, c'est ImageHeaderScrollView qui la pose en plein cadre
+  // jusqu'en haut de l'écran, avec parallaxe/fondu (voir headerInfo ci-dessous pour le bloc
+  // badges/désignations/stats, commun aux deux variantes).
   heroHeader: {
     backgroundColor: app_colors.primary.main,
     paddingHorizontal: spacing.screen.horizontal,
@@ -18,12 +19,20 @@ export const objectDetailsScreenStyles = {
     overflow: "hidden" as const,
     paddingTop: 20,
 
-    // Illustration de catégorie (CatalogObjectIcon, 150px), centrée, tant qu'il n'y a pas de vraie
-    // photo (voir le commentaire plus haut) — le halo n'est qu'un cercle semi-transparent en plus
-    // derrière la pastille, pas de dégradé réel (overkill pour un simple accent décoratif).
+    // Illustration de catégorie (CatalogObjectIcon, 150px), centrée.
     illustration: {
       alignItems: "center" as const,
       justifyContent: "center" as const,
+    },
+
+    // Crédit de la photo (voir CatalogObjectImage.credit) : toujours affiché quand il est fourni —
+    // seul champ de licence qu'on affiche pour l'instant (license/source_url/caption pas encore
+    // consommés, à faire le jour où la fiche a besoin d'un vrai lien "source").
+    credit: {
+      fontFamily: "DMMonoRegular",
+      fontSize: 11,
+      color: withOpacity(app_colors.white, 0.6),
+      textAlign: "center" as const,
     },
 
     badgesRow: {
@@ -46,6 +55,15 @@ export const objectDetailsScreenStyles = {
     },
   },
 
+  // Badges/désignations/crédit/stats, commun aux deux variantes du header (voir heroHeader) — seul
+  // l'espacement vertical est partagé ici, les couleurs sont choisies au cas par cas dans le
+  // composant (fond sombre fusionné vs fond clair du contenu sous la photo, voir ObjectDetailsScreen.tsx).
+  headerInfo: {
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    gap: 14,
+  },
+
   actionsRow: {
     display: "flex" as const,
     flexDirection: "row" as const,
@@ -61,7 +79,13 @@ export const objectDetailsScreenStyles = {
     tile: {
       flexBasis: "48%" as const,
       flexGrow: 1,
-      backgroundColor: withOpacity(app_colors.white, 0.1),
+
+      // Fond sombre semi-transparent : seulement sur le header fusionné (sans photo). Avec photo,
+      // le tile reste sur le fond clair du contenu et garde les couleurs par défaut de ValueCard
+      // (accent.light + texte primary), pas besoin d'un style dédié ici.
+      onDark: {
+        backgroundColor: withOpacity(app_colors.white, 0.1),
+      },
     },
   },
 
