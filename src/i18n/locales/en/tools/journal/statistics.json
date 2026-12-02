@@ -1,0 +1,68 @@
+{
+  "title": "Statistics",
+  "periods": {
+    "allTime": "Since the beginning"
+  },
+  "stats": {
+    "sessions": "sessions",
+    "totalHours": "total",
+    "hoursPerSession": "per session"
+  },
+  "monthly": {
+    "title": "Sessions per month",
+    "mostActive_one": "Most active month: {{months}}, {{count}} session.",
+    "mostActive_other": "Most active months: {{months}}, {{count}} sessions each.",
+    "none": "No sessions in this period."
+  },
+  "sky": {
+    "title": "Average sky conditions",
+    "seeing": "Seeing",
+    "transparency": "Transparency",
+    "darkness": "Darkness",
+    "none": "No rating recorded yet."
+  },
+  "places": {
+    "title": "Your places",
+    "averageSky": "average sky {{grade}}",
+    "none": "No place recorded in this period."
+  },
+  "setups": {
+    "title": "Your setups",
+    "sessions_one": "{{count}} session",
+    "sessions_other": "{{count}} sessions",
+    "none": "No setup used in this period."
+  },
+  "events": {
+    "title": "During your sessions",
+    "photos": "Photos",
+    "drawings": "Drawings",
+    "meteors": "Meteors",
+    "comets": "Comets",
+    "occultations": "Occultations",
+    "eclipses": "Eclipses",
+    "transits": "Transits"
+  },
+  "objects": {
+    "title": "Your objects",
+    "observed": "observed",
+    "photographed": "photographed",
+    "sketched": "sketched",
+    "messierCatalog": "Messier catalog"
+  },
+  "favorites": {
+    "title": "Your favorite objects",
+    "tabs": {
+      "observed": "Observed",
+      "photographed": "Photographed",
+      "sketched": "Sketched"
+    },
+    "empty": "Nothing to show yet."
+  },
+  "categories": {
+    "title": "By object type",
+    "objects_one": "object",
+    "objects_other": "objects",
+    "observations_one": "{{count}} observation",
+    "observations_other": "{{count}} observations"
+  }
+}

@@ -17,7 +17,7 @@ import { useUserDataStore } from "../../../../store/userData.store"
 import { formatCompactDuration, formatLocaleNumber, formatLocationLabel } from "../../../../helpers/format"
 import { useAppUnits } from "../../../../hooks/useAppUnits"
 import { AstronomySession } from "../../../../types/statistics/AstronomySession"
-import { getAverageSeeing, getObjectObservationStats, getSessionMinutes } from "../../../../helpers/journal/sessions"
+import { getAverageGrade, getObjectObservationStats, getSessionMinutes, getVisitedPlacesCount } from "../../../../helpers/journal/sessions"
 import { getAchievementStats } from "../../../../helpers/journal/achievementStats"
 import { getAchievementSummary } from "../../../../helpers/journal/achievementProgress"
 import Button from "../../../../components/buttons/Button/Button"
@@ -40,7 +40,8 @@ const Journal = () => {
     () => Object.values(objectsObserved).filter((record) => record.favorite).length,
     [objectsObserved]
   )
-  const averageSeeing = useMemo(() => getAverageSeeing(userSessions), [userSessions])
+  const averageSeeing = useMemo(() => getAverageGrade(userSessions, "seeing"), [userSessions])
+  const visitedPlacesCount = useMemo(() => getVisitedPlacesCount(userSessions), [userSessions])
 
   // Dernier objet observé, tous moments confondus : la plus récente des deux sources suivantes.
   // 1. La session la plus récente qui a au moins un objet observé (observedObjects est déjà "dans
@@ -132,8 +133,8 @@ const Journal = () => {
                 onPress={() => router.push(`/tools/journal/sessions/${lastSession.id}`)}
               />
             ) : (
-              <View style={journalScreenStyles.sessionsContainer.emptyCard}>
-                <Text style={journalScreenStyles.sessionsContainer.emptyCard.text}>{t("sessionsSummary.noSessions")}</Text>
+              <View style={journalScreenStyles.emptyStateCard}>
+                <Text style={journalScreenStyles.emptyStateCard.text}>{t("sessionsSummary.noSessions")}</Text>
               </View>
             )}
 
@@ -150,8 +151,7 @@ const Journal = () => {
                 value={averageSeeing != null ? `${formatLocaleNumber(averageSeeing, i18n.language, 1)}/5` : "--"}
                 containerStyle={{backgroundColor: app_colors.yellow.light}}
               />
-              {/* TODO : Implémenter la vraie valeur de lieux visités. Lieu visité = lieux uniques parmis toutes les sessions ajoutées */}
-              <ValueCard reverse title={t("sessionsSummary.stats.visitedPlaces")} value="3"/>
+              <ValueCard reverse title={t("sessionsSummary.stats.visitedPlaces")} value={visitedPlacesCount.toString()}/>
             </View>
 
             <Button label={t("sessionsSummary.addSession")} icon={PlusIcon} variant="info" onPress={() => router.push("/tools/journal/sessions/add")} style={{ marginTop: 10 }} />
@@ -174,8 +174,8 @@ const Journal = () => {
                     onPress={() => router.push(`/objects/${lastObservation.objectId}`)}
                   />
                 ) : (
-                  <View style={journalScreenStyles.observationsContainer.noObservations}>
-                    <Text style={journalScreenStyles.observationsContainer.noObservations.text}>{t("observationsSummary.noObservations")}</Text>
+                  <View style={journalScreenStyles.emptyStateCard}>
+                    <Text style={journalScreenStyles.emptyStateCard.text}>{t("observationsSummary.noObservations")}</Text>
                   </View>
                 )
               }
@@ -244,8 +244,12 @@ const Journal = () => {
 
             <View style={journalScreenStyles.recentSessionsList.list}>
               {
-                userSessions.slice(-3).reverse().map((session) => {
-                  return (
+                userSessions.length === 0 ? (
+                  <View style={journalScreenStyles.emptyStateCard}>
+                    <Text style={journalScreenStyles.emptyStateCard.text}>{t("recentSessions.empty")}</Text>
+                  </View>
+                ) : (
+                  userSessions.slice(-3).reverse().map((session) => (
                     <IconButtonCard
                       key={session.id}
                       fill
@@ -254,10 +258,9 @@ const Journal = () => {
                       subtitle={`${formatCompactDuration(getSessionMinutes(session))} - ${session.setups ? session.setups[0]?.name : t("sessionsSummary.unknownSetup")}`}
                       onPress={() => router.push(`/tools/journal/sessions/${session.id}`)}
                     />
-                  )
-                })
+                  ))
+                )
               }
-              {/* TODO : Ajouter une carte si aucune session récente */}
             </View>
           </View>
         </View>

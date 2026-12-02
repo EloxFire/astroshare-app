@@ -1216,6 +1216,10 @@ cale sur la constellation plutôt que sur les deux cibles elles-mêmes.
 
 - **Route :** `/tools/journal/sessions/[id]`. On y arrive depuis l'écran Journal (dernière session, sessions récentes) et depuis la fiche d'un setup.
 - **Contenu :** `SessionCard` en résumé (date complète en surtitre), compteurs d'objets (observés, photographiés, dessinés), `LocationMapCard`, objets observés en lecture seule (`ObjectCardLite`), setups utilisés, notes, bouton de suppression.
+- **Données d'origine :** le lieu et les setups affichés sont les copies enregistrées avec la session. Le lien « Voir l'observatoire » (en-tête de la section Lieu) et le lien de chaque setup n'apparaissent que si l'élément existe encore dans le store.
+- **Suppression :** `removeAstronomySession(id)`, sans confirmation, comme les fiches du matériel. La sortie de l'écran se fait dans un `useEffect`, quand la session a disparu : `router.back()`, ou `router.replace("/tools/journal")` s'il n'y a pas d'historique.
+- **Pas de bouton Modifier :** `AddSession` ne sait pas encore se préremplir à partir d'une session existante (§6).
+- **Traductions :** `tools/journal/sessions/details`.
 
 ### Journal : favoris, catalogue Messier et succès
 
@@ -1254,10 +1258,35 @@ l'API catalogue pour autre chose qu'une fiche objet déjà identifiée par son i
     compte ces recherches aujourd'hui.
   - **Teaser sur l'écran Journal :** carte réelle (`{{unlocked}}/{{total}} succès débloqués`), mène à
     cette page — plus de succès/palier fictif affiché en dur.
-- **Données d'origine :** le lieu et les setups affichés sont les copies enregistrées avec la session. Le lien « Voir l'observatoire » (en-tête de la section Lieu) et le lien de chaque setup n'apparaissent que si l'élément existe encore dans le store.
-- **Suppression :** `removeAstronomySession(id)`, sans confirmation, comme les fiches du matériel. La sortie de l'écran se fait dans un `useEffect`, quand la session a disparu : `router.back()`, ou `router.replace("/tools/journal")` s'il n'y a pas d'historique.
-- **Pas de bouton Modifier :** `AddSession` ne sait pas encore se préremplir à partir d'une session existante (§6).
-- **Traductions :** `tools/journal/sessions/details`.
+
+### Journal : statistiques détaillées (`.../Statistics/Statistics.tsx`, route `/tools/journal/statistics`)
+
+Agrégats par session/lieu/setup/objet, tous dans `src/helpers/journal/statistics.ts` (fonctions pures,
+chacune prend déjà les sessions filtrées par période) sauf `getAverageGrade` (généralise l'ancien
+`getAverageSeeing` à seeing/transparence/noirceur, reste dans `sessions.ts` — aussi utilisé par
+`Journal.tsx`).
+
+- **Bascule de période (année en cours/depuis le début) :** filtre les sessions une fois
+  (`periodSessions`), toutes les sections en dépendent — **sauf** la carte « Vos objets » (totaux
+  observés/photographiés/dessinés + mini barre « Catalogue Messier ») qui reste volontairement sur
+  **toute la durée** : un compteur rapide (`objectsObserved`, voir `recordObjectViewed`/
+  `incrementObjectObservationCount`) n'a pas de date propre, seulement un total cumulé — le filtrer
+  par année lui attribuerait à tort toute l'activité passée. Pour la même raison, le classement
+  « objets favoris » et « par type d'objet » n'utilisent QUE les sessions pour cette période
+  (`getObservedObjects(periodSessions, {})`, objectsObserved vide), jamais les compteurs rapides.
+- **`ObservedObject`** (`sessions.ts`, retour de `getObservedObjects`) garde maintenant de vrais
+  compteurs (`observedCount`/`photographedCount`/`sketchedCount`), pas juste des booléens — nécessaire
+  ici pour classer les objets favoris par nombre d'apparitions. `getObjectObservationStats`/
+  `achievementStats.ts` (§2 Succès) ont été adaptés en conséquence (`count > 0` remplace les anciens
+  booléens).
+- **Lieux/setups :** déduplication par id d'observatoire sinon coordonnées GPS arrondies (même clé que
+  `getVisitedPlacesCount`, voir Journal §2 enregistrement d'une session) ; un setup garde le nom qu'il
+  avait au moment de la session (copie, voir `AddSession`), pas celui du store actuel.
+- **Graphique mensuel :** 12 barres en `View` simples (pas de SVG), hauteur proportionnelle au
+  maximum visible, mois à égalité au maximum surlignés (`accent.main`) et listés dans la légende via
+  `Intl.ListFormat` (jointure localisée "a, b et c", pas de dépendance ajoutée).
+- **Traductions :** `tools/journal/statistics` (+ `tools/journal/sessions/add` réutilisé pour les
+  libellés de catégorie — même clés que partout ailleurs dans l'app, voir `getCatalogObjectSubtitle`).
 
 ### Observatoires : ajout et modification (`AddNewObservatoryScreen` / `StepOne`)
 
@@ -1559,6 +1588,11 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-02** — même commit — Journal : écran Statistiques détaillées (sessions par mois, ciel
+  moyen, lieux/setups classés, évènements de session, objets favoris, répartition par type) —
+  `helpers/journal/statistics.ts` ; `ObservedObject` (`sessions.ts`) passe de booléens à de vrais
+  compteurs (`observedCount`/`photographedCount`/`sketchedCount`), `getAverageSeeing` généralisé en
+  `getAverageGrade` — §2 Statistiques détaillées, Suivi personnel d'un objet.
 - **2026-12-02** — même commit — Journal : écrans Favoris, catalogue Messier et Succès (nouveau
   fichier de config `achievements.config.ts` + moteur `achievementStats.ts`/`achievementProgress.ts`),
   seeing moyen et cartes « dernière session »/« dernier objet observé » câblés sur le store (repli

@@ -36,6 +36,7 @@ import threeDViewer_fr from "./locales/fr/tools/3dviewer.json";
 import journal_fr from "./locales/fr/tools/journal.json";
 import journalAchievements_fr from "./locales/fr/tools/journal/achievements.json";
 import journalMessier_fr from "./locales/fr/tools/journal/messier.json";
+import journalStatistics_fr from "./locales/fr/tools/journal/statistics.json";
 import journalSessionsAdd_fr from "./locales/fr/tools/journal/sessions/add.json";
 import journalSessionsDetails_fr from "./locales/fr/tools/journal/sessions/details.json";
 import journalGear_fr from "./locales/fr/tools/journal/gear.json";
@@ -93,6 +94,7 @@ import threeDViewer_en from "./locales/en/tools/3dviewer.json";
 import journal_en from "./locales/en/tools/journal.json";
 import journalAchievements_en from "./locales/en/tools/journal/achievements.json";
 import journalMessier_en from "./locales/en/tools/journal/messier.json";
+import journalStatistics_en from "./locales/en/tools/journal/statistics.json";
 import journalSessionsAdd_en from "./locales/en/tools/journal/sessions/add.json";
 import journalSessionsDetails_en from "./locales/en/tools/journal/sessions/details.json";
 import journalGear_en from "./locales/en/tools/journal/gear.json";
@@ -150,6 +152,7 @@ import threeDViewer_it from "./locales/it/tools/3dviewer.json";
 import journal_it from "./locales/it/tools/journal.json";
 import journalAchievements_it from "./locales/it/tools/journal/achievements.json";
 import journalMessier_it from "./locales/it/tools/journal/messier.json";
+import journalStatistics_it from "./locales/it/tools/journal/statistics.json";
 import journalSessionsAdd_it from "./locales/it/tools/journal/sessions/add.json";
 import journalSessionsDetails_it from "./locales/it/tools/journal/sessions/details.json";
 import journalGear_it from "./locales/it/tools/journal/gear.json";
@@ -215,6 +218,7 @@ export const resources = {
     "tools/journal": journal_fr,
     "tools/journal/achievements": journalAchievements_fr,
     "tools/journal/messier": journalMessier_fr,
+    "tools/journal/statistics": journalStatistics_fr,
     "tools/journal/sessions/add": journalSessionsAdd_fr,
     "tools/journal/sessions/details": journalSessionsDetails_fr,
     "tools/journal/gear": journalGear_fr,
@@ -273,6 +277,7 @@ export const resources = {
     "tools/journal": journal_en,
     "tools/journal/achievements": journalAchievements_en,
     "tools/journal/messier": journalMessier_en,
+    "tools/journal/statistics": journalStatistics_en,
     "tools/journal/sessions/add": journalSessionsAdd_en,
     "tools/journal/sessions/details": journalSessionsDetails_en,
     "tools/journal/gear": journalGear_en,
@@ -331,6 +336,7 @@ export const resources = {
     "tools/journal": journal_it,
     "tools/journal/achievements": journalAchievements_it,
     "tools/journal/messier": journalMessier_it,
+    "tools/journal/statistics": journalStatistics_it,
     "tools/journal/sessions/add": journalSessionsAdd_it,
     "tools/journal/sessions/details": journalSessionsDetails_it,
     "tools/journal/gear": journalGear_it,

@@ -1,0 +1,68 @@
+{
+  "title": "Statistiche",
+  "periods": {
+    "allTime": "Dall'inizio"
+  },
+  "stats": {
+    "sessions": "sessioni",
+    "totalHours": "in totale",
+    "hoursPerSession": "per sessione"
+  },
+  "monthly": {
+    "title": "Sessioni per mese",
+    "mostActive_one": "Mese più attivo: {{months}}, {{count}} sessione.",
+    "mostActive_other": "Mesi più attivi: {{months}}, {{count}} sessioni ciascuno.",
+    "none": "Nessuna sessione in questo periodo."
+  },
+  "sky": {
+    "title": "Il cielo in media",
+    "seeing": "Seeing",
+    "transparency": "Trasparenza",
+    "darkness": "Oscurità",
+    "none": "Nessuna valutazione registrata."
+  },
+  "places": {
+    "title": "I tuoi luoghi",
+    "averageSky": "cielo medio {{grade}}",
+    "none": "Nessun luogo registrato in questo periodo."
+  },
+  "setups": {
+    "title": "I tuoi setup",
+    "sessions_one": "{{count}} sessione",
+    "sessions_other": "{{count}} sessioni",
+    "none": "Nessun setup usato in questo periodo."
+  },
+  "events": {
+    "title": "Durante le tue sessioni",
+    "photos": "Foto",
+    "drawings": "Disegni",
+    "meteors": "Meteore",
+    "comets": "Comete",
+    "occultations": "Occultazioni",
+    "eclipses": "Eclissi",
+    "transits": "Transiti"
+  },
+  "objects": {
+    "title": "I tuoi oggetti",
+    "observed": "osservati",
+    "photographed": "fotografati",
+    "sketched": "disegnati",
+    "messierCatalog": "Catalogo Messier"
+  },
+  "favorites": {
+    "title": "I tuoi oggetti preferiti",
+    "tabs": {
+      "observed": "Osservati",
+      "photographed": "Fotografati",
+      "sketched": "Disegnati"
+    },
+    "empty": "Niente da mostrare per ora."
+  },
+  "categories": {
+    "title": "Per tipo di oggetto",
+    "objects_one": "oggetto",
+    "objects_other": "oggetti",
+    "observations_one": "{{count}} osservazione",
+    "observations_other": "{{count}} osservazioni"
+  }
+}

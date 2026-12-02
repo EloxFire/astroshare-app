@@ -43,7 +43,8 @@
     "viewAllAchievements": "View all achievements"
   },
   "recentSessions": {
-    "title": "Recent sessions"
+    "title": "Recent sessions",
+    "empty": "No recent sessions."
   },
   "shortcuts": {
     "statistics": {
