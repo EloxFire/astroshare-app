@@ -29,6 +29,28 @@ export const getTotalObservedObjects = (sessions: AstronomySession[]): number =>
   return totalObjects;
 }
 
+// Objets distincts les plus récemment observés, toutes sessions confondues, le plus récent
+// d'abord — pour suggérer un ré-ajout rapide (ex: AddSession) sans ressaisir une recherche.
+// Seulement les sessions (pas `objectsObserved`, qui ne garde qu'un résumé partiel du catalogue,
+// pas assez pour reconstruire un `CatalogObjectSummary` complet et valide, voir
+// ObjectObservationRecord).
+export const getRecentlyObservedObjects = (sessions: AstronomySession[], limit: number): CatalogObjectSummary[] => {
+  const seen = new Set<string>();
+  const recent: CatalogObjectSummary[] = [];
+
+  const sortedSessions = [...sessions].sort((a, b) => b.startTime - a.startTime);
+  for (const session of sortedSessions) {
+    for (const { object } of [...session.observedObjects].reverse()) {
+      if (seen.has(object.id)) continue;
+      seen.add(object.id);
+      recent.push(object);
+      if (recent.length >= limit) return recent;
+    }
+  }
+
+  return recent;
+}
+
 // Titre d'un objet du catalogue dans une liste d'objets observés : "M31 · Galaxie d'Andromède", ou
 // la seule désignation quand l'objet n'a pas d'autre nom.
 export const getCatalogObjectTitle = (catalogObject: CatalogObjectSummary): string =>
@@ -133,25 +155,26 @@ export const getObservedObjects = (
 export type ObjectObservationStats = {
   distinctObjectsCount: number;
   messierObservedCount: number;
-  mostObservedObject: { name: string; count: number } | null;
+  mostObservedObject: { primary: string; name: string; count: number } | null;
 }
 
 // Statistiques par objet distinct observé (sessions + compteurs rapides, voir getObservedObjects) :
 // un même objet ne compte qu'une fois pour distinctObjectsCount/messierObservedCount ; pour
 // mostObservedObject, son nombre d'apparitions compte (1 par défaut pour un objet seulement
-// favorisé, sans aucune activité).
+// favorisé, sans aucune activité). `primary` (désignation courte, ex: "M 31") plutôt que `name` :
+// affiché seul dans une petite carte, voir Journal.tsx.
 export const getObjectObservationStats = (
   sessions: AstronomySession[],
   objectsObserved: Record<string, ObjectObservationRecord>
 ): ObjectObservationStats => {
   const observed = getObservedObjects(sessions, objectsObserved);
 
-  let mostObservedObject: { name: string; count: number } | null = null;
+  let mostObservedObject: { primary: string; name: string; count: number } | null = null;
   let messierObservedCount = 0;
   for (const { primary, name, observedCount } of observed.values()) {
     const count = observedCount || 1;
     if (/^M\s?\d/.test(primary)) messierObservedCount += 1;
-    if (!mostObservedObject || count > mostObservedObject.count) mostObservedObject = { name, count };
+    if (!mostObservedObject || count > mostObservedObject.count) mostObservedObject = { primary, name, count };
   }
 
   return { distinctObjectsCount: observed.size, messierObservedCount, mostObservedObject };

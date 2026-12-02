@@ -35,6 +35,7 @@
     "count_one": "{{count}} observé",
     "count_other": "{{count}} observés",
     "searchPlaceholder": "Ajouter un objet : M13, Jupiter, NGC7000...",
+    "recentlyObserved": "Récemment observés",
     "empty": "Aucun objet ajouté",
     "toggles": {
       "observedAtEyepiece": "Observé à l'oculaire",
@@ -49,6 +50,14 @@
       "other": "Autre",
       "solar_system": "Système solaire"
     }
+  },
+  "otherObservations": {
+    "title": "Autres observations",
+    "meteors": "Pluie de météores",
+    "comets": "Comète",
+    "eclipses": "Éclipse",
+    "transits": "Transit",
+    "occultations": "Occultation"
   },
   "gear": {
     "title": "Matériel utilisé",

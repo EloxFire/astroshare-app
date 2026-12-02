@@ -13,6 +13,7 @@ export const statisticsScreenStyles = {
 
   section: {
     marginTop: 20,
+    gap: 10,
   },
 
   // Carte-rangée numérotée (lieu, objet favori) : pastille de rang, nom + sous-titre, badge à droite.
@@ -23,6 +24,8 @@ export const statisticsScreenStyles = {
     borderRadius: radius.heroCard,
     padding: 12,
     gap: 12,
+    borderWidth: 1,
+    borderColor: app_colors.accent.light,
 
     rank: {
       width: 28,
@@ -74,41 +77,14 @@ export const statisticsScreenStyles = {
     gap: 10,
   },
 
-  monthlyChart: {
+  // Carte blanche générique autour d'un BarChart (sessions par mois, objets par mois) : seule la
+  // légende/caption sous le graphique est propre à cette carte, les barres sont dans BarChart.
+  barChartCard: {
     backgroundColor: app_colors.white,
     borderRadius: radius.heroCard,
     padding: 16,
-
-    bars: {
-      flexDirection: "row" as const,
-      alignItems: "flex-end" as const,
-      justifyContent: "space-between" as const,
-      height: 90,
-    },
-
-    column: {
-      flex: 1,
-      alignItems: "center" as const,
-      justifyContent: "flex-end" as const,
-      height: "100%" as const,
-
-      bar: {
-        width: 10,
-        borderRadius: 5,
-        backgroundColor: app_colors.primary.main,
-
-        active: {
-          backgroundColor: app_colors.accent.main,
-        },
-      },
-
-      label: {
-        fontFamily: "DMMonoMedium",
-        fontSize: 11,
-        color: app_colors.primary.medium,
-        marginTop: 8,
-      },
-    },
+    borderWidth: 1,
+    borderColor: app_colors.accent.light,
 
     caption: {
       fontFamily: "DMMonoRegular",
@@ -116,6 +92,16 @@ export const statisticsScreenStyles = {
       color: app_colors.primary.medium,
       marginTop: 14,
     },
+  },
+
+  radarCard: {
+    backgroundColor: app_colors.white,
+    borderRadius: radius.heroCard,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: app_colors.accent.light,
+    alignItems: "center" as const,
+    marginBottom: 14,
   },
 
   skyCard: {
@@ -205,7 +191,7 @@ export const statisticsScreenStyles = {
         backgroundColor: "transparent",
         borderWidth: 1,
         borderStyle: "dashed" as const,
-        borderColor: app_colors.primary.light,
+        borderColor: app_colors.primary.medium,
       },
 
       value: {
@@ -214,7 +200,7 @@ export const statisticsScreenStyles = {
         color: app_colors.white,
 
         locked: {
-          color: app_colors.primary.light,
+          color: app_colors.primary.medium,
         },
       },
 
@@ -225,7 +211,7 @@ export const statisticsScreenStyles = {
         marginTop: 2,
 
         locked: {
-          color: app_colors.primary.light,
+          color: app_colors.primary.medium,
         },
       },
     },
@@ -302,7 +288,6 @@ export const statisticsScreenStyles = {
   },
 
   favoritesTabs: {
-    marginTop: 10,
     marginBottom: 10,
   },
 

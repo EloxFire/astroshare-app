@@ -11,6 +11,7 @@ import { app_colors, withOpacity } from "../../../../helpers/variables";
 import { ACHIEVEMENTS } from "../../../../helpers/journal/achievements.config";
 import { getObservedObjects } from "../../../../helpers/journal/sessions";
 import { messierScreenStyles as styles } from "./MessierScreen.styles";
+import { Check, Lock } from "lucide-react-native";
 
 const MESSIER_COUNT = 110;
 
@@ -78,10 +79,16 @@ const MessierScreen = () => {
                 <TouchableOpacity
                   key={number}
                   style={[styles.cell, !objectId && styles.cell.locked]}
-                  disabled={!objectId}
                   onPress={() => objectId && router.push(`/objects/${objectId}`)}
                 >
                   <Text style={[styles.cell.text, !objectId && styles.cell.text.locked]}>M{number}</Text>
+                  {
+                    objectId ? (
+                      <Check size={18} color={!objectId ? app_colors.primary.medium : app_colors.primary.main} />
+                    ) : (
+                      <Lock size={18} color={app_colors.primary.medium}/>
+                    )
+                  }
                 </TouchableOpacity>
               );
             })}

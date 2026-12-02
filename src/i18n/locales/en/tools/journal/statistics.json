@@ -12,7 +12,14 @@
     "title": "Sessions per month",
     "mostActive_one": "Most active month: {{months}}, {{count}} session.",
     "mostActive_other": "Most active months: {{months}}, {{count}} sessions each.",
+    "and": "and",
     "none": "No sessions in this period."
+  },
+  "objectsMonthly": {
+    "title": "Objects observed per month",
+    "mostActive_one": "Richest month: {{months}}, {{count}} object.",
+    "mostActive_other": "Richest months: {{months}}, {{count}} objects each.",
+    "none": "No objects observed in this period."
   },
   "sky": {
     "title": "Average sky conditions",

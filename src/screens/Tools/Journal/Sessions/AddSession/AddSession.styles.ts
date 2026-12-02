@@ -252,6 +252,44 @@ export const addSessionStyles = {
         color: app_colors.primary.medium,
       }
     },
+
+    // Suggestions "récemment observés" (voir getRecentlyObservedObjects) : puces ajoutées d'un
+    // tap, affichées seulement tant que le champ de recherche est vide.
+    recentObjects: {
+      marginTop: 10,
+
+      label: {
+        fontFamily: "DMMonoMedium",
+        fontSize: 11,
+        textTransform: "uppercase" as const,
+        color: app_colors.primary.medium,
+        marginBottom: 8,
+      },
+
+      list: {
+        display: "flex" as const,
+        flexDirection: "row" as const,
+        flexWrap: "wrap" as const,
+        gap: 8,
+      },
+
+      chip: {
+        display: "flex" as const,
+        flexDirection: "row" as const,
+        alignItems: "center" as const,
+        backgroundColor: app_colors.accent.light,
+        borderRadius: radius.badge32,
+        paddingVertical: 6,
+        paddingHorizontal: 12,
+        gap: 4,
+
+        text: {
+          fontFamily: "DMMonoMedium",
+          fontSize: 12,
+          color: app_colors.primary.main,
+        },
+      },
+    },
   },
 
   usedGearSection: {
@@ -264,6 +302,7 @@ export const addSessionStyles = {
       flexDirection: "column" as const,
       alignItems: "center" as const,
       gap: 10,
+      marginTop: 10,
 
       text: {
         fontFamily: "DMMonoRegular",
@@ -294,6 +333,19 @@ export const addSessionStyles = {
       display: "flex" as const,
       flexDirection: "column" as const,
       gap: 10,
+    }
+  },
+
+  otherObservationsSection: {
+    display: "flex" as const,
+    flexDirection: "column" as const,
+    marginBottom: 20,
+
+    list: {
+      display: "flex" as const,
+      flexDirection: "column" as const,
+      gap: 10,
+      marginTop: 10,
     }
   },
 

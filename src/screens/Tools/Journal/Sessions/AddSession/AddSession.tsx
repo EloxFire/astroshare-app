@@ -4,7 +4,7 @@ import { globalStyles } from "../../../../../helpers/globalStyles"
 import { ScreenHeader } from "../../../../../components/layout/ScreenHeader/ScreenHeader"
 import SectionHeader from "../../../../../components/layout/SectionHeader/SectionHeader"
 import { addSessionStyles } from "./AddSession.styles"
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { router, useFocusEffect } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import dayjs from "dayjs"
@@ -23,7 +23,8 @@ import { formatCompactDuration } from "../../../../../helpers/format"
 import { useLocation } from "../../../../../context/LocationContext"
 import { generateCustomId } from "../../../../../helpers/ids"
 import { AstronomySession, SessionObservedObject } from "../../../../../types/statistics/AstronomySession"
-import { getCatalogObjectSubtitle, getCatalogObjectTitle } from "../../../../../helpers/journal/sessions"
+import type { CatalogObjectSummary } from "../../../../../types/catalog/CatalogObject"
+import { getCatalogObjectSubtitle, getCatalogObjectTitle, getRecentlyObservedObjects } from "../../../../../helpers/journal/sessions"
 
 type SessionDateTarget = "start" | "end"
 // Android n'a pas de mode "datetime" : on enchaîne sa boîte de dialogue date puis sa boîte de
@@ -36,6 +37,7 @@ const AddSession = () => {
   const { t, i18n } = useTranslation("tools/journal/sessions/add")
   const userObservatories = useUserDataStore(state => state.observatories)
   const userSetups = useUserDataStore(state => state.gear.setups)
+  const userSessions = useUserDataStore(state => state.statistics.astronomySessions)
   const activeObservatoryId = useUserDataStore(state => state.activeObservatoryId)
   const addAstronomySession = useUserDataStore(state => state.addAstronomySession)
   const { gpsLocation } = useLocation()
@@ -70,12 +72,22 @@ const AddSession = () => {
   const [observedObjects, setObservedObjects] = useState<SessionObservedObject[]>([])
   const { results: objectSearchResults, search: searchObjects } = useObjectSearch()
 
+  // Suggestions de ré-ajout rapide, affichées tant que le champ de recherche est vide — jamais un
+  // objet déjà ajouté à cette session.
+  const recentObjects = useMemo(() => getRecentlyObservedObjects(userSessions, 10), [userSessions])
+  const suggestedRecentObjects = recentObjects.filter(object => !observedObjects.some(entry => entry.object.id === object.id))
+
   // Setups utilisés pendant la session (sélection multiple). Leurs ids plutôt que les objets : les
   // Setup complets (attendus par AstronomySession.setups) seront retrouvés dans le store à
   // l'enregistrement, donc à jour même si un setup est modifié pendant que le formulaire est ouvert.
   const [selectedSetupIds, setSelectedSetupIds] = useState<string[]>([])
 
   const [sessionNotes, setSessionNotes] = useState<string>("")
+  const [observations, setObservations] = useState<AstronomySession["observations"]>({
+    meteors: false, comets: false, eclipses: false, transits: false, occultations: false,
+  })
+  const toggleObservation = (key: keyof AstronomySession["observations"]) =>
+    setObservations(previous => ({ ...previous, [key]: !previous[key] }))
 
   const selectedObservatory = userObservatories.find(observatory => observatory.id === selectedObservatoryId) ?? null
   const gpsLocationTitle = gpsLocation
@@ -110,8 +122,7 @@ const AddSession = () => {
       astrophotos: observedObjects.some(entry => entry.photographed),
       drawings: observedObjects.some(entry => entry.sketched),
       observedObjects,
-      // Pas encore saisis dans le formulaire.
-      observations: { meteors: false, comets: false, eclipses: false, transits: false, occultations: false },
+      observations,
     }
 
     addAstronomySession(session)
@@ -174,6 +185,15 @@ const AddSession = () => {
     })
     setSearchQuery("")
     searchObjects("")
+  }
+
+  // Même ajout que handleObjectSuggestionPress, mais à partir d'un objet déjà résolu (voir
+  // suggestedRecentObjects) : pas besoin de le retrouver par nom dans objectSearchResults.
+  const handleRecentObjectPress = (object: CatalogObjectSummary) => {
+    setObservedObjects(previousObjects => {
+      if (previousObjects.some(entry => entry.object.id === object.id)) return previousObjects
+      return [...previousObjects, { object, observedAtEyepiece: true, photographed: false, sketched: false }]
+    })
   }
 
   const toggleObservedObjectFlag = (objectId: string, flag: SessionObservedObjectFlag) => {
@@ -427,6 +447,24 @@ const AddSession = () => {
               icon={Search}
             />
 
+            {searchQuery.trim() === "" && suggestedRecentObjects.length > 0 && (
+              <View style={addSessionStyles.observationLogSection.recentObjects}>
+                <Text style={addSessionStyles.observationLogSection.recentObjects.label}>{t("observedObjects.recentlyObserved")}</Text>
+                <View style={addSessionStyles.observationLogSection.recentObjects.list}>
+                  {suggestedRecentObjects.map((object) => (
+                    <TouchableOpacity
+                      key={object.id}
+                      style={addSessionStyles.observationLogSection.recentObjects.chip}
+                      onPress={() => handleRecentObjectPress(object)}
+                    >
+                      <Plus size={12} color={app_colors.primary.main} />
+                      <Text style={addSessionStyles.observationLogSection.recentObjects.chip.text}>{getCatalogObjectTitle(object)}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
             {
               observedObjects.length === 0 ? (
                 <View style={addSessionStyles.observationLogSection.noItems}>
@@ -497,6 +535,22 @@ const AddSession = () => {
                   )
                 })
               }
+            </View>
+          </View>
+
+          {/* AUTRES OBSERVATIONS (météores, comètes, éclipses, transits, occultations) */}
+          <View style={addSessionStyles.otherObservationsSection}>
+            <SectionHeader title={t("otherObservations.title")} />
+
+            <View style={addSessionStyles.otherObservationsSection.list}>
+              {(["meteors", "comets", "eclipses", "transits", "occultations"] as const).map((key) => (
+                <CheckboxCard
+                  key={key}
+                  title={t(`otherObservations.${key}`)}
+                  checked={observations[key]}
+                  onChange={() => toggleObservation(key)}
+                />
+              ))}
             </View>
           </View>
 

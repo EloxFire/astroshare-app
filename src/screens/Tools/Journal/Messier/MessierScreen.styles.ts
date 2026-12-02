@@ -53,13 +53,16 @@ export const messierScreenStyles = {
   },
 
   cell: {
+    display: "flex" as const,
+    flexDirection: "column" as const,
     width: 70,
     height: 70,
     borderRadius: radius.badge44,
     alignItems: "center" as const,
     justifyContent: "center" as const,
-    backgroundColor: app_colors.accent.light,
+    backgroundColor: app_colors.green.light,
     borderWidth: 1,
+    gap: 5,
 
     locked: {
       borderColor: app_colors.primary.main,
@@ -68,7 +71,7 @@ export const messierScreenStyles = {
     },
 
     text: {
-      fontFamily: "DMMonoMedium",
+      fontFamily: "ZTNatureBold",
       fontSize: 12,
       color: app_colors.primary.main,
 

@@ -12,7 +12,14 @@
     "title": "Sessions par mois",
     "mostActive_one": "Mois le plus actif : {{months}}, {{count}} session.",
     "mostActive_other": "Mois les plus actifs : {{months}}, {{count}} sessions chacun.",
-    "none": "Aucune session sur cette période."
+    "none": "Aucune session sur cette période.",
+    "and": "et"
+  },
+  "objectsMonthly": {
+    "title": "Objets observés par mois",
+    "mostActive_one": "Mois le plus riche : {{months}}, {{count}} objet.",
+    "mostActive_other": "Mois les plus riches : {{months}}, {{count}} objets chacun.",
+    "none": "Aucun objet observé sur cette période."
   },
   "sky": {
     "title": "Le ciel en moyenne",
@@ -53,7 +60,7 @@
     "title": "Vos objets favoris",
     "tabs": {
       "observed": "Observés",
-      "photographed": "Photographiés",
+      "photographed": "En photo",
       "sketched": "Dessinés"
     },
     "empty": "Rien à montrer pour l'instant."

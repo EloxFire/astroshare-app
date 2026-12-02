@@ -18,15 +18,22 @@ import {
   getCategoryBreakdown,
   getLocationRankings,
   getMostActiveMonths,
+  getObjectsPerMonth,
   getSessionEventCounts,
   getSessionsPerMonth,
   getSetupUsage,
   getTopObjects,
+  joinWithAnd,
 } from "../../../../helpers/journal/statistics"
+import BarChart from "../../../../components/charts/BarChart/BarChart"
+import RadarChart from "../../../../components/charts/RadarChart/RadarChart"
 import { statisticsScreenStyles as styles } from "./Statistics.styles"
 
 const FAVORITE_DIMENSIONS = ["observedCount", "photographedCount", "sketchedCount"] as const
 const FAVORITE_TAB_LABEL_KEYS = { observedCount: "observed", photographedCount: "photographed", sketchedCount: "sketched" } as const
+// Ordre fixe des 6 catégories du catalogue (voir CatalogObjectCategory) : toujours les mêmes axes
+// sur le radar, même à 0, pour une figure comparable d'une période à l'autre.
+const CATEGORY_ORDER = ["galaxy", "cluster", "nebula", "star", "solar_system", "other"] as const
 
 const Statistics = () => {
   const { t, i18n } = useTranslation("tools/journal/statistics")
@@ -34,6 +41,9 @@ const Statistics = () => {
 
   const sessions = useUserDataStore((state) => state.statistics.astronomySessions)
   const objectsObserved = useUserDataStore((state) => state.statistics.objectsObserved)
+
+  const monthLetter = (monthIndex: number) => formatDate(new Date(2000, monthIndex, 1)).format("MMM")[0].toUpperCase()
+  const monthName = (monthIndex: number) => formatDate(new Date(2000, monthIndex, 1)).format("MMMM")
 
   const currentYear = new Date().getFullYear()
   const [period, setPeriod] = useState<"year" | "all">("year")
@@ -47,6 +57,8 @@ const Statistics = () => {
   const totalMinutes = useMemo(() => periodSessions.reduce((acc, session) => acc + getSessionMinutes(session), 0), [periodSessions])
   const monthCounts = useMemo(() => getSessionsPerMonth(periodSessions), [periodSessions])
   const mostActiveMonths = useMemo(() => getMostActiveMonths(monthCounts), [monthCounts])
+  const objectMonthCounts = useMemo(() => getObjectsPerMonth(periodSessions), [periodSessions])
+  const mostActiveObjectMonths = useMemo(() => getMostActiveMonths(objectMonthCounts), [objectMonthCounts])
   const grades = {
     seeing: useMemo(() => getAverageGrade(periodSessions, "seeing"), [periodSessions]),
     transparency: useMemo(() => getAverageGrade(periodSessions, "transparency"), [periodSessions]),
@@ -82,6 +94,13 @@ const Statistics = () => {
     [observedThisPeriod, favoriteTab]
   )
   const categoryBreakdown = useMemo(() => getCategoryBreakdown(observedThisPeriod), [observedThisPeriod])
+  const categoryRadarData = useMemo(
+    () => CATEGORY_ORDER.map((category) => ({
+      label: t(`tools/journal/sessions/add:observedObjects.categories.${category}`, { defaultValue: category }),
+      value: categoryBreakdown.find((entry) => entry.category === category)?.distinctCount ?? 0,
+    })),
+    [categoryBreakdown, t]
+  )
 
   useFocusEffect(useCallback(() => { StatusBar.setStyle("dark") }, []))
 
@@ -114,36 +133,36 @@ const Statistics = () => {
 
           <View style={styles.section}>
             <SectionHeader title={t("monthly.title")} />
-            <View style={styles.monthlyChart}>
-              <View style={styles.monthlyChart.bars}>
-                {monthCounts.map((count, monthIndex) => {
-                  const isActive = mostActiveMonths?.monthIndices.includes(monthIndex) ?? false
-                  const maxCount = mostActiveMonths?.count ?? 0
-                  return (
-                    <View key={monthIndex} style={styles.monthlyChart.column}>
-                      <View
-                        style={[
-                          styles.monthlyChart.column.bar,
-                          isActive && styles.monthlyChart.column.bar.active,
-                          { height: maxCount > 0 ? Math.max((count / maxCount) * 80, count > 0 ? 6 : 2) : 2 },
-                        ]}
-                      />
-                      <Text style={styles.monthlyChart.column.label}>
-                        {formatDate(new Date(2000, monthIndex, 1)).format("MMM")[0].toUpperCase()}
-                      </Text>
-                    </View>
-                  )
-                })}
-              </View>
-              <Text style={styles.monthlyChart.caption}>
+            <View style={styles.barChartCard}>
+              <BarChart
+                data={monthCounts.map((count, monthIndex) => ({
+                  label: monthLetter(monthIndex),
+                  value: count,
+                  highlighted: mostActiveMonths?.monthIndices.includes(monthIndex) ?? false,
+                }))}
+              />
+              <Text style={styles.barChartCard.caption}>
                 {mostActiveMonths
-                  ? t("monthly.mostActive", {
-                      count: mostActiveMonths.count,
-                      months: new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(
-                        mostActiveMonths.monthIndices.map((monthIndex) => formatDate(new Date(2000, monthIndex, 1)).format("MMMM"))
-                      ),
-                    })
+                  ? t("monthly.mostActive", { count: mostActiveMonths.count, months: joinWithAnd(mostActiveMonths.monthIndices.map(monthName), t("monthly.and")) })
                   : t("monthly.none")}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeader title={t("objectsMonthly.title")} />
+            <View style={styles.barChartCard}>
+              <BarChart
+                data={objectMonthCounts.map((count, monthIndex) => ({
+                  label: monthLetter(monthIndex),
+                  value: count,
+                  highlighted: mostActiveObjectMonths?.monthIndices.includes(monthIndex) ?? false,
+                }))}
+              />
+              <Text style={styles.barChartCard.caption}>
+                {mostActiveObjectMonths
+                  ? t("objectsMonthly.mostActive", { count: mostActiveObjectMonths.count, months: joinWithAnd(mostActiveObjectMonths.monthIndices.map(monthName), t("monthly.and")) })
+                  : t("objectsMonthly.none")}
               </Text>
             </View>
           </View>
@@ -304,6 +323,9 @@ const Statistics = () => {
 
           <View style={styles.section}>
             <SectionHeader title={t("categories.title")} />
+            <View style={styles.radarCard}>
+              <RadarChart data={categoryRadarData} />
+            </View>
             <View style={styles.categoryGrid}>
               {categoryBreakdown.map((category) => (
                 <View key={category.category} style={styles.categoryGrid.tile}>

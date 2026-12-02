@@ -184,7 +184,7 @@ const Journal = () => {
             <View style={journalScreenStyles.observationsContainer.stats}>
               <ValueCard square reverse title={t("observationsSummary.stats.observedObjects")} value={objectObservationStats.distinctObjectsCount.toString()} valueStyle={{fontSize: 30, color: app_colors.yellow.main}} titleStyle={{color: app_colors.grey}} containerStyle={{backgroundColor: app_colors.primary.main}}/>
               <ValueCard square reverse title={t("observationsSummary.stats.messierObserved")} value={objectObservationStats.messierObservedCount.toString()} valueStyle={{fontSize: 30}}/>
-              <ValueCard square reverse title={t("observationsSummary.stats.mostObservedObject")} value={objectObservationStats.mostObservedObject?.name ?? "--"} valueStyle={{fontSize: 25}} containerStyle={{backgroundColor: app_colors.yellow.light}}/>
+              <ValueCard square reverse title={t("observationsSummary.stats.mostObservedObject")} value={objectObservationStats.mostObservedObject?.primary ?? "--"} valueStyle={{fontSize: 25}} containerStyle={{backgroundColor: app_colors.yellow.light}}/>
             </View>
 
             <View style={{ marginTop: 10 }}>

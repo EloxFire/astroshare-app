@@ -12,7 +12,14 @@
     "title": "Sessioni per mese",
     "mostActive_one": "Mese più attivo: {{months}}, {{count}} sessione.",
     "mostActive_other": "Mesi più attivi: {{months}}, {{count}} sessioni ciascuno.",
+    "and": "e",
     "none": "Nessuna sessione in questo periodo."
+  },
+  "objectsMonthly": {
+    "title": "Oggetti osservati per mese",
+    "mostActive_one": "Mese più ricco: {{months}}, {{count}} oggetto.",
+    "mostActive_other": "Mesi più ricchi: {{months}}, {{count}} oggetti ciascuno.",
+    "none": "Nessun oggetto osservato in questo periodo."
   },
   "sky": {
     "title": "Il cielo in media",

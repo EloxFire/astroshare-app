@@ -189,7 +189,11 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 ### Suivi personnel d'un objet (`src/types/statistics/ObjectObservationRecord.ts`, `src/store/userData.store.ts`)
 
 Bouton favori (header d'`ObjectDetailsScreen`, `trailingElement` de `ScreenHeader`) + section « Mon
-suivi » (compteurs observé/dessiné/photographié, notes personnelles) sur la fiche objet.
+suivi » (compteurs observé/dessiné/photographié, notes personnelles) sur la fiche objet. Les
+compteurs affichés ne sont PAS lus directement sur `ObjectObservationRecord` : ils passent par
+`getObservedObjects(sessions, objectsObserved).get(objectId)` (voir plus bas), pour qu'une session où
+cet objet a été coché photographié/dessiné/observé à l'oculaire fasse aussi avancer ces compteurs,
+pas seulement les `+1` manuels de cette fiche.
 
 - **`statistics.objectsObserved: Record<string, ObjectObservationRecord>`** — clé = `CatalogObjectSummary.id`,
   jamais l'objet lui-même (décision utilisateur, comme `trackedSatellites` qui ne garde que des IDs
@@ -1178,6 +1182,19 @@ automatique calé sur la figure de la constellation — l'outil Conjonctions les
 (centré sur le point milieu des deux objets, champ dérivé de leur séparation), sinon le cadrage se
 cale sur la constellation plutôt que sur les deux cibles elles-mêmes.
 
+### `BarChart`/`RadarChart` (`src/components/charts/BarChart/`, `.../RadarChart/`)
+
+Extraits de `Statistics.tsx` (§2 Statistiques détaillées) pour être réutilisables ailleurs.
+
+- **`BarChart`** : `View` simples (pas de SVG), hauteur de chaque barre proportionnelle au maximum du
+  jeu de données passé, `highlighted` sur un point pour le mettre en avant (`accent.main` plutôt que
+  `primary.main`). Une hauteur minimale visible distingue une valeur proche de 0 d'une vraie valeur 0.
+- **`RadarChart`** : `react-native-svg` (`Polygon`/`Line`/`Circle`) pour la grille, les axes
+  pointillés et le polygone de données ; libellés et valeurs en `Text` RN superposés par-dessus
+  (même choix que `KpIndexChart` : cohérence de police avec le reste de l'app, le texte SVG n'utilise
+  pas les polices custom). Nombre d'axes = longueur de `data` ; à l'appelant de garder un ordre/nombre
+  d'axes stable entre deux rendus si la figure doit rester comparable (voir §2 radar par catégorie).
+
 ### Cartes du Journal (`src/components/cards/`)
 
 - **`IconButtonCard` :** carte-bouton avec une pastille de 44 px à gauche, un titre et un sous-titre.
@@ -1200,10 +1217,18 @@ cale sur la constellation plutôt que sur les deux cibles elles-mêmes.
 
 - **Store :** `addAstronomySession(session)` ajoute la session à `statistics.astronomySessions` (`src/store/userData.store.ts`). Type : `AstronomySession` (`src/types/statistics/AstronomySession.ts`).
 - **Objets observés :** `observedObjects: SessionObservedObject[]`, c'est-à-dire l'objet du catalogue (`/v3/objects`) et trois bascules : oculaire, photo, dessin. `astrophotos` et `drawings` en sont déduits.
+  - **Suggestions « Récemment observés »** (tant que le champ de recherche est vide) :
+    `getRecentlyObservedObjects(sessions, limit)` (`helpers/journal/sessions.ts`) renvoie les objets
+    distincts les plus récents, toutes sessions confondues — uniquement depuis les sessions, jamais
+    `objectsObserved` (son résumé catalogue en cache n'a pas tous les champs d'un `CatalogObjectSummary`
+    valide). Un objet déjà ajouté à la session en cours est filtré de la liste.
 - **Lieu :** un observatoire choisi dans la liste (l'observatoire actif est présélectionné) ou la position GPS lue par `LocationContext`. C'est la seule condition pour enregistrer.
   - Pour un observatoire, la session garde une **copie sans l'image** (`location`), plus `observatoryId`. La copie reste lisible si l'observatoire change ou disparaît, et la photo en base64 n'est pas recopiée dans chaque session.
 - **Setups :** seuls leurs ids sont gardés pendant la saisie. Les vrais `Setup` sont retrouvés dans le store au moment d'enregistrer, donc à jour.
-- **Notes de ciel :** 0 (aucune étoile touchée) est enregistré comme `null`. Les champs `observations` (météores, comètes, etc.) ne sont pas encore saisis : ils valent `false`.
+- **Notes de ciel :** 0 (aucune étoile touchée) est enregistré comme `null`. Les champs `observations`
+  (météores, comètes, éclipses, transits, occultations) se cochent dans leur propre section du
+  formulaire (`CheckboxCard`, indépendante des objets du catalogue) — comptés par `getSessionEventCounts`
+  (`helpers/journal/statistics.ts`, voir §2 Statistiques détaillées).
 - **Affichage d'une session enregistrée** (écran Journal, `SetupDetails`, `SessionDetails`) : horaires avec `formatDate(...).format("HH:mm")`, durée avec `formatCompactDuration(getSessionMinutes(session))` (`src/helpers/journal/sessions.ts`), lieu avec `formatLocationLabel` (§2). Une note `null` s'affiche comme 0.
 - **Écran Journal :** ses libellés sont traduits (`tools/journal`, fr, en, it). La carte « Dernière
   session » (ou un repli texte seul, fond `primary.main`, si aucune session), les trois sessions
@@ -1282,9 +1307,18 @@ chacune prend déjà les sessions filtrées par période) sauf `getAverageGrade`
 - **Lieux/setups :** déduplication par id d'observatoire sinon coordonnées GPS arrondies (même clé que
   `getVisitedPlacesCount`, voir Journal §2 enregistrement d'une session) ; un setup garde le nom qu'il
   avait au moment de la session (copie, voir `AddSession`), pas celui du store actuel.
-- **Graphique mensuel :** 12 barres en `View` simples (pas de SVG), hauteur proportionnelle au
-  maximum visible, mois à égalité au maximum surlignés (`accent.main`) et listés dans la légende via
-  `Intl.ListFormat` (jointure localisée "a, b et c", pas de dépendance ajoutée).
+- **Deux graphiques en barres** (« Sessions par mois », « Objets observés par mois ») : même
+  composant réutilisable `BarChart` (§4), mois à égalité au maximum surlignés (`accent.main`) et
+  listés dans la légende via `joinWithAnd` (`helpers/journal/statistics.ts`) — jointure localisée
+  "a, b et c" écrite à la main, PAS `Intl.ListFormat` : absent de Hermes (le moteur JS de React
+  Native), `new Intl.ListFormat(...)` y plante en prod (pas détecté par `tsc`) avec "undefined cannot
+  be used as a constructor". Le second graphique compte les objets DISTINCTS vus dans le mois
+  (`getObjectsPerMonth`, `session.observedObjects` quelle que soit la bascule cochée : photographier
+  ou dessiner un objet suppose de l'avoir déjà vu à l'oculaire).
+- **Radar « Par type d'objet » :** composant réutilisable `RadarChart` (§4), 6 axes fixes et toujours
+  dans le même ordre (`CATEGORY_ORDER` dans `Statistics.tsx` : galaxie, amas, nébuleuse, étoile,
+  système solaire, autre), catégorie absente de la période affichée à 0 — pour que la forme reste
+  comparable d'une période à l'autre plutôt que de changer de nombre d'axes.
 - **Traductions :** `tools/journal/statistics` (+ `tools/journal/sessions/add` réutilisé pour les
   libellés de catégorie — même clés que partout ailleurs dans l'app, voir `getCatalogObjectSubtitle`).
 
@@ -1588,6 +1622,14 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-02** — même commit — Journal : `AddSession` propose des suggestions « récemment
+  observés » (`getRecentlyObservedObjects`) et une section « autres observations » (météores, comètes,
+  éclipses, transits, occultations, `CheckboxCard`) câblée dans Statistiques ; `ObjectDetailsScreen`
+  lit ses compteurs de suivi via `getObservedObjects` (sessions + compteurs rapides fusionnés, plus de
+  double-comptage) ; Statistiques gagne un second graphique en barres (objets distincts observés par
+  mois, `getObjectsPerMonth`) et un radar 6 axes pour la répartition par type d'objet, tous deux
+  construits sur deux nouveaux composants réutilisables `BarChart`/`RadarChart` — §2 enregistrement
+  d'une session, Suivi personnel d'un objet, Statistiques détaillées ; §4 `BarChart`/`RadarChart`.
 - **2026-12-02** — même commit — Journal : écran Statistiques détaillées (sessions par mois, ciel
   moyen, lieux/setups classés, évènements de session, objets favoris, répartition par type) —
   `helpers/journal/statistics.ts` ; `ObservedObject` (`sessions.ts`) passe de booléens à de vrais

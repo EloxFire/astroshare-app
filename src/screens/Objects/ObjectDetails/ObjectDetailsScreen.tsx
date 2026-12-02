@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { InteractionManager, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
@@ -6,6 +6,7 @@ import { Camera, Eye, Heart, InfoIcon, PenTool, Telescope } from "lucide-react-n
 import { convertEquatorialToHorizontal, earth, getBodyNextRise, getBodyNextSet, getConstellation, getPlanetaryHeliocentricDistance, getPlanetaryPositions } from "@observerly/astrometry";
 import type { Constellation } from "@observerly/astrometry";
 import { getObjectEquatorialCoordinateResolver } from "../../../helpers/catalog/objectEphemeris";
+import { getObservedObjects } from "../../../helpers/journal/sessions";
 import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors, withOpacity } from "../../../helpers/variables";
 import { formatLocaleNumber } from "../../../helpers/format";
@@ -71,6 +72,8 @@ const ObjectDetailsScreen = () => {
   const { formatDate } = useAppUnits();
 
   const observationRecord = useUserDataStore((state) => state.statistics.objectsObserved[objectId]);
+  const objectsObserved = useUserDataStore((state) => state.statistics.objectsObserved);
+  const userSessions = useUserDataStore((state) => state.statistics.astronomySessions);
   const toggleFavoriteObject = useUserDataStore((state) => state.toggleFavoriteObject);
   const incrementObjectObservationCount = useUserDataStore((state) => state.incrementObjectObservationCount);
   const setObjectNotes = useUserDataStore((state) => state.setObjectNotes);
@@ -219,6 +222,14 @@ const ObjectDetailsScreen = () => {
 
     return () => task.cancel();
   }, [object, location]);
+
+  // Fusionne sessions + compteurs rapides pour CET objet (même logique que Journal/Statistiques/
+  // Succès, voir getObservedObjects) : une session où l'objet a été coché "photographié"/"dessiné"
+  // doit aussi faire avancer ces compteurs ici, pas seulement les +1 manuels de cette fiche.
+  const observedStats = useMemo(
+    () => getObservedObjects(userSessions, objectsObserved).get(objectId),
+    [userSessions, objectsObserved, objectId]
+  );
 
   if (isLoading || !object) return null;
 
@@ -396,9 +407,9 @@ const ObjectDetailsScreen = () => {
         <SectionHeader title={t("tracking.title")} />
         <View style={globalStyles.defaultCard}>
           {([
-            { kind: "observation" as const, icon: Eye, label: t("tracking.observation"), count: observationRecord?.observationCount ?? 0 },
-            { kind: "drawing" as const, icon: PenTool, label: t("tracking.drawing"), count: observationRecord?.drawingCount ?? 0 },
-            { kind: "photograph" as const, icon: Camera, label: t("tracking.photograph"), count: observationRecord?.photographCount ?? 0 },
+            { kind: "observation" as const, icon: Eye, label: t("tracking.observation"), count: observedStats?.observedCount ?? 0 },
+            { kind: "drawing" as const, icon: PenTool, label: t("tracking.drawing"), count: observedStats?.sketchedCount ?? 0 },
+            { kind: "photograph" as const, icon: Camera, label: t("tracking.photograph"), count: observedStats?.photographedCount ?? 0 },
           ]).map((row, index, rows) => (
             <View
               key={row.kind}

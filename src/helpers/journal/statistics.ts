@@ -2,13 +2,33 @@ import { AstronomySession } from "../../types/statistics/AstronomySession";
 import { ObservedObject, getSessionMinutes } from "./sessions";
 import { formatLocationLabel } from "../format";
 
+// "a, b et c" — jointure localisée sans `Intl.ListFormat` (absent de Hermes, le moteur JS de React
+// Native : `new Intl.ListFormat(...)` y plante, "undefined cannot be used as a constructor").
+export const joinWithAnd = (items: string[], andWord: string): string => {
+  if (items.length <= 1) return items[0] ?? "";
+  return `${items.slice(0, -1).join(", ")} ${andWord} ${items[items.length - 1]}`;
+};
+
 export const getSessionsPerMonth = (sessions: AstronomySession[]): number[] => {
   const counts = new Array(12).fill(0);
   for (const session of sessions) counts[new Date(session.startTime).getMonth()] += 1;
   return counts;
 };
 
-// Mois à égalité au nombre de sessions le plus haut — `null` si aucune session (max = 0).
+// Objets distincts observés chaque mois (un même objet revu le même mois ne compte qu'une fois,
+// mais compte à nouveau dans un autre mois). Photo/dessin comptent comme "observé" au même titre
+// que l'oculaire : avoir pu le photographier ou le dessiner suppose de l'avoir déjà vu.
+export const getObjectsPerMonth = (sessions: AstronomySession[]): number[] => {
+  const perMonth: Set<string>[] = Array.from({ length: 12 }, () => new Set());
+  for (const session of sessions) {
+    const month = new Date(session.startTime).getMonth();
+    for (const { object } of session.observedObjects) perMonth[month].add(object.id);
+  }
+  return perMonth.map((ids) => ids.size);
+};
+
+// Entrées (mois, catégorie...) à égalité à la valeur la plus haute d'un tableau — `null` si vide
+// (max = 0). Générique : sert aux sessions comme aux objets distincts par mois.
 export const getMostActiveMonths = (monthCounts: number[]): { monthIndices: number[]; count: number } | null => {
   const count = Math.max(...monthCounts);
   if (count === 0) return null;
