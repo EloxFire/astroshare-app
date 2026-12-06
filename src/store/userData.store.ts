@@ -12,6 +12,9 @@ const createDefaultObjectObservationRecord = (): ObjectObservationRecord => ({
   observationCount: 0,
   drawingCount: 0,
   photographCount: 0,
+  observationTimestamps: [],
+  drawingTimestamps: [],
+  photographTimestamps: [],
   notes: "",
 });
 
@@ -179,12 +182,19 @@ export const useUserDataStore = create<UserSettingsData>()(
       incrementObjectObservationCount: (objectId, kind) => set((state) => {
         const existing = state.statistics.objectsObserved[objectId] ?? createDefaultObjectObservationRecord();
         const countKey = kind === "observation" ? "observationCount" : kind === "drawing" ? "drawingCount" : "photographCount";
+        const timestampsKey = kind === "observation" ? "observationTimestamps" : kind === "drawing" ? "drawingTimestamps" : "photographTimestamps";
+        const now = Date.now();
         return {
           statistics: {
             ...state.statistics,
             objectsObserved: {
               ...state.statistics.objectsObserved,
-              [objectId]: { ...existing, [countKey]: existing[countKey] + 1, lastObservedAt: Date.now() },
+              [objectId]: {
+                ...existing,
+                [countKey]: existing[countKey] + 1,
+                [timestampsKey]: [...(existing[timestampsKey] ?? []), now],
+                lastObservedAt: now,
+              },
             },
           },
         };

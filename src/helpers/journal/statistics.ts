@@ -1,4 +1,5 @@
 import { AstronomySession } from "../../types/statistics/AstronomySession";
+import { ObjectObservationRecord } from "../../types/statistics/ObjectObservationRecord";
 import { ObservedObject, getSessionMinutes } from "./sessions";
 import { formatLocationLabel } from "../format";
 
@@ -17,13 +18,37 @@ export const getSessionsPerMonth = (sessions: AstronomySession[]): number[] => {
 
 // Objets distincts observés chaque mois (un même objet revu le même mois ne compte qu'une fois,
 // mais compte à nouveau dans un autre mois). Photo/dessin comptent comme "observé" au même titre
-// que l'oculaire : avoir pu le photographier ou le dessiner suppose de l'avoir déjà vu.
-export const getObjectsPerMonth = (sessions: AstronomySession[]): number[] => {
+// que l'oculaire : avoir pu le photographier ou le dessiner suppose de l'avoir déjà vu. Compte aussi
+// les compteurs rapides (fiche objet, voir incrementObjectObservationCount) même sans session : sans
+// ça, un objet uniquement suivi depuis sa fiche n'apparaissait jamais dans ce graphique.
+// `sessions` est déjà filtré par période par l'appelant (voir Statistics.tsx) ; `objectsObserved` ne
+// l'est pas (ses timestamps n'ont pas de notion de "session"), donc `year` filtre ses timestamps —
+// `null` pour "depuis le début".
+export const getObjectsPerMonth = (
+  sessions: AstronomySession[],
+  objectsObserved: Record<string, ObjectObservationRecord>,
+  year: number | null
+): number[] => {
   const perMonth: Set<string>[] = Array.from({ length: 12 }, () => new Set());
+
   for (const session of sessions) {
     const month = new Date(session.startTime).getMonth();
     for (const { object } of session.observedObjects) perMonth[month].add(object.id);
   }
+
+  for (const [objectId, record] of Object.entries(objectsObserved)) {
+    const timestamps = [
+      ...(record.observationTimestamps ?? []),
+      ...(record.drawingTimestamps ?? []),
+      ...(record.photographTimestamps ?? []),
+    ];
+    for (const timestamp of timestamps) {
+      const date = new Date(timestamp);
+      if (year !== null && date.getFullYear() !== year) continue;
+      perMonth[date.getMonth()].add(objectId);
+    }
+  }
+
   return perMonth.map((ids) => ids.size);
 };
 

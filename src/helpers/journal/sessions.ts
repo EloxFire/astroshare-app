@@ -115,9 +115,17 @@ export type ObservedObject = {
 // Fusionne les deux sources du store en une seule liste d'objets distincts. Un compteur rapide
 // (favori ou un des 3 compteurs) ne compte que s'il a un résumé catalogue en cache (primary/name/
 // category) — absent pour les enregistrements posés avant recordObjectViewed, ou jamais visités.
+//
+// `year` (optionnel) scope un compteur rapide sur une année précise, via ses timestamps individuels
+// (observationTimestamps/drawingTimestamps/photographTimestamps, voir
+// incrementObjectObservationCount) plutôt que son total cumulé — `sessions` doit alors être déjà
+// filtré sur la même année par l'appelant (voir Statistics.tsx). `null`/omis = toute la durée, les
+// totaux cumulés font foi (comportement d'origine, incl. pour les compteurs posés avant l'ajout des
+// timestamps individuels, qui n'en ont pas).
 export const getObservedObjects = (
   sessions: AstronomySession[],
-  objectsObserved: Record<string, ObjectObservationRecord>
+  objectsObserved: Record<string, ObjectObservationRecord>,
+  year: number | null = null
 ): Map<string, ObservedObject> => {
   const observed = new Map<string, ObservedObject>();
 
@@ -139,14 +147,21 @@ export const getObservedObjects = (
     }
   }
 
+  const countInYear = (timestamps: number[] | undefined) =>
+    (timestamps ?? []).filter((timestamp) => new Date(timestamp).getFullYear() === year).length;
+
   for (const [id, record] of Object.entries(objectsObserved)) {
     if (!record.primary || !record.name || !record.category) continue;
-    if (!record.favorite && record.observationCount === 0 && record.drawingCount === 0 && record.photographCount === 0) continue;
+
+    const observedCount = year === null ? record.observationCount : countInYear(record.observationTimestamps);
+    const photographedCount = year === null ? record.photographCount : countInYear(record.photographTimestamps);
+    const sketchedCount = year === null ? record.drawingCount : countInYear(record.drawingTimestamps);
+    if (!record.favorite && observedCount === 0 && photographedCount === 0 && sketchedCount === 0) continue;
 
     const entry = entryFor({ id, primary: record.primary, name: record.name, category: record.category, magnitude: record.magnitude ?? null });
-    entry.observedCount += record.observationCount;
-    entry.photographedCount += record.photographCount;
-    entry.sketchedCount += record.drawingCount;
+    entry.observedCount += observedCount;
+    entry.photographedCount += photographedCount;
+    entry.sketchedCount += sketchedCount;
   }
 
   return observed;
@@ -160,9 +175,10 @@ export type ObjectObservationStats = {
 
 // Statistiques par objet distinct observé (sessions + compteurs rapides, voir getObservedObjects) :
 // un même objet ne compte qu'une fois pour distinctObjectsCount/messierObservedCount ; pour
-// mostObservedObject, son nombre d'apparitions compte (1 par défaut pour un objet seulement
-// favorisé, sans aucune activité). `primary` (désignation courte, ex: "M 31") plutôt que `name` :
-// affiché seul dans une petite carte, voir Journal.tsx.
+// mostObservedObject, son nombre d'apparitions cumule les trois compteurs (oculaire + photo +
+// dessin, pas seulement l'oculaire) — 1 par défaut pour un objet seulement favorisé, sans aucune
+// activité. `primary` (désignation courte, ex: "M 31") plutôt que `name` : affiché seul dans une
+// petite carte, voir Journal.tsx.
 export const getObjectObservationStats = (
   sessions: AstronomySession[],
   objectsObserved: Record<string, ObjectObservationRecord>
@@ -171,8 +187,8 @@ export const getObjectObservationStats = (
 
   let mostObservedObject: { primary: string; name: string; count: number } | null = null;
   let messierObservedCount = 0;
-  for (const { primary, name, observedCount } of observed.values()) {
-    const count = observedCount || 1;
+  for (const { primary, name, observedCount, photographedCount, sketchedCount } of observed.values()) {
+    const count = observedCount + photographedCount + sketchedCount || 1;
     if (/^M\s?\d/.test(primary)) messierObservedCount += 1;
     if (!mostObservedObject || count > mostObservedObject.count) mostObservedObject = { primary, name, count };
   }

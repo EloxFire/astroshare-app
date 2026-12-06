@@ -10,6 +10,14 @@ export type ObjectObservationRecord = {
   observationCount: number; // "observé à l'oculaire", incrémenté manuellement depuis la fiche
   drawingCount: number;
   photographCount: number;
+  // Un timestamp par incrément de compteur (voir incrementObjectObservationCount) : permet de dater
+  // chaque observation/dessin/photo individuellement pour des agrégats temporels (ex: Statistiques,
+  // "objets observés par mois") même pour un objet jamais ajouté à une session. lastObservedAt reste
+  // le résumé "tous compteurs confondus" pour l'affichage simple (fiche objet, Journal). Optionnels :
+  // absents sur les enregistrements créés avant cet ajout.
+  observationTimestamps?: number[];
+  drawingTimestamps?: number[];
+  photographTimestamps?: number[];
   notes: string;
   // Copie minimale du catalogue, posée à la visite de la fiche (voir recordObjectViewed) — sans ça,
   // impossible de savoir si cet id est un Messier/sa catégorie/sa magnitude pour les statistiques et
