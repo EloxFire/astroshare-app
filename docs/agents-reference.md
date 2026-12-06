@@ -125,6 +125,29 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   normalement (`.format()`, `.utcOffset()`, `.diff()`...). Corrigé aux deux endroits qui appelaient
   `dayjs.tz()` : `useAppUnits.ts` (`formatDate`, fuseau explicite choisi dans Réglages) et l'outil
   Horloges (§2 ci-dessous).
+- **`router.push`/`navigate` vers un autre onglet, écran racine sauté au retour :** chaque onglet
+  principal (`tools`, `settings`, `search`, `(home)`) est un `<Stack>` imbriqué dans le `<Tabs>`
+  racine (`app/_layout.tsx`), avec `popToTopOnBlur: true`. Sans déclarer son écran racine, un
+  `router.push` lancé depuis un AUTRE onglet vers une route profonde (ex: le cœur du header vers
+  `/tools/journal/favorites`) construit la pile de l'onglet cible avec SEULEMENT cette route, sans
+  `index` dessous : le retour sort de l'onglet au lieu d'aller à sa racine, et revisiter l'onglet
+  depuis la barre affiche encore cette route au lieu de son accueil. **Deux correctifs nécessaires
+  ensemble, aucun ne suffit seul :**
+  1. `export const unstable_settings = { initialRouteName: "index" }` dans le `_layout.tsx` de
+     chaque Stack concerné (racine d'onglet ET sous-Stack imbriqué ayant son propre `index`, ex.
+     `app/tools/eclipses/_layout.tsx`) — déclare l'écran racine pour la résolution de lien
+     (`getStateFromPath`, utilisée aussi pour les liens profonds/cold start).
+  2. `{ withAnchor: true }` en second argument de CHAQUE `router.push`/`navigate` qui vise un autre
+     Stack que celui actif (`router.push(href, { withAnchor: true })`) — sans ça, `initialRouteName`
+     seul ne suffit pas : par défaut, `getNavigateAction` (expo-router) pose `initial: false`
+     uniquement si on le demande explicitement, et un push imératif (par opposition à un lien
+     profond résolu depuis zéro) ignore l'ancre sans cette option. Documenté dans le type
+     `LinkToOptions` d'expo-router ("Include the anchor when navigating to a new navigator").
+  Repéré sur le bouton Favoris du header d'accueil (`ScreenHeader.handleFavoritesPress`), généralisé
+  à tout push inter-onglets du projet (`LocationBanner`, `MoonSearchCard`, `ObjectDetailsScreen`,
+  `ProfileScreen`, `SessionDetails`, `AddSession`, et les composants génériques `InfoCard`/
+  `ToolButton` dont la cible dépend d'une config). Pas nécessaire pour un push qui reste dans le
+  Stack déjà actif (l'ancre y est déjà chargée).
 
 ### Authentification (`src/context/AuthContext.tsx`)
 
@@ -147,6 +170,20 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 - **Pas de liaison anonyme → compte réel** (`linkWithCredential`) : `loginUser`/`registerUser`
   démarrent une session distincte, sans réutiliser l'UID anonyme ni ses éventuelles données. Non
   demandé pour l'instant (voir §6 si ça doit changer).
+- **`loginUser`/`registerUser` repropagent toujours leur erreur** (`throw` après le `console.error`,
+  dans le `catch`) : avalée en silence, elle ne remontait jamais jusqu'à l'écran, qui enchaînait sur
+  `router.push("/")` comme si la connexion/inscription avait réussi (cas vécu : mauvais mot de passe
+  → redirection silencieuse vers l'accueil, erreur invisible en prod). `registerUser` vérifie aussi
+  `response.ok` avant de continuer : le serveur répond `{ error: "texte en français" }` + un statut
+  HTTP (400/409/500), sans code machine exploitable pour une app en 3 langues — `getAuthErrorKey`/
+  `getRegisterErrorKey` (`src/helpers/auth/authErrors.ts`) traduisent respectivement un code Firebase
+  (`auth/wrong-password`, `auth/too-many-requests`, `auth/network-request-failed`...) et un statut
+  HTTP en clé i18n (`errors.*` des namespaces `auth/login`/`auth/register`), affichée par
+  `LoginScreen`/`RegisterScreen` au lieu de rediriger silencieusement.
+- **`RegisterScreen` était jusqu'ici non câblé** (bouton sans `onPress`, `handleSubmit` à l'état de
+  TODO) : branché sur `registerUser`, avec validation des champs vides/CGU non acceptées et affichage
+  d'erreur identique à `LoginScreen`. Le champ `username` reste saisi dans le formulaire mais n'est
+  PAS envoyé à l'API (contrat réel de `/auth/register` : email/mot de passe seulement).
 
 ### Formatage (`src/helpers/format.ts`)
 
@@ -218,12 +255,36 @@ pas seulement les `+1` manuels de cette fiche.
   récente avec au moins un objet observé (son dernier objet ajouté), et le `lastObservedAt` le plus
   récent de `objectsObserved`. Favoriser/incrémenter/consulter un objet depuis sa fiche fait donc
   remonter la carte « Dernier objet observé » du Journal même sans passer par une session complète.
-- **`getObservedObjects(sessions, objectsObserved)`** (`src/helpers/journal/sessions.ts`) fusionne les
-  deux sources en une seule liste d'objets distincts : un enregistrement `objectsObserved` ne compte
-  que s'il a une activité réelle (favori ou un compteur > 0) ET un résumé en cache (sinon impossible
-  de savoir si c'est un Messier/sa catégorie). Base commune de `getObjectObservationStats` (stats
-  « Objets observés »/« Messier observés »/« Objet le plus observé » du Journal),
-  `getAchievementStats` (succès, voir plus bas) et de la grille du catalogue Messier.
+- **`getObservedObjects(sessions, objectsObserved, year?)`** (`src/helpers/journal/sessions.ts`)
+  fusionne les deux sources en une seule liste d'objets distincts : un enregistrement
+  `objectsObserved` ne compte que s'il a une activité réelle (favori ou un compteur > 0) ET un résumé
+  en cache (sinon impossible de savoir si c'est un Messier/sa catégorie). Base commune de
+  `getObjectObservationStats` (stats « Objets observés »/« Messier observés »/« Objet le plus
+  observé » du Journal — ce dernier sur le cumul des trois compteurs, plus seulement « observé à
+  l'oculaire »), `getAchievementStats` (succès, voir plus bas) et de la grille du catalogue Messier.
+  - **`year` (3ᵉ paramètre, `number | null`, défaut `null`) :** scope les compteurs rapides sur une
+    année précise plutôt que leur total cumulé, via les timestamps individuels ci-dessous. `null`
+    garde l'ancien comportement (total brut), utilisé par `achievementStats.ts`,
+    `ObjectDetailsScreen` et `MessierScreen`.
+  - **`ObjectObservationRecord.observationTimestamps`/`drawingTimestamps`/`photographTimestamps`
+    (`number[]`, un timestamp ajouté à chaque incrément par `incrementObjectObservationCount`) :**
+    nécessaires pour scoper un compteur rapide par année (`lastObservedAt` seul est tous compteurs
+    confondus, pas assez précis pour ça) — permet au classement « objets favoris »/« par type
+    d'objet » de Statistiques de prendre en compte, même sur une période choisie, un objet suivi
+    seulement depuis sa fiche et jamais ajouté à une session. **Un compteur incrémenté avant cet
+    ajout n'a pas de timestamp rétroactif** : il n'apparaît dans la vue « année en cours » qu'à son
+    prochain incrément, bien qu'il compte déjà dans « Depuis le début ».
+
+### Accueil : titre dynamique du header (`src/screens/Home/HomeScreen.tsx`, `src/helpers/home/greeting.ts`)
+
+- **`getHomeGreeting(t, { score, isNight, firstName })`** choisit une courte phrase pour le titre du
+  `ScreenHeader` de l'accueil, selon `getObservabilityScoreBand(score)` (`"bad"|"medium"|"good"|null`,
+  `WeatherDataContext`) croisé avec `isNight` (jour/nuit). `score === null` (conditions non
+  calculables) retombe sur une phrase alternative, personnalisée (`firstName`, profil connecté) ou
+  générique (non connecté) — toutes les clés vivent sous `common.json:home.greeting` (3 langues),
+  `score.{night,day}.{bad,medium,good}` et `fallback.{night,day}.{personalized,generic}`.
+- **`isNightNow(location, now?)`** : nuit astronomique (`getAstronomicalNightWindow`) si la position
+  est connue, sinon repli sur une plage horaire fixe (pas de dépendance à la météo).
 
 ### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
 
@@ -1146,8 +1207,11 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
 - **`presentation` :** `"dropdown"` (liste sous le champ) ou `"sheet"` (panneau `Modal` avec `FlatList`, recherche facultative via `searchable`). Par défaut, le panneau s'ouvre au-delà de `SHEET_OPTIONS_THRESHOLD` (8) options.
 - **Options construites depuis une liste d'ids :** type les ids avec l'union attendue (exemple : `observatoriesTypes` typé `ObservatoryType`).
 
-### `InputWithIcon` : suggestions (`src/components/inputs/InputWithIcon/`)
+### `InputWithIcon` : suggestions et bouton d'effacement (`src/components/inputs/InputWithIcon/`)
 
+- **Bouton croix :** affiché tout à droite du champ dès que `value` n'est pas vide (`X` de
+  lucide-react-native), vide le champ (`onChangeText?.("")`) et referme les suggestions. Posé après
+  le bouton œil du mode `password`, pas à sa place.
 - **Liste :** dans le flux, collée sous le champ, hauteur plafonnée (`maxHeight`) et rendue en `FlatList` (pas un `ScrollView`+`.map()`) : une recherche large peut renvoyer des milliers de résultats (ex: recherche par nom de satellite), et seule une liste virtualisée les supporte sans ralentir le rendu. Elle pousse le contenu en dessous tant qu'elle est ouverte, ne passe plus par-dessus, à cause du piège de la §2.
 - **Dans un `ScrollView` :** il faut `keyboardShouldPersistTaps="handled"` (§2), sinon le premier appui sur une suggestion est perdu.
 - **Après un choix :** la liste est masquée par un état à part (`suggestionsDismissed`), remis à zéro à la frappe suivante. Le champ garde le focus. Ne force jamais `isFocused` à `false` à la main : le champ resterait actif et les suggestions ne réapparaîtraient plus.
@@ -1189,6 +1253,10 @@ Extraits de `Statistics.tsx` (§2 Statistiques détaillées) pour être réutili
 - **`BarChart`** : `View` simples (pas de SVG), hauteur de chaque barre proportionnelle au maximum du
   jeu de données passé, `highlighted` sur un point pour le mettre en avant (`accent.main` plutôt que
   `primary.main`). Une hauteur minimale visible distingue une valeur proche de 0 d'une vraie valeur 0.
+  Prop `title` obligatoire, affichée au-dessus. **La piste des barres et la rangée de libellés sont
+  deux `View` séparées** (plutôt qu'une hauteur fixe partagée par barre + libellé) : une barre proche
+  du maximum débordait sinon vers le haut par-dessus le titre. La piste garde `overflow: "hidden"`
+  en filet de sécurité.
 - **`RadarChart`** : `react-native-svg` (`Polygon`/`Line`/`Circle`) pour la grille, les axes
   pointillés et le polygone de données ; libellés et valeurs en `Text` RN superposés par-dessus
   (même choix que `KpIndexChart` : cohérence de police avec le reste de l'app, le texte SVG n'utilise
@@ -1291,14 +1359,23 @@ chacune prend déjà les sessions filtrées par période) sauf `getAverageGrade`
 `getAverageSeeing` à seeing/transparence/noirceur, reste dans `sessions.ts` — aussi utilisé par
 `Journal.tsx`).
 
+- **Sections regroupées :** « Vos sessions » (compteurs + graphique « Sessions par mois » + ciel
+  moyen), « Objets du ciel » (graphique « Objets observés par mois » + résumé global
+  observés/photographiés/dessinés/Messier), puis lieux/matériel/activités/favoris/radar par type —
+  namespace i18n restructuré en conséquence (`sessions.monthlyChart.*`/`sessions.averageSkyChart.*`,
+  `objects.monthlyChart.*`/`objects.summaryCard.*`, au lieu des anciennes clés plates
+  `monthly`/`objectsMonthly`/`sky`/`objects`).
 - **Bascule de période (année en cours/depuis le début) :** filtre les sessions une fois
-  (`periodSessions`), toutes les sections en dépendent — **sauf** la carte « Vos objets » (totaux
-  observés/photographiés/dessinés + mini barre « Catalogue Messier ») qui reste volontairement sur
-  **toute la durée** : un compteur rapide (`objectsObserved`, voir `recordObjectViewed`/
-  `incrementObjectObservationCount`) n'a pas de date propre, seulement un total cumulé — le filtrer
-  par année lui attribuerait à tort toute l'activité passée. Pour la même raison, le classement
-  « objets favoris » et « par type d'objet » n'utilisent QUE les sessions pour cette période
-  (`getObservedObjects(periodSessions, {})`, objectsObserved vide), jamais les compteurs rapides.
+  (`periodSessions`). **« Vos objets » (totaux cumulés + mini barre Catalogue Messier) et le radar
+  « Par type d'objet » restent volontairement sur toute la durée** (`observedAllTime`), pour afficher
+  un vrai cumul plutôt qu'un sous-ensemble arbitraire. **Le classement « objets favoris », lui,
+  respecte la période choisie** : sessions ET compteurs rapides y sont tous les deux scopés sur
+  l'année en cours quand elle est sélectionnée (`getObservedObjects(periodSessions, objectsObserved,
+  year)`, via les timestamps par compteur — voir Suivi personnel d'un objet) — un objet suivi
+  seulement depuis sa fiche, jamais ajouté à une session, y apparaît donc aussi.
+- **Rang à égalité (« objets favoris ») :** `topObjectRanks` calcule un rang « sportif » (1, 1, 3…)
+  plutôt que la position dans la liste (1, 2, 3…) — deux objets à égalité sur le compteur affiché
+  partagent le même rang, au lieu d'un ordre arbitraire entre eux qui suggérerait un sens.
 - **`ObservedObject`** (`sessions.ts`, retour de `getObservedObjects`) garde maintenant de vrais
   compteurs (`observedCount`/`photographedCount`/`sketchedCount`), pas juste des booléens — nécessaire
   ici pour classer les objets favoris par nombre d'apparitions. `getObjectObservationStats`/
@@ -1313,8 +1390,9 @@ chacune prend déjà les sessions filtrées par période) sauf `getAverageGrade`
   "a, b et c" écrite à la main, PAS `Intl.ListFormat` : absent de Hermes (le moteur JS de React
   Native), `new Intl.ListFormat(...)` y plante en prod (pas détecté par `tsc`) avec "undefined cannot
   be used as a constructor". Le second graphique compte les objets DISTINCTS vus dans le mois
-  (`getObjectsPerMonth`, `session.observedObjects` quelle que soit la bascule cochée : photographier
-  ou dessiner un objet suppose de l'avoir déjà vu à l'oculaire).
+  (`getObjectsPerMonth(sessions, objectsObserved, year)`, `session.observedObjects` quelle que soit
+  la bascule cochée, PLUS les compteurs rapides dont un timestamp de l'année tombe dans ce mois —
+  sinon un objet jamais ajouté à une session restait à 0 sur ce graphique malgré une vraie activité).
 - **Radar « Par type d'objet » :** composant réutilisable `RadarChart` (§4), 6 axes fixes et toujours
   dans le même ordre (`CATEGORY_ORDER` dans `Statistics.tsx` : galaxie, amas, nébuleuse, étoile,
   système solaire, autre), catégorie absente de la période affichée à 0 — pour que la forme reste
@@ -1622,6 +1700,38 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-07** — `ba4040c8` — `LockedFeatureCard` passe à une image de fond assombrie (`m42.jpg`)
+  plutôt qu'une carte jaune plate ; quelques espacements resserrés (`globalStyles`, écran Journal) —
+  §4 `LockedFeatureCard`.
+- **2026-12-07** — `678993a7` — Authentification : `loginUser`/`registerUser` repropagent leur erreur
+  au lieu de l'avaler (mauvais mot de passe → redirection silencieuse vers l'accueil, corrigée) ;
+  `LoginScreen`/`RegisterScreen` affichent un message mappé (`getAuthErrorKey`/`getRegisterErrorKey`,
+  nouveau fichier `src/helpers/auth/authErrors.ts`) ; `RegisterScreen`, jusqu'ici non câblé, appelle
+  maintenant réellement `registerUser` — §2 Authentification.
+- **2026-12-07** — `d4f346a0` — Accueil : titre du `ScreenHeader` dynamique selon le score
+  d'observabilité et le jour/nuit, avec repli personnalisé/générique (`src/helpers/home/greeting.ts`,
+  nouveau) — §2 Accueil (nouvelle sous-section).
+- **2026-12-07** — `19f46ff6` — `InputWithIcon` : bouton croix pour vider le champ quand il n'est pas
+  vide — §4 `InputWithIcon`.
+- **2026-12-07** — `54cffb26` — Recherche : `TonightPickCard` redessinée (`CatalogObjectIcon`) +
+  indicateur de chargement pendant le calcul des picks du soir ; virgule finale invalide corrigée dans
+  `search.json` (fr).
+- **2026-12-07** — `7020bc56` — `BarChart` : piste des barres et rangée de libellés séparées en deux
+  vues (une barre proche du maximum débordait par-dessus le titre) — §4 `BarChart`/`RadarChart`.
+- **2026-12-07** — `50664490` — Journal : Statistiques — classement « objets favoris » et radar « par
+  type d'objet » basés sur les données globales/correctement scopées par année (plus seulement les
+  objets des sessions), rang à égalité pour les objets ex æquo, écran regroupé en sections « Vos
+  sessions »/« Objets du ciel », namespace i18n restructuré en conséquence (+ virgules finales
+  invalides corrigées en fr, traductions en/it mises à jour) — §2 Statistiques détaillées.
+- **2026-12-07** — `dec3c448` — Suivi personnel d'un objet : « objet le plus observé » cumule
+  maintenant les trois compteurs (plus seulement « observé à l'oculaire ») ; chaque compteur rapide
+  gagne un tableau de timestamps individuels, utilisés par `getObservedObjects(..., year)` pour scoper
+  un objet non ajouté en session sur une année choisie — §2 Suivi personnel d'un objet.
+- **2026-12-07** — `ae20e62e` — Navigation : chaque Stack d'onglet (et sous-Stack imbriqué) déclare
+  maintenant `unstable_settings.initialRouteName`, et tout `router.push` inter-onglets passe
+  `withAnchor: true` — sans ça, pousser depuis un autre onglet vers une route profonde construisait
+  une pile sans l'écran racine, cassant le retour et le changement d'onglet — §2 Pièges React Native
+  déjà rencontrés (nouvelle entrée).
 - **2026-12-02** — même commit — Journal : `AddSession` propose des suggestions « récemment
   observés » (`getRecentlyObservedObjects`) et une section « autres observations » (météores, comètes,
   éclipses, transits, occultations, `CheckboxCard`) câblée dans Statistiques ; `ObjectDetailsScreen`
