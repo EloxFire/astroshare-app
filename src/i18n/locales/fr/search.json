@@ -10,11 +10,11 @@
     "magnitude": "mag"
   },
   "tonight": {
-    "title": "Bien placés ce soir",
+    "title": "Bien placés maintenant",
     "nearZenith": "Presque au zénith"
   },
   "recent": {
-    "title": "Récentes"
+    "title": "Recherches récentes"
   },
   "moon": {
     "tonightAt": "Ce soir à {{city}}",

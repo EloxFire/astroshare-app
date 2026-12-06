@@ -18,6 +18,10 @@ export const searchScreenStyles = {
     marginTop: 10,
   },
 
+  tonightLoader: {
+    paddingVertical: 24,
+  },
+
   emptyResults: {
     fontFamily: "DMMonoRegular",
     fontSize: 13,

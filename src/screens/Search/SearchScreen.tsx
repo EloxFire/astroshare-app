@@ -1,10 +1,11 @@
 import { useCallback, useState } from "react";
-import { InteractionManager, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, InteractionManager, ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router, useFocusEffect } from "expo-router";
 import { Search } from "lucide-react-native";
 import { searchScreenStyles } from "./SearchScreen.styles";
 import { globalStyles } from "../../helpers/globalStyles";
+import { app_colors } from "../../helpers/variables";
 import { ScreenHeader } from "../../components/layout/ScreenHeader/ScreenHeader";
 import { InputWithIcon } from "../../components/inputs/InputWithIcon/InputWithIcon";
 import SectionHeader from "../../components/layout/SectionHeader/SectionHeader";
@@ -119,7 +120,9 @@ export const SearchScreen = () => {
                 <View style={searchScreenStyles.tonightSection}>
                   <SectionHeader title={t("tonight.title")} />
                   {
-                    tonightPicks && tonightPicks.length > 0 && (
+                    tonightPicks === null ? (
+                      <ActivityIndicator size="large" color={app_colors.accent.main} style={searchScreenStyles.tonightLoader} />
+                    ) : tonightPicks.length > 0 && (
                         <View style={searchScreenStyles.tonightGrid}>
                           {
                             tonightPicks.map((pick, index) => (
@@ -138,7 +141,7 @@ export const SearchScreen = () => {
 
                 {
                   recentSearches.length > 0 && (
-                    <View>
+                    <View style={{ marginTop: 20 }}>
                       <SectionHeader title={t("recent.title")} />
                       {
                         recentSearches.map((query, index) => (
