@@ -1,6 +1,6 @@
 import { FlatList, Text, TextInput, TextInputProps, TextStyle, TouchableOpacity, View } from "react-native";
 import { useState } from "react";
-import { Eye, EyeOff, LucideIcon } from "lucide-react-native";
+import { Eye, EyeOff, LucideIcon, X } from "lucide-react-native";
 import { app_colors, flattenOpacity } from "../../../helpers/variables";
 import { inputWithIconStyles } from "./InputWithIcon.styles";
 
@@ -63,6 +63,13 @@ export const InputWithIcon = ({
     setSuggestionsDismissed(true);
   }
 
+  // Même traitement qu'une frappe (fait réapparaître les suggestions) : vider le champ ne doit pas
+  // laisser l'utilisateur bloqué sur une liste masquée depuis le dernier choix.
+  const handleClear = () => {
+    setSuggestionsDismissed(false);
+    onChangeText?.("");
+  }
+
   return (
     // fill/width doivent être sur cette View extérieure : c'est elle que le parent appelant
     // voit et dimensionne (ex: à côté d'un bouton dans une ligne) — les mettre plus bas, sur la
@@ -105,6 +112,11 @@ export const InputWithIcon = ({
                   ? <EyeOff color={flattenOpacity(app_colors.primary.main, 0.8, app_colors.white)} size={16} />
                   : <Eye color={flattenOpacity(app_colors.primary.main, 0.8, app_colors.white)} size={16} />
                 }
+              </TouchableOpacity>
+            )}
+            {Boolean(props.value) && (
+              <TouchableOpacity onPress={handleClear} hitSlop={10}>
+                <X color={flattenOpacity(app_colors.primary.main, 0.8, app_colors.white)} size={16} />
               </TouchableOpacity>
             )}
           </View>
