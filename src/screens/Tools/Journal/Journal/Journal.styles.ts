@@ -84,6 +84,7 @@ export const journalScreenStyles = {
       display: "flex" as const,
       flexDirection: "column" as const,
       gap: 10,
+      marginTop: 10,
     }
   }
 }

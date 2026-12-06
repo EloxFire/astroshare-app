@@ -8,14 +8,14 @@ export const globalStyles = {
       padding: spacing.screen.horizontal,
       display: "flex" as const,
       flexDirection: "column" as const,
-      gap: gaps.sectionSeparator.after,
+      gap: 10,
     }
   },
 
   content: {
     flex: 1,
     padding: spacing.screenMargin,
-    gap: gaps.sectionSeparator.after,
+    gap: 10,
     paddingBottom: 100,
 
     // Carte "liste de lignes clé/valeur" (ex: DayDetailModal, TimezoneScreen) — supprimée par erreur

@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { ImageBackground, Text, View } from "react-native";
 import { Lock, LucideIcon } from "lucide-react-native";
 import { lockedFeatureCardStyles } from "./LockedFeatureCard.styles";
 import { app_colors } from "../../../helpers/variables";
@@ -22,14 +22,15 @@ interface LockedFeatureCardProps {
  */
 const LockedFeatureCard = ({ icon: Icon = Lock, title, description, ctaLabel, onPressCta }: LockedFeatureCardProps) => {
   return (
-    <View style={lockedFeatureCardStyles.card}>
+    <ImageBackground style={lockedFeatureCardStyles.card} source={require('../../../../assets/images/profile_pictures/m42.jpg')}>
+      <View style={lockedFeatureCardStyles.overlay} />
       <View style={lockedFeatureCardStyles.badge}>
-        <Icon size={18} color={app_colors.yellow.main} />
+        <Icon size={24} color={app_colors.yellow.main} />
       </View>
       <Text style={lockedFeatureCardStyles.title}>{title}</Text>
       <Text style={lockedFeatureCardStyles.description}>{description}</Text>
-      <Button label={ctaLabel} onPress={onPressCta} style={lockedFeatureCardStyles.cta} />
-    </View>
+      <Button label={ctaLabel} onPress={onPressCta} textStyle={lockedFeatureCardStyles.cta.text} style={lockedFeatureCardStyles.cta} />
+    </ImageBackground>
   );
 };
 
