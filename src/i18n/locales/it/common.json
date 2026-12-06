@@ -41,7 +41,30 @@
     "apiError": "Si è verificato un errore, riprova"
   },
   "home": {
-    "greeting": "Bella notte\nper osservare",
+    "greeting": {
+      "score": {
+        "night": {
+          "good": "Cielo sereno\nper osservare",
+          "medium": "Condizioni discrete\nper osservare",
+          "bad": "Cielo incerto\nstasera"
+        },
+        "day": {
+          "good": "Bella notte\nin arrivo",
+          "medium": "Notte discreta\nin arrivo",
+          "bad": "Notte difficile\nin arrivo"
+        }
+      },
+      "fallback": {
+        "night": {
+          "personalized": "Buonasera {{name}}",
+          "generic": "Buona serata\nosservativa"
+        },
+        "day": {
+          "personalized": "Buongiorno {{name}}",
+          "generic": "Buona\ngiornata"
+        }
+      }
+    },
     "tonightSection": "Da vedere stasera",
     "conditions": {
       "loading": "Caricamento...",

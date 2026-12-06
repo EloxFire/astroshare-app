@@ -3,16 +3,21 @@ import { ScreenHeader } from "../../components/layout/ScreenHeader/ScreenHeader"
 import { globalStyles } from "../../helpers/globalStyles";
 import CurrentConditions from "./components/CurrentConditions/CurrentConditions";
 import Tonight from "./components/Tonight/Tonight";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "../../context/LocationContext";
+import { useWeatherData } from "../../context/WeatherDataContext";
+import { useAuth } from "../../context/AuthContext";
 import { useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { getHomeGreeting, isNightNow } from "../../helpers/home/greeting";
 
 export const HomeScreen = () => {
   const { t } = useTranslation();
 
   const { gpsLoading: loading, gpsError: error, location } = useLocation();
+  const { observationScore } = useWeatherData();
+  const { authUser } = useAuth();
 
   // Pas de reset au blur : chaque écran fixe déjà sa propre couleur à son propre focus, et un reset
   // ici entrerait en course avec l'effet de focus de l'écran suivant (sur stack navigator, le blur
@@ -23,9 +28,18 @@ export const HomeScreen = () => {
       }, [])
     );
 
+  const greeting = useMemo(
+    () => getHomeGreeting(t, {
+      score: observationScore?.total ?? null,
+      isNight: isNightNow(location),
+      firstName: authUser?.profile?.firstname?.trim() || null,
+    }),
+    [t, observationScore, location, authUser]
+  );
+
   return (
     <View style={globalStyles.screen}>
-      <ScreenHeader title={t("home.greeting")} disableBackButton />
+      <ScreenHeader title={greeting} disableBackButton />
       <View style={globalStyles.screen.content}>
         <CurrentConditions />
         <Tonight />

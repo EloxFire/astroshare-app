@@ -42,7 +42,30 @@
     "unknown": "Inconnu"
   },
   "home": {
-    "greeting": "Belle nuit\npour observer",
+    "greeting": {
+      "score": {
+        "night": {
+          "good": "Ciel dégagé\npour observer",
+          "medium": "Conditions correctes\npour observer",
+          "bad": "Ciel capricieux\nce soir"
+        },
+        "day": {
+          "good": "Belle nuit\nen perspective",
+          "medium": "Nuit correcte\nen perspective",
+          "bad": "Nuit difficile\nen perspective"
+        }
+      },
+      "fallback": {
+        "night": {
+          "personalized": "Bonsoir {{name}}",
+          "generic": "Belle soirée\nd'observation"
+        },
+        "day": {
+          "personalized": "Bonjour {{name}}",
+          "generic": "Belle journée\nà vous"
+        }
+      }
+    },
     "tonightSection": "À voir ce soir",
     "conditions": {
       "loading": "En cours...",

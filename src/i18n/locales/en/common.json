@@ -41,7 +41,30 @@
     "apiError": "Something went wrong, please try again"
   },
   "home": {
-    "greeting": "Beautiful night\nfor stargazing",
+    "greeting": {
+      "score": {
+        "night": {
+          "good": "Clear skies\nfor stargazing",
+          "medium": "Decent conditions\nfor stargazing",
+          "bad": "Tricky skies\ntonight"
+        },
+        "day": {
+          "good": "Great night\nahead",
+          "medium": "Fair night\nahead",
+          "bad": "Tough night\nahead"
+        }
+      },
+      "fallback": {
+        "night": {
+          "personalized": "Good evening {{name}}",
+          "generic": "Clear skies\nahead"
+        },
+        "day": {
+          "personalized": "Good morning {{name}}",
+          "generic": "Have a\ngreat day"
+        }
+      }
+    },
     "tonightSection": "Tonight",
     "conditions": {
       "loading": "Loading...",
