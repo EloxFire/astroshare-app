@@ -8,53 +8,60 @@
     "totalHours": "in totale",
     "hoursPerSession": "per sessione"
   },
-  "monthly": {
-    "title": "Sessioni per mese",
-    "mostActive_one": "Mese più attivo: {{months}}, {{count}} sessione.",
-    "mostActive_other": "Mesi più attivi: {{months}}, {{count}} sessioni ciascuno.",
-    "and": "e",
-    "none": "Nessuna sessione in questo periodo."
+  "sessions": {
+    "title": "Le tue sessioni",
+    "monthlyChart": {
+      "title": "Sessioni per mese",
+      "mostActive_one": "Sessione più attiva: {{dates}}, {{count}} osservazione.",
+      "mostActive_other": "Sessioni più attive: {{dates}}, {{count}} osservazioni ciascuna.",
+      "none": "Nessuna sessione in questo periodo.",
+      "and": "e"
+    },
+    "averageSkyChart": {
+      "seeing": "Seeing medio",
+      "transparency": "Trasparenza media",
+      "darkness": "Oscurità media"
+    }
   },
-  "objectsMonthly": {
-    "title": "Oggetti osservati per mese",
-    "mostActive_one": "Mese più ricco: {{months}}, {{count}} oggetto.",
-    "mostActive_other": "Mesi più ricchi: {{months}}, {{count}} oggetti ciascuno.",
-    "none": "Nessun oggetto osservato in questo periodo."
-  },
-  "sky": {
-    "title": "Il cielo in media",
-    "seeing": "Seeing",
-    "transparency": "Trasparenza",
-    "darkness": "Oscurità",
-    "none": "Nessuna valutazione registrata."
+  "objects": {
+    "title": "Oggetti del cielo",
+    "monthlyChart": {
+      "title": "Oggetti osservati per mese",
+      "mostActive_one": "Mese più ricco: {{months}}, {{count}} oggetto.",
+      "mostActive_other": "Mesi più ricchi: {{months}}, {{count}} oggetti ciascuno.",
+      "none": "Nessun oggetto osservato in questo periodo.",
+      "and": "e"
+    },
+    "summaryCard": {
+      "title": "Riepilogo globale",
+      "observed": "Osservati",
+      "photographed": "Fotografati",
+      "sketched": "Disegnati",
+      "messierCatalog": "Catalogo Messier"
+    }
   },
   "places": {
-    "title": "I tuoi luoghi",
+    "title": "I tuoi luoghi preferiti",
     "averageSky": "cielo medio {{grade}}",
-    "none": "Nessun luogo registrato in questo periodo."
+    "none": "Nessun luogo registrato in questo periodo.",
+    "add": "Aggiungi un luogo"
   },
   "setups": {
-    "title": "I tuoi setup",
+    "title": "La tua attrezzatura",
     "sessions_one": "{{count}} sessione",
     "sessions_other": "{{count}} sessioni",
-    "none": "Nessun setup usato in questo periodo."
+    "none": "Nessun setup usato in questo periodo.",
+    "add": "Aggiungi un setup"
   },
   "events": {
     "title": "Durante le tue sessioni",
     "photos": "Foto",
     "drawings": "Disegni",
-    "meteors": "Meteore",
+    "meteors": "Piogge di meteore",
     "comets": "Comete",
     "occultations": "Occultazioni",
     "eclipses": "Eclissi",
     "transits": "Transiti"
-  },
-  "objects": {
-    "title": "I tuoi oggetti",
-    "observed": "osservati",
-    "photographed": "fotografati",
-    "sketched": "disegnati",
-    "messierCatalog": "Catalogo Messier"
   },
   "favorites": {
     "title": "I tuoi oggetti preferiti",

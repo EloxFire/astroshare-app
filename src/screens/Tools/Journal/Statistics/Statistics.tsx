@@ -8,7 +8,7 @@ import { ScreenHeader } from "../../../../components/layout/ScreenHeader/ScreenH
 import SectionHeader from "../../../../components/layout/SectionHeader/SectionHeader"
 import ValueCard from "../../../../components/cards/ValueCard/ValueCard"
 import TabSwitch from "../../../../components/inputs/TabSwitch/TabSwitch"
-import { ChevronRight } from "lucide-react-native"
+import { ChevronRight, Plus } from "lucide-react-native"
 import { app_colors } from "../../../../helpers/variables"
 import { useUserDataStore } from "../../../../store/userData.store"
 import { useAppUnits } from "../../../../hooks/useAppUnits"
@@ -57,7 +57,10 @@ const Statistics = () => {
   const totalMinutes = useMemo(() => periodSessions.reduce((acc, session) => acc + getSessionMinutes(session), 0), [periodSessions])
   const monthCounts = useMemo(() => getSessionsPerMonth(periodSessions), [periodSessions])
   const mostActiveMonths = useMemo(() => getMostActiveMonths(monthCounts), [monthCounts])
-  const objectMonthCounts = useMemo(() => getObjectsPerMonth(periodSessions), [periodSessions])
+  const objectMonthCounts = useMemo(
+    () => getObjectsPerMonth(periodSessions, objectsObserved, period === "year" ? currentYear : null),
+    [periodSessions, objectsObserved, period, currentYear]
+  )
   const mostActiveObjectMonths = useMemo(() => getMostActiveMonths(objectMonthCounts), [objectMonthCounts])
   const grades = {
     seeing: useMemo(() => getAverageGrade(periodSessions, "seeing"), [periodSessions]),
@@ -68,13 +71,17 @@ const Statistics = () => {
   const setups = useMemo(() => getSetupUsage(periodSessions), [periodSessions])
   const events = useMemo(() => getSessionEventCounts(periodSessions), [periodSessions])
 
-  // "Vos objets" (totaux + catalogue Messier) reste sur TOUTE la durée, pas la période choisie : un
-  // compteur rapide (voir recordObjectViewed/incrementObjectObservationCount) n'a pas de date propre,
-  // seulement un total cumulé — le filtrer par année attribuerait à tort toute l'activité passée à
-  // l'année en cours. Le classement favoris/types d'objets ci-dessous, eux, respectent la période :
-  // ils ne regardent que les sessions (qui ont une vraie date), jamais les compteurs rapides.
+  // "Vos objets" et "Par type d'objet" (totaux + catalogue Messier + radar des catégories) restent
+  // sur TOUTE la durée, pas la période choisie, pour afficher un vrai cumul plutôt qu'un sous-
+  // ensemble arbitraire. Le classement "objets favoris", lui, respecte la période : sessions ET
+  // compteurs rapides y sont tous les deux scopés sur l'année choisie (via les timestamps
+  // individuels de chaque compteur, voir getObservedObjects) — un objet seulement suivi depuis sa
+  // fiche, jamais ajouté à une session, y apparaît donc bien aussi.
   const observedAllTime = useMemo(() => getObservedObjects(sessions, objectsObserved), [sessions, objectsObserved])
-  const observedThisPeriod = useMemo(() => getObservedObjects(periodSessions, {}), [periodSessions])
+  const observedThisPeriod = useMemo(
+    () => getObservedObjects(periodSessions, objectsObserved, period === "year" ? currentYear : null),
+    [periodSessions, objectsObserved, period, currentYear]
+  )
 
   const messierObservedCount = useMemo(
     () => Array.from(observedAllTime.values()).filter((entry) => /^M\s?\d/.test(entry.primary)).length,
@@ -93,7 +100,20 @@ const Statistics = () => {
     () => getTopObjects(observedThisPeriod, FAVORITE_DIMENSIONS[favoriteTab]),
     [observedThisPeriod, favoriteTab]
   )
-  const categoryBreakdown = useMemo(() => getCategoryBreakdown(observedThisPeriod), [observedThisPeriod])
+  // Rang "sportif" (1, 1, 3...) plutôt que la position dans la liste (1, 2, 3...) : deux objets à
+  // égalité sur le compteur affiché doivent apparaître au même rang, pas l'un devant l'autre comme
+  // si l'ordre entre eux avait un sens.
+  const topObjectRanks = useMemo(() => {
+    const dimension = FAVORITE_DIMENSIONS[favoriteTab]
+    let rank = 0
+    let previousValue: number | null = null
+    return topObjects.map((object, index) => {
+      if (previousValue === null || object[dimension] !== previousValue) rank = index + 1
+      previousValue = object[dimension]
+      return rank
+    })
+  }, [topObjects, favoriteTab])
+  const categoryBreakdown = useMemo(() => getCategoryBreakdown(observedAllTime), [observedAllTime])
   const categoryRadarData = useMemo(
     () => CATEGORY_ORDER.map((category) => ({
       label: t(`tools/journal/sessions/add:observedObjects.categories.${category}`, { defaultValue: category }),
@@ -118,23 +138,24 @@ const Statistics = () => {
             />
           </View>
 
-          <View style={styles.statsRow}>
-            <ValueCard reverse square title={t("stats.sessions")} value={periodSessions.length.toString()} />
-            <ValueCard
-              reverse square title={t("stats.totalHours")} value={formatCompactDuration(totalMinutes)}
-              containerStyle={{ backgroundColor: app_colors.accent.light }}
-            />
-            <ValueCard
-              reverse square title={t("stats.hoursPerSession")}
-              value={formatCompactDuration(periodSessions.length > 0 ? totalMinutes / periodSessions.length : 0)}
-              containerStyle={{ backgroundColor: app_colors.yellow.light }}
-            />
-          </View>
 
           <View style={styles.section}>
-            <SectionHeader title={t("monthly.title")} />
+            <SectionHeader title={t("sessions.title")} />
+            <View style={styles.statsRow}>
+              <ValueCard reverse square title={t("stats.sessions")} value={periodSessions.length.toString()} />
+              <ValueCard
+                reverse square title={t("stats.totalHours")} value={formatCompactDuration(totalMinutes)}
+                containerStyle={{ backgroundColor: app_colors.accent.light }}
+              />
+              <ValueCard
+                reverse square title={t("stats.hoursPerSession")}
+                value={formatCompactDuration(periodSessions.length > 0 ? totalMinutes / periodSessions.length : 0)}
+                containerStyle={{ backgroundColor: app_colors.yellow.light }}
+              />
+            </View>
             <View style={styles.barChartCard}>
               <BarChart
+                title={t("sessions.monthlyChart.title")}
                 data={monthCounts.map((count, monthIndex) => ({
                   label: monthLetter(monthIndex),
                   value: count,
@@ -143,37 +164,16 @@ const Statistics = () => {
               />
               <Text style={styles.barChartCard.caption}>
                 {mostActiveMonths
-                  ? t("monthly.mostActive", { count: mostActiveMonths.count, months: joinWithAnd(mostActiveMonths.monthIndices.map(monthName), t("monthly.and")) })
-                  : t("monthly.none")}
+                  ? t("sessions.monthlyChart.mostActive", { count: mostActiveMonths.count, months: joinWithAnd(mostActiveMonths.monthIndices.map(monthName), t("sessions.monthlyChart.and")) })
+                  : t("sessions.monthlyChart.none")}
               </Text>
             </View>
-          </View>
 
-          <View style={styles.section}>
-            <SectionHeader title={t("objectsMonthly.title")} />
-            <View style={styles.barChartCard}>
-              <BarChart
-                data={objectMonthCounts.map((count, monthIndex) => ({
-                  label: monthLetter(monthIndex),
-                  value: count,
-                  highlighted: mostActiveObjectMonths?.monthIndices.includes(monthIndex) ?? false,
-                }))}
-              />
-              <Text style={styles.barChartCard.caption}>
-                {mostActiveObjectMonths
-                  ? t("objectsMonthly.mostActive", { count: mostActiveObjectMonths.count, months: joinWithAnd(mostActiveObjectMonths.monthIndices.map(monthName), t("monthly.and")) })
-                  : t("objectsMonthly.none")}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <SectionHeader title={t("sky.title")} />
             <View style={styles.skyCard}>
               {(["seeing", "transparency", "darkness"] as const).map((grade) => (
                 <View key={grade}>
                   <View style={styles.skyCard.grade.header}>
-                    <Text style={styles.skyCard.grade.header.label}>{t(`sky.${grade}`)}</Text>
+                    <Text style={styles.skyCard.grade.header.label}>{t(`sessions.averageSkyChart.${grade}`)}</Text>
                     <Text style={styles.skyCard.grade.header.value}>
                       {grades[grade] != null ? formatLocaleNumber(grades[grade] as number, i18n.language, 1) : "--"}
                     </Text>
@@ -184,10 +184,113 @@ const Statistics = () => {
                 </View>
               ))}
             </View>
+            
           </View>
 
           <View style={styles.section}>
-            <SectionHeader title={t("places.title")} />
+            <SectionHeader title={t("objects.title")} />
+            <View style={styles.barChartCard}>
+              <BarChart
+                title={t("objects.monthlyChart.title")}
+                data={objectMonthCounts.map((count, monthIndex) => ({
+                  label: monthLetter(monthIndex),
+                  value: count,
+                  highlighted: mostActiveObjectMonths?.monthIndices.includes(monthIndex) ?? false,
+                }))}
+              />
+              <Text style={styles.barChartCard.caption}>
+                {mostActiveObjectMonths
+                  ? t("objects.monthlyChart.mostActive", { count: mostActiveObjectMonths.count, months: joinWithAnd(mostActiveObjectMonths.monthIndices.map(monthName), t("objects.monthlyChart.and")) })
+                  : t("objects.monthlyChart.none")}
+              </Text>
+            </View>
+
+            <View style={styles.objectsCard}>
+              <Text style={styles.objectsCard.label}>{t("objects.summaryCard.title")}</Text>
+              <View style={styles.objectsCard.stats}>
+                <View style={styles.objectsCard.stats.stat}>
+                  <Text style={styles.objectsCard.stats.stat.value}>{objectTotals.observed}</Text>
+                  <Text style={styles.objectsCard.stats.stat.caption}>{t("objects.summaryCard.observed")}</Text>
+                </View>
+                <View style={styles.objectsCard.stats.stat}>
+                  <Text style={styles.objectsCard.stats.stat.value}>{objectTotals.photographed}</Text>
+                  <Text style={styles.objectsCard.stats.stat.caption}>{t("objects.summaryCard.photographed")}</Text>
+                </View>
+                <View style={styles.objectsCard.stats.stat}>
+                  <Text style={styles.objectsCard.stats.stat.value}>{objectTotals.sketched}</Text>
+                  <Text style={styles.objectsCard.stats.stat.caption}>{t("objects.summaryCard.sketched")}</Text>
+                </View>
+              </View>
+
+              <TouchableOpacity style={styles.objectsCard.messier} onPress={() => router.push("/tools/journal/messier")}>
+                <View style={{ flex: 1 }}>
+                  <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                    <Text style={styles.objectsCard.messier.title}>{t("objects.summaryCard.messierCatalog")}</Text>
+                    <Text style={styles.objectsCard.messier.count}>{messierObservedCount} / 110</Text>
+                  </View>
+                  <View style={styles.objectsCard.messier.bar}>
+                    <View style={[styles.objectsCard.messier.bar.fill, { width: `${(messierObservedCount / 110) * 100}%` }]} />
+                  </View>
+                </View>
+                <ChevronRight size={18} color={app_colors.white} style={{ marginLeft: 10 }} />
+              </TouchableOpacity>
+            </View>
+          </View>
+          
+          <View style={styles.section}>
+            <SectionHeader title={t("favorites.title")} />
+            <View style={styles.favoritesTabs}>
+              <TabSwitch
+                activeTab={favoriteTab}
+                onTabPress={setFavoriteTab}
+                tabs={FAVORITE_DIMENSIONS.map((dimension) => ({ text: t(`favorites.tabs.${FAVORITE_TAB_LABEL_KEYS[dimension]}`) }))}
+              />
+            </View>
+            {topObjects.length === 0 ? (
+              <Text style={styles.emptyText}>{t("favorites.empty")}</Text>
+            ) : (
+              <View style={styles.rankList}>
+                {topObjects.map((object, index) => (
+                  <View key={object.id} style={styles.rankRow}>
+                    <View style={styles.rankRow.rank}>
+                      <Text style={styles.rankRow.rank.text}>{topObjectRanks[index]}</Text>
+                    </View>
+                    <View style={styles.rankRow.texts}>
+                      <Text style={styles.rankRow.texts.title} numberOfLines={1}>
+                        {object.primary === object.name ? object.name : `${object.primary} · ${object.name}`}
+                      </Text>
+                      <Text style={styles.rankRow.texts.subtitle}>
+                        {t(`tools/journal/sessions/add:observedObjects.categories.${object.category}`, { defaultValue: object.category })}
+                      </Text>
+                    </View>
+                    <View style={styles.rankRow.badge}>
+                      <Text style={styles.rankRow.badge.text}>× {object[FAVORITE_DIMENSIONS[favoriteTab]]}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            <View style={styles.radarCard}>
+              <RadarChart data={categoryRadarData} />
+            </View>
+            <View style={styles.categoryGrid}>
+              {categoryBreakdown.map((category) => (
+                <View key={category.category} style={styles.categoryGrid.tile}>
+                  <Text style={styles.categoryGrid.tile.value}>{category.distinctCount}</Text>
+                  <Text style={styles.categoryGrid.tile.label}>
+                    {t(`tools/journal/sessions/add:observedObjects.categories.${category.category}`, { defaultValue: category.category })}
+                  </Text>
+                  <Text style={styles.categoryGrid.tile.caption}>{t("categories.observations", { count: category.totalObservations })}</Text>
+                </View>
+              ))}
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeader title={t("places.title")} button={{
+              label: t("places.add"), onPress: () => router.push("/settings/observatories/addNewObservatory"), icon: Plus
+            }} />
             {locations.length === 0 ? (
               <Text style={styles.emptyText}>{t("places.none")}</Text>
             ) : (
@@ -214,7 +317,9 @@ const Statistics = () => {
           </View>
 
           <View style={styles.section}>
-            <SectionHeader title={t("setups.title")} />
+            <SectionHeader title={t("setups.title")} button={{
+              label: t("setups.add"), onPress: () => router.push("/tools/journal/gear"), icon: Plus
+            }} />
             {setups.length === 0 ? (
               <Text style={styles.emptyText}>{t("setups.none")}</Text>
             ) : (
@@ -250,92 +355,6 @@ const Statistics = () => {
                   </View>
                 )
               })}
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <View style={styles.objectsCard}>
-              <Text style={styles.objectsCard.label}>{t("objects.title")}</Text>
-              <View style={styles.objectsCard.stats}>
-                <View style={styles.objectsCard.stats.stat}>
-                  <Text style={styles.objectsCard.stats.stat.value}>{objectTotals.observed}</Text>
-                  <Text style={styles.objectsCard.stats.stat.caption}>{t("objects.observed")}</Text>
-                </View>
-                <View style={styles.objectsCard.stats.stat}>
-                  <Text style={styles.objectsCard.stats.stat.value}>{objectTotals.photographed}</Text>
-                  <Text style={styles.objectsCard.stats.stat.caption}>{t("objects.photographed")}</Text>
-                </View>
-                <View style={styles.objectsCard.stats.stat}>
-                  <Text style={styles.objectsCard.stats.stat.value}>{objectTotals.sketched}</Text>
-                  <Text style={styles.objectsCard.stats.stat.caption}>{t("objects.sketched")}</Text>
-                </View>
-              </View>
-
-              <TouchableOpacity style={styles.objectsCard.messier} onPress={() => router.push("/tools/journal/messier")}>
-                <View style={{ flex: 1 }}>
-                  <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                    <Text style={styles.objectsCard.messier.title}>{t("objects.messierCatalog")}</Text>
-                    <Text style={styles.objectsCard.messier.count}>{messierObservedCount} / 110</Text>
-                  </View>
-                  <View style={styles.objectsCard.messier.bar}>
-                    <View style={[styles.objectsCard.messier.bar.fill, { width: `${(messierObservedCount / 110) * 100}%` }]} />
-                  </View>
-                </View>
-                <ChevronRight size={18} color={app_colors.white} style={{ marginLeft: 10 }} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          <View style={styles.section}>
-            <SectionHeader title={t("favorites.title")} />
-            <View style={styles.favoritesTabs}>
-              <TabSwitch
-                activeTab={favoriteTab}
-                onTabPress={setFavoriteTab}
-                tabs={FAVORITE_DIMENSIONS.map((dimension) => ({ text: t(`favorites.tabs.${FAVORITE_TAB_LABEL_KEYS[dimension]}`) }))}
-              />
-            </View>
-            {topObjects.length === 0 ? (
-              <Text style={styles.emptyText}>{t("favorites.empty")}</Text>
-            ) : (
-              <View style={styles.rankList}>
-                {topObjects.map((object, index) => (
-                  <View key={object.id} style={styles.rankRow}>
-                    <View style={styles.rankRow.rank}>
-                      <Text style={styles.rankRow.rank.text}>{index + 1}</Text>
-                    </View>
-                    <View style={styles.rankRow.texts}>
-                      <Text style={styles.rankRow.texts.title} numberOfLines={1}>
-                        {object.primary === object.name ? object.name : `${object.primary} · ${object.name}`}
-                      </Text>
-                      <Text style={styles.rankRow.texts.subtitle}>
-                        {t(`tools/journal/sessions/add:observedObjects.categories.${object.category}`, { defaultValue: object.category })}
-                      </Text>
-                    </View>
-                    <View style={styles.rankRow.badge}>
-                      <Text style={styles.rankRow.badge.text}>× {object[FAVORITE_DIMENSIONS[favoriteTab]]}</Text>
-                    </View>
-                  </View>
-                ))}
-              </View>
-            )}
-          </View>
-
-          <View style={styles.section}>
-            <SectionHeader title={t("categories.title")} />
-            <View style={styles.radarCard}>
-              <RadarChart data={categoryRadarData} />
-            </View>
-            <View style={styles.categoryGrid}>
-              {categoryBreakdown.map((category) => (
-                <View key={category.category} style={styles.categoryGrid.tile}>
-                  <Text style={styles.categoryGrid.tile.value}>{category.distinctCount}</Text>
-                  <Text style={styles.categoryGrid.tile.label}>
-                    {t(`tools/journal/sessions/add:observedObjects.categories.${category.category}`, { defaultValue: category.category })}
-                  </Text>
-                  <Text style={styles.categoryGrid.tile.caption}>{t("categories.observations", { count: category.totalObservations })}</Text>
-                </View>
-              ))}
             </View>
           </View>
         </View>

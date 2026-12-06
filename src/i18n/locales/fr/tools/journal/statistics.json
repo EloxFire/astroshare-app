@@ -8,53 +8,60 @@
     "totalHours": "au total",
     "hoursPerSession": "par session"
   },
-  "monthly": {
-    "title": "Sessions par mois",
-    "mostActive_one": "Mois le plus actif : {{months}}, {{count}} session.",
-    "mostActive_other": "Mois les plus actifs : {{months}}, {{count}} sessions chacun.",
-    "none": "Aucune session sur cette période.",
-    "and": "et"
+  "sessions": {
+    "title": "Vos sessions",
+    "monthlyChart": {
+      "title": "Sessions par mois",
+      "mostActive_one": "Session la plus active : {{dates}}, {{count}} observation.",
+      "mostActive_other": "Sessions les plus actives : {{dates}}, {{count}} observations chacune.",
+      "none": "Aucune session sur cette période.",
+      "and": "et"
+    },
+    "averageSkyChart": {
+      "seeing": "Seeing moyen",
+      "transparency": "Transparence moyenne",
+      "darkness": "Noirceur moyenne"
+    }
   },
-  "objectsMonthly": {
-    "title": "Objets observés par mois",
-    "mostActive_one": "Mois le plus riche : {{months}}, {{count}} objet.",
-    "mostActive_other": "Mois les plus riches : {{months}}, {{count}} objets chacun.",
-    "none": "Aucun objet observé sur cette période."
-  },
-  "sky": {
-    "title": "Le ciel en moyenne",
-    "seeing": "Seeing",
-    "transparency": "Transparence",
-    "darkness": "Noirceur",
-    "none": "Pas encore de note enregistrée."
+  "objects": {
+    "title": "Objets du ciel",
+    "monthlyChart": {
+      "title": "Objets observés par mois",
+      "mostActive_one": "Mois le plus riche : {{months}}, {{count}} objet.",
+      "mostActive_other": "Mois les plus riches : {{months}}, {{count}} objets chacun.",
+      "none": "Aucun objet observé sur cette période.",
+      "and": "et"
+    },
+    "summaryCard": {
+      "title": "Résumé global",
+      "observed": "Observés",
+      "photographed": "En photo",
+      "sketched": "Dessinés",
+      "messierCatalog": "Catalogue Messier"
+    }
   },
   "places": {
-    "title": "Vos lieux",
+    "title": "Vos lieux favoris",
     "averageSky": "ciel moyen {{grade}}",
-    "none": "Aucun lieu enregistré sur cette période."
+    "none": "Aucun lieu enregistré sur cette période.",
+    "add": "Ajouter un lieu"
   },
   "setups": {
-    "title": "Vos setups",
+    "title": "Votre matériel",
     "sessions_one": "{{count}} session",
     "sessions_other": "{{count}} sessions",
-    "none": "Aucun setup utilisé sur cette période."
+    "none": "Aucun setup utilisé sur cette période.",
+    "add": "Ajouter un setup"
   },
   "events": {
-    "title": "Pendant vos sessions",
+    "title": "Activités de vos sessions",
     "photos": "Photos",
     "drawings": "Dessins",
-    "meteors": "Météores",
+    "meteors": "Pluie de météores",
     "comets": "Comètes",
     "occultations": "Occultations",
     "eclipses": "Éclipses",
     "transits": "Transits"
-  },
-  "objects": {
-    "title": "Vos objets",
-    "observed": "observés",
-    "photographed": "photographiés",
-    "sketched": "dessinés",
-    "messierCatalog": "Catalogue Messier"
   },
   "favorites": {
     "title": "Vos objets favoris",
