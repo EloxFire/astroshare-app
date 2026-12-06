@@ -63,6 +63,12 @@ export const screenHeaderStyles = {
     homeHeader: {
       flexDirection: "row" as const,
       justifyContent: "space-between" as const,
+      alignItems: "center" as const,
+
+      icons: {
+        flexDirection: "row" as const,
+        gap: 10,
+      }
     },
     
     titleContainer: {

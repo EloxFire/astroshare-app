@@ -398,7 +398,9 @@ const ObjectDetailsScreen = () => {
         <Button
           label={t("viewInFieldSimulator")}
           icon={Telescope}
-          onPress={() => router.push(`/tools/field-simulator?objectId=${object.id}`)}
+          // withAnchor : fiche objet (onglet "objects", masqué), sans ça la pile de l'onglet Outils
+          // n'aurait que "field-simulator", sans son "index" dessous.
+          onPress={() => router.push(`/tools/field-simulator?objectId=${object.id}`, { withAnchor: true })}
           style={{ flex: 1 }}
         />
       </View>

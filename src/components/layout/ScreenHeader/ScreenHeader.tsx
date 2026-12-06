@@ -3,7 +3,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { Image, ImageSourcePropType, Text, TouchableOpacity, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronLeft, UserCircle } from "lucide-react-native";
+import { ChevronLeft, Heart, UserCircle } from "lucide-react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { app_colors } from "../../../helpers/variables";
 import { easedGradientStops } from "../../../helpers/gradients";
@@ -72,6 +72,13 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
     }
   }
 
+  const handleFavoritesPress = () => {
+    // withAnchor : on arrive ici depuis n'importe quel onglet, souvent sans jamais avoir visité
+    // l'onglet Outils — sans ça, sa pile ne contiendrait que "favorites", sans son "index" en
+    // dessous (retour/changement d'onglet cassés, voir unstable_settings dans app/tools/_layout.tsx).
+    router.push("/tools/journal/favorites", { withAnchor: true });
+  }
+
   return (
       <SafeAreaView style={[screenHeaderStyles.container, !main && screenHeaderStyles.container.light, withImage && screenHeaderStyles.container.withImage, noBackground && screenHeaderStyles.container.noBackground, backgroundColor !== undefined && { backgroundColor }]}>
         {
@@ -101,11 +108,17 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
         {
           isHomeScreen && (
             <View style={screenHeaderStyles.container.homeHeader}>
-              <AstroshareFullLogo width={120} height={30} />
+              <AstroshareFullLogo width={120} height={40} />
               
-              <TouchableOpacity onPress={() => handleProfilePress()}>
-                <UserCircle color={app_colors.white} size={24} />
-              </TouchableOpacity>
+              <View style={screenHeaderStyles.container.homeHeader.icons}>
+                <TouchableOpacity onPress={() => handleFavoritesPress()}>
+                  <Heart color={app_colors.white} fill={app_colors.white} size={24} />
+                </TouchableOpacity>
+
+                <TouchableOpacity onPress={() => handleProfilePress()}>
+                  <UserCircle color={app_colors.white} size={24} />
+                </TouchableOpacity>
+              </View>
             </View>
           )
         }

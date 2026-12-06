@@ -127,7 +127,9 @@ const SessionDetails = () => {
               button={observatoryStillExists ? {
                 label: t("venue.seeObservatory"),
                 icon: MapPin,
-                onPress: () => router.push(`/settings/observatories/${session.observatoryId}`),
+                // withAnchor : depuis l'onglet Outils (journal), sans ça la pile de l'onglet
+                // Settings n'aurait que cet observatoire, sans son "index" dessous.
+                onPress: () => router.push(`/settings/observatories/${session.observatoryId}`, { withAnchor: true }),
               } : undefined}
             />
 

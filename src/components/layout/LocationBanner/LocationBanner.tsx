@@ -32,7 +32,9 @@ const LocationBanner = ({ message }: LocationBannerProps) => {
     <View style={locationBannerStyles.banner}>
       <MapPin size={14} color={app_colors.primary.main} />
       <Text style={locationBannerStyles.text}>{message ?? defaultMessage}</Text>
-      <TouchableOpacity onPress={() => router.push("/settings/observatories")}>
+      {/* withAnchor : ce bandeau apparaît sur des écrans d'autres onglets (tools, search...) — sans
+          ça, la pile de l'onglet Settings n'aurait que "observatories", sans son "index" dessous. */}
+      <TouchableOpacity onPress={() => router.push("/settings/observatories", { withAnchor: true })}>
         <Text style={locationBannerStyles.link}>{t("screen.changeLocation")}</Text>
       </TouchableOpacity>
     </View>

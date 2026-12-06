@@ -26,7 +26,9 @@ export default function ToolButton({ tool, width }: ToolButtonProps) {
 
   const handlePress = () => {
     if (route) {
-      router.push(tool.route);
+      // withAnchor : tool.route peut pointer vers un autre onglet (ex: "planetarium" -> /explore)
+      // jamais visité — sans ça, sa pile n'aurait que l'écran ciblé, sans son "index".
+      router.push(tool.route, { withAnchor: true });
     } else {
       console.log(`Tool button pressed: ${toolname}`);
     }

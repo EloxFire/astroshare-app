@@ -352,12 +352,14 @@ const AddSession = () => {
               onTabPress={(tab) => setSelectedVenueType(tab === 0 ? "observatory" : "gps")}
             />
 
-            {/* TODO : Probleme de GoBack lorsque on navige vers le lien d'ajout ici */}
             {
               userObservatories.length === 0 && selectedVenueType === "observatory" && (
                 <View style={addSessionStyles.venueSection.noObservatories}>
                   <Text style={addSessionStyles.venueSection.noObservatories.text}>{t("venue.noObservatories")}</Text>
-                  <TouchableOpacity style={addSessionStyles.venueSection.noObservatories.button} onPress={() => router.push("/settings/observatories/addNewObservatory")}>
+                  {/* withAnchor : depuis l'onglet Outils (journal), sans ça la pile de l'onglet
+                      Settings n'aurait que "addNewObservatory", sans son "index" dessous — c'était
+                      la cause du problème de retour (GoBack) signalé ci-dessus. */}
+                  <TouchableOpacity style={addSessionStyles.venueSection.noObservatories.button} onPress={() => router.push("/settings/observatories/addNewObservatory", { withAnchor: true })}>
                     <Plus size={20} color={app_colors.white} />
                     <Text style={addSessionStyles.venueSection.noObservatories.button.text}>{t("venue.addObservatory")}</Text>
                   </TouchableOpacity>

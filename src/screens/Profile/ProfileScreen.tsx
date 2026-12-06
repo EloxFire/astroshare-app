@@ -19,6 +19,7 @@ import IconButtonCard from "../../components/cards/IconButtonCard/IconButtonCard
 import LockedFeatureCard from "../../components/cards/LockedFeatureCard/LockedFeatureCard";
 import Button from "../../components/buttons/Button/Button";
 import { isProUser } from "../../helpers/auth/subscription";
+import SectionHeader from "../../components/layout/SectionHeader/SectionHeader";
 
 
 const ChangePasswordButton = ({ t }: { t: any }) => {
@@ -114,8 +115,8 @@ export const ProfileScreen = () => {
             }
           </View>
 
-          <View style={{display: "flex", flexDirection: "column", gap: 5}}>
-            <Text style={globalStyles.categoryTitle}>{t('infos.title')}</Text>
+          <View style={{display: "flex", flexDirection: "column", gap: 10, marginVertical: 20}}>
+            <SectionHeader title={t('infos.title')} />
 
             <ListCard
               items={[
@@ -143,8 +144,8 @@ export const ProfileScreen = () => {
             />
           </View>
 
-          <View style={{display: "flex", flexDirection: "column", gap: 5}}>
-            <Text style={globalStyles.categoryTitle}>{t('infos.timestamps.title')}</Text>
+          <View style={{display: "flex", flexDirection: "column", gap: 10, marginBottom: 20}}>
+            <SectionHeader title={t('infos.timestamps.title')} />
             <ListCard
               items={[
                 {
@@ -159,8 +160,8 @@ export const ProfileScreen = () => {
             />
           </View>
 
-          <View style={{display: "flex", flexDirection: "column", gap: 5}}>
-            <Text style={globalStyles.categoryTitle}>{t('infos.subscription.title')}</Text>
+          <View style={{display: "flex", flexDirection: "column", gap: 10, marginBottom: 20}}>
+            <SectionHeader title={t('infos.subscription.title')} />
 
             {subscribedUser && authUser.subscription ? (
               <ListCard
@@ -204,14 +205,19 @@ export const ProfileScreen = () => {
             icon={Notebook}
             title={t('journal.title')}
             subtitle={t('journal.description')}
-            onPress={() => router.push('/tools/journal')}
+            // withAnchor : depuis l'onglet Profil, sans ça la pile de l'onglet Outils n'aurait que
+            // "journal", sans son "index" dessous.
+            onPress={() => router.push('/tools/journal', { withAnchor: true })}
           />
 
           <IconButtonCard
             icon={Telescope}
             title={t('observations.title')}
             subtitle={t('observations.description')}
-            onPress={() => router.push('/tools/observations')}
+            // Route corrigée : "/tools/observations" n'existe pas, le bon écran est sous
+            // tools/journal/observations. withAnchor pour la même raison que le bouton Journal
+            // ci-dessus.
+            onPress={() => router.push('/tools/journal/observations', { withAnchor: true })}
           />
 
           {/* TODO : Link to new form screen to update account infos */}

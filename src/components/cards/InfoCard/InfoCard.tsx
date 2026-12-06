@@ -28,7 +28,9 @@ const InfoCard = ({ title, description, icon: Icon, link, internalLink, addition
     } else if (internalLink) {
       // push (pas replace) : la carte mène vers un contenu lié, pas vers une destination qui
       // remplace l'écran courant — le bouton retour doit pouvoir y revenir.
-      router.push(internalLink);
+      // withAnchor : internalLink est fourni par chaque appelant et peut pointer vers un autre
+      // onglet jamais visité — sans ça, sa pile n'aurait que l'écran ciblé, sans son "index".
+      router.push(internalLink, { withAnchor: true });
     }
   }
 

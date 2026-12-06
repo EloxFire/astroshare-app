@@ -131,7 +131,9 @@ const MoonSearchCard = ({ object }: MoonSearchCardProps) => {
       <View style={moonSearchCardStyles.actionsRow}>
         <TouchableOpacity
           style={[moonSearchCardStyles.actionsRow.button, moonSearchCardStyles.actionsRow.button.primary]}
-          onPress={() => router.push("/tools/moon-calendar")}
+          // withAnchor : carte affichée sur l'onglet Search, sans ça la pile de l'onglet Outils
+          // n'aurait que "moon-calendar", sans son "index" dessous.
+          onPress={() => router.push("/tools/moon-calendar", { withAnchor: true })}
         >
           <Text style={[moonSearchCardStyles.actionsRow.button.text, moonSearchCardStyles.actionsRow.button.primaryText]}>
             {t("moon.openCalendar")}
@@ -139,7 +141,7 @@ const MoonSearchCard = ({ object }: MoonSearchCardProps) => {
         </TouchableOpacity>
         <TouchableOpacity
           style={[moonSearchCardStyles.actionsRow.button, moonSearchCardStyles.actionsRow.button.secondary]}
-          onPress={() => router.push("/tools/3d-viewer/models/moon")}
+          onPress={() => router.push("/tools/3d-viewer/models/moon", { withAnchor: true })}
         >
           <Text style={[moonSearchCardStyles.actionsRow.button.text, moonSearchCardStyles.actionsRow.button.secondaryText]}>
             {t("moon.open3D")}
