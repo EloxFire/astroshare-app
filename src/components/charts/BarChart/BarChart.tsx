@@ -9,6 +9,7 @@ export interface BarChartDatum {
 }
 
 interface BarChartProps {
+  title: string;
   data: BarChartDatum[];
   height?: number;
 }
@@ -18,27 +19,34 @@ const MIN_VISIBLE_BAR_HEIGHT = 6; // valeur > 0 mais très petite devant le max 
 
 // Graphique en barres générique : une barre par entrée de `data`, hauteur proportionnelle à la plus
 // grande valeur du lot. En `View` simples (pas de SVG), cohérent avec le reste de l'app.
-const BarChart = ({ data, height = 90 }: BarChartProps) => {
+const BarChart = ({ data, height = 90, title }: BarChartProps) => {
   const maxValue = Math.max(...data.map((datum) => datum.value), 0);
 
   return (
-    <View style={[styles.bars, { height }]}>
-      {data.map((datum, index) => (
-        <View key={index} style={styles.column}>
-          <View
-            style={[
-              styles.column.bar,
-              datum.highlighted && styles.column.bar.highlighted,
-              {
-                height: maxValue > 0
-                  ? Math.max((datum.value / maxValue) * height, datum.value > 0 ? MIN_VISIBLE_BAR_HEIGHT : MIN_BAR_HEIGHT)
-                  : MIN_BAR_HEIGHT,
-              },
-            ]}
-          />
-          <Text style={styles.column.label}>{datum.label}</Text>
-        </View>
-      ))}
+    <View style={styles.chart}>
+      <Text style={styles.title}>{title}</Text>
+      <View style={[styles.bars, { height }]}>
+        {data.map((datum, index) => (
+          <View key={index} style={styles.column}>
+            <View
+              style={[
+                styles.column.bar,
+                datum.highlighted && styles.column.bar.highlighted,
+                {
+                  height: maxValue > 0
+                    ? Math.max((datum.value / maxValue) * height, datum.value > 0 ? MIN_VISIBLE_BAR_HEIGHT : MIN_BAR_HEIGHT)
+                    : MIN_BAR_HEIGHT,
+                },
+              ]}
+            />
+          </View>
+        ))}
+      </View>
+      <View style={styles.labels}>
+        {data.map((datum, index) => (
+          <Text key={index} style={styles.labels.label}>{datum.label}</Text>
+        ))}
+      </View>
     </View>
   );
 };
