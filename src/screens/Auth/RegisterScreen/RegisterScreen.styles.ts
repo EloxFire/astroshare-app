@@ -36,6 +36,14 @@ export const registerScreenStyles = {
 
     },
 
+    errorText: {
+      color: app_colors.red.main,
+      fontSize: 12,
+      fontFamily: "DMMonoMedium",
+      textAlign: "center" as const,
+      marginTop: 4,
+    },
+
     termsRow: {
       display: "flex" as const,
       flexDirection: "row" as const,

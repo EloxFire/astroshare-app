@@ -13,5 +13,12 @@
   "forgotPassword": "Mot de passe oublié ?",
   "submitButton": "Se connecter",
   "noAccount": "Pas encore de compte ?",
-  "registerLink": "S'inscrire"
+  "registerLink": "S'inscrire",
+  "errors": {
+    "emptyFields": "Renseigne ton email et ton mot de passe.",
+    "invalidCredentials": "Email ou mot de passe incorrect.",
+    "tooManyRequests": "Trop de tentatives. Réessaie dans quelques minutes.",
+    "network": "Pas de connexion. Vérifie ton réseau et réessaie.",
+    "generic": "Une erreur est survenue. Réessaie."
+  }
 }

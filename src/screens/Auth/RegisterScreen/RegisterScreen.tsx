@@ -10,31 +10,44 @@ import { Trans, useTranslation } from "react-i18next"
 import { PasswordRequirementsChecklist } from "../../../components/inputs/PasswordRequirementsChecklist/PasswordRequirementsChecklist"
 import Checkbox from "../../../components/inputs/Checkbox/Checkbox"
 import Button from "../../../components/buttons/Button/Button"
+import { useAuth } from "../../../context/AuthContext"
+import { getRegisterErrorKey } from "../../../helpers/auth/authErrors"
 
 const RegisterScreen = () => {
+  const { registerUser, authLoading } = useAuth();
   const { t } = useTranslation("auth/register");
 
+  // Saisi mais non envoyé à l'API : /auth/register ne prend que email/password (voir AuthContext,
+  // registerUser) — pas de champ username côté serveur pour l'instant.
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     StatusBar.setStyle("dark")
   }, [])
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if(username.trim() === "" || email.trim() === "" || password.trim() === "") {
-      // TODO: Show error message for empty fields
+      setErrorMessage(t("errors.emptyFields"));
       return;
     }
 
     if(!acceptedTerms) {
-      // TODO: Show error message for not accepting terms
+      setErrorMessage(t("errors.termsRequired"));
       return;
     }
 
-    // TODO: Implement registration logic here (e.g., send a request to the backend)
+    setErrorMessage(null);
+    try {
+      await registerUser(email, password);
+      router.push("/");
+    } catch (error) {
+      console.error("[RegisterScreen] Error during registration:", error);
+      setErrorMessage(t(`errors.${getRegisterErrorKey(error)}`));
+    }
   }
 
   return (
@@ -58,7 +71,7 @@ const RegisterScreen = () => {
           label={t("form.username.label")}
           placeholder={t("form.username.placeholder")}
           value={username}
-          onChangeText={setUsername}
+          onChangeText={(text) => { setUsername(text); setErrorMessage(null); }}
           action={() => console.log("Username submitted")}
           additionnalInputStyles={{paddingVertical: 5}}
         />
@@ -67,7 +80,7 @@ const RegisterScreen = () => {
           label={t("form.email.label")}
           placeholder={t("form.email.placeholder")}
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(text) => { setEmail(text); setErrorMessage(null); }}
           action={() => console.log("Email submitted")}
           additionnalInputStyles={{paddingVertical: 5}}
         />
@@ -76,7 +89,7 @@ const RegisterScreen = () => {
           label={t("form.password.label")}
           placeholder={t("form.password.placeholder")}
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(text) => { setPassword(text); setErrorMessage(null); }}
           action={() => console.log("Password submitted")}
           additionnalInputStyles={{paddingVertical: 5}}
           password
@@ -91,6 +104,8 @@ const RegisterScreen = () => {
             { label: t("form.password.requirements.digit"), test: (value) => /[0-9]/.test(value) },
           ]}
         />
+
+        {errorMessage && <Text style={registerScreenStyles.screen.errorText}>{errorMessage}</Text>}
       </View>
 
       <View style={registerScreenStyles.screen.termsRow}>
@@ -103,7 +118,7 @@ const RegisterScreen = () => {
         </Text>
       </View>
 
-      <Button label={t("submitButton")} disabled={!acceptedTerms} style={{ marginTop: 20 }} />
+      <Button label={t("submitButton")} onPress={handleSubmit} disabled={!acceptedTerms} loading={authLoading} style={{ marginTop: 20 }} />
 
       <View style={registerScreenStyles.screen.bottomContainer}>
         <Text style={registerScreenStyles.screen.bottomContainer.noAccountText}>

@@ -40,6 +40,14 @@ export const loginScreenStyles = {
 
     },
 
+    errorText: {
+      color: app_colors.red.light,
+      fontSize: 12,
+      fontFamily: "DMMonoMedium",
+      textAlign: "center" as const,
+      marginTop: 4,
+    },
+
     forgotText: {
       color: app_colors.accent.light,
       fontSize: 12,

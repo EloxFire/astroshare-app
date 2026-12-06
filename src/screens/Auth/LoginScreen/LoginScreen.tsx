@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next"
 import { ChevronLeft } from "lucide-react-native"
 import { useAuth } from "../../../context/AuthContext"
 import Button from "../../../components/buttons/Button/Button"
+import { getAuthErrorKey } from "../../../helpers/auth/authErrors"
 
 const LoginScreen = () => {
 
@@ -18,6 +19,7 @@ const LoginScreen = () => {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     StatusBar.setStyle("light")
@@ -25,15 +27,21 @@ const LoginScreen = () => {
 
   const handleSubmit = async () => {
     if(email.trim() === "" || password.trim() === "") {
-      // TODO: Show error message for empty fields
+      setErrorMessage(t("errors.emptyFields"));
       return;
     }
 
+    setErrorMessage(null);
     try {
       await loginUser(email, password);
       router.push("/");
     } catch (error) {
+      // loginUser (AuthContext) repropage désormais l'erreur Firebase au lieu de l'avaler en
+      // interne : avant ce fix, un mauvais mot de passe ne faisait jamais échouer ce `await`, donc
+      // `router.push("/")` s'exécutait quand même (redirection silencieuse vers l'accueil, erreur
+      // visible seulement dans les logs — voir le rapport de bug).
       console.error("[LoginScreen] Error during login:", error);
+      setErrorMessage(t(`errors.${getAuthErrorKey(error)}`));
     }
   }
 
@@ -64,7 +72,7 @@ const LoginScreen = () => {
           labelStyle={{ color: withOpacity(app_colors.white, 0.7) }}
           placeholder={t("form.email.placeholder")}
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(text) => { setEmail(text); setErrorMessage(null); }}
           action={() => console.log("Email submitted")}
           additionnalInputStyles={{paddingVertical: 5}}
         />
@@ -74,11 +82,13 @@ const LoginScreen = () => {
           labelStyle={{ color: withOpacity(app_colors.white, 0.7) }}
           placeholder={t("form.password.placeholder")}
           value={password}
-          onChangeText={setPassword}
+          onChangeText={(text) => { setPassword(text); setErrorMessage(null); }}
           action={() => console.log("Password submitted")}
           additionnalInputStyles={{paddingVertical: 5}}
           password
         />
+
+        {errorMessage && <Text style={loginScreenStyles.screen.errorText}>{errorMessage}</Text>}
       </View>
       <View>
         <TouchableOpacity onPress={() => router.push("/auth/forgot-password")} disabled={authLoading}>

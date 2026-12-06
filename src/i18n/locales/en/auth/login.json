@@ -13,5 +13,12 @@
   "forgotPassword": "Forgot your password?",
   "submitButton": "Log in",
   "noAccount": "Don't have an account yet?",
-  "registerLink": "Sign up"
+  "registerLink": "Sign up",
+  "errors": {
+    "emptyFields": "Enter your email and password.",
+    "invalidCredentials": "Incorrect email or password.",
+    "tooManyRequests": "Too many attempts. Try again in a few minutes.",
+    "network": "No connection. Check your network and try again.",
+    "generic": "Something went wrong. Please try again."
+  }
 }

@@ -26,5 +26,12 @@
   },
   "submitButton": "Créer mon compte",
   "hasAccount": "Vous avez déjà un compte ?",
-  "loginLink": "Se connecter"
+  "loginLink": "Se connecter",
+  "errors": {
+    "emptyFields": "Renseigne un nom d'utilisateur, un email et un mot de passe.",
+    "termsRequired": "Tu dois accepter les conditions d'utilisation pour continuer.",
+    "emailInUse": "Cet email est déjà utilisé.",
+    "invalidFields": "Email ou mot de passe invalide.",
+    "generic": "Une erreur est survenue. Réessaie."
+  }
 }

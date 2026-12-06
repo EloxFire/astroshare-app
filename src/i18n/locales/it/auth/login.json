@@ -13,5 +13,12 @@
   "forgotPassword": "Password dimenticata?",
   "submitButton": "Accedi",
   "noAccount": "Non hai ancora un account?",
-  "registerLink": "Iscriviti"
+  "registerLink": "Iscriviti",
+  "errors": {
+    "emptyFields": "Inserisci email e password.",
+    "invalidCredentials": "Email o password errati.",
+    "tooManyRequests": "Troppi tentativi. Riprova tra qualche minuto.",
+    "network": "Nessuna connessione. Controlla la rete e riprova.",
+    "generic": "Si è verificato un errore. Riprova."
+  }
 }

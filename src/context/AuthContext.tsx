@@ -92,12 +92,24 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
       });
 
       const data = await userToRegister.json();
+
+      if (!userToRegister.ok) {
+        // Le serveur répond déjà avec un message en français (`data.error`, ex: "Cet email est déjà
+        // utilisé.") mais aucun code exploitable pour une app traduite en 3 langues — on attache
+        // seulement le statut HTTP à l'erreur, voir getRegisterErrorKey (authErrors.ts) qui décide
+        // du message à afficher à partir de lui plutôt que de ce texte figé.
+        throw Object.assign(new Error(data.error ?? "Registration failed"), { status: userToRegister.status });
+      }
+
       console.log(`[AuthContext] User registered successfully: `, data);
 
       // We try to login the user directly after registration
       await loginUser(email, password);
     } catch (error) {
       console.error(`[AuthContext] Error registering user: `, error);
+      // Propagé à l'appelant (voir loginUser ci-dessous pour le raisonnement) : un register raté
+      // ne doit pas non plus se comporter comme un succès silencieux.
+      throw error;
     } finally {
       setAuthLoading(false);
     }
@@ -127,10 +139,14 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
       console.log(`[AuthContext] User logged in successfully: `, data);
     } catch (error) {
       console.error(`[AuthContext] Error logging in user: `, error);
+      // Repropagé à l'appelant (ex: LoginScreen) : avalé ici, l'erreur ne pouvait jamais arriver
+      // jusqu'à l'écran, qui enchaînait sur `router.push("/")` comme si la connexion avait réussi
+      // (cas vécu : mauvais mot de passe → redirection silencieuse vers l'accueil).
+      throw error;
     } finally {
       setAuthLoading(false);
     }
-    
+
   }
 
   const logoutUser = async () => {
