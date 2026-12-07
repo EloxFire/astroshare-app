@@ -2,6 +2,7 @@ import { createContext, ReactNode, useContext, useEffect, useState } from "react
 import { User } from "../types/auth/User";
 import { auth } from "../../firebaseConfig";
 import { onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword } from "@firebase/auth";
+import { loginRevenueCat, logoutRevenueCat } from "../helpers/revenuecat";
 
 const AuthContext = createContext<any | null>(null);
 
@@ -65,7 +66,9 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
         const data = await response.json();
         setAuthUser(data.user);
 
-        // TODO : Login et init revenuecat
+        // Associe l'utilisateur RevenueCat anonyme au compte Astroshare (uid Firebase), pour que
+        // ses achats/entitlements suivent le compte plutôt que l'appareil.
+        await loginRevenueCat(firebaseUser.uid);
       } catch (error) {
         console.error(`[AuthContext] onAuthStateChanged: error fetching user data`, error);
         setAuthUser(null);
@@ -149,12 +152,38 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
 
   }
 
+  // Re-tire le user Astroshare depuis l'API (même endpoint /auth/login que onAuthStateChanged,
+  // qui calcule le rôle unifié Stripe + RevenueCat) — à appeler après un achat ou une restauration
+  // RevenueCat réussie pour que `authUser.role` reflète l'entitlement PRO tout juste activé, sans
+  // attendre le prochain cycle onAuthStateChanged.
+  const refreshAuthUser = async () => {
+    if (!auth.currentUser || auth.currentUser.isAnonymous) return;
+
+    try {
+      const accessToken = await auth.currentUser.getIdToken();
+      const response = await fetch(`${process.env.EXPO_PUBLIC_ASTROSHARE_API_URL}/auth/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${accessToken}`
+        }
+      });
+
+      const data = await response.json();
+      setAuthUser(data.user);
+    } catch (error) {
+      console.error(`[AuthContext] Error refreshing user data: `, error);
+    }
+  }
+
   const logoutUser = async () => {
     try {
       setAuthLoading(true);
       await auth.signOut();
       setAuthUser(null);
-      // TODO : Logout revenuecat
+      // Réassocie l'appareil à un utilisateur RevenueCat anonyme : un autre compte connecté
+      // ensuite sur ce même appareil ne doit jamais voir les achats du précédent.
+      await logoutRevenueCat();
     } catch (error) {
       console.error(`[AuthContext] Error logging out user: `, error);
     } finally {
@@ -169,6 +198,7 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
     registerUser,
     loginUser,
     logoutUser,
+    refreshAuthUser,
   }
   return (
     <AuthContext.Provider value={value}>

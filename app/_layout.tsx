@@ -1,4 +1,5 @@
 import '../src/i18n';
+import { useEffect } from 'react';
 import { Tabs, useSegments } from 'expo-router';
 import { View } from 'react-native';
 import { House, Settings, Search, Telescope, LayoutGrid } from 'lucide-react-native';
@@ -10,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { LocationProvider } from '../src/context/LocationContext';
 import { WeatherDataProvider } from '../src/context/WeatherDataContext';
 import { AuthContextProvider } from '../src/context/AuthContext';
+import { configureRevenueCat } from '../src/helpers/revenuecat';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import dayjs from 'dayjs';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -21,6 +23,13 @@ export default function RootLayout() {
   const i18nReady = useI18nReady();
   const { t } = useTranslation();
   const segments = useSegments();
+
+  // Une seule fois par lancement de l'app, indépendamment de l'état d'authentification Firebase
+  // (RevenueCat gère son propre utilisateur anonyme tant qu'AuthContext ne l'a pas associé à un
+  // compte via loginRevenueCat) — voir src/context/AuthContext.tsx.
+  useEffect(() => {
+    configureRevenueCat();
+  }, []);
 
   if (!fontsLoaded || !i18nReady) {
     return null;
