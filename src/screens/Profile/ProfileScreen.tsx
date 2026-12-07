@@ -19,6 +19,7 @@ import IconButtonCard from "../../components/cards/IconButtonCard/IconButtonCard
 import LockedFeatureCard from "../../components/cards/LockedFeatureCard/LockedFeatureCard";
 import Button from "../../components/buttons/Button/Button";
 import { isProUser } from "../../helpers/auth/subscription";
+import { openStoreSubscriptionSettings } from "../../helpers/revenuecat/openStoreSubscriptionSettings";
 import SectionHeader from "../../components/layout/SectionHeader/SectionHeader";
 
 
@@ -181,10 +182,13 @@ export const ProfileScreen = () => {
                     title: t('infos.subscription.nextPayment'),
                     value: new Date(authUser.subscription.current_period_end).toLocaleDateString(),
                   }] : []),
-                  // Annuler n'a de sens que pour un abonnement encore actif.
-                  ...(authUser.subscription.status === 'active' ? [{
+                  // Annuler n'a de sens que pour un abonnement encore actif. Seuls les abonnements
+                  // RevenueCat (store) se gèrent depuis l'app, en ouvrant les réglages natifs du
+                  // store : un abonnement Stripe (web, anciens abonnés) n'a pas encore d'équivalent
+                  // ici, voir SubscriptionManagement/SubscriptionDetails sur la branche main.
+                  ...(authUser.subscription.status === 'active' && authUser.subscription.metadata?.source === 'revenuecat' ? [{
                     title: t('infos.subscription.cancelSubscription'),
-                    value: <Button label={t('infos.subscription.cancelSubscription')} variant="danger" onPress={() => { /* TODO : Annuler l'abonnement */ }} />,
+                    value: <Button label={t('infos.subscription.cancelSubscription')} variant="danger" onPress={() => openStoreSubscriptionSettings()} />,
                   }] : []),
                 ]}
               />
@@ -193,9 +197,7 @@ export const ProfileScreen = () => {
                 title={t('infos.subscription.locked.title')}
                 description={t('infos.subscription.locked.description')}
                 ctaLabel={t('infos.subscription.locked.cta')}
-                // Pas encore d'écran PRO/abonnement dans l'app (voir le TODO équivalent dans
-                // SatellitesScreen/SpaceWeatherScreen) : le bouton n'a pas encore de destination.
-                onPressCta={() => {}}
+                onPressCta={() => router.push('/tools/pro', { withAnchor: true })}
               />
             )}
           </View>

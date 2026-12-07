@@ -1,0 +1,70 @@
+{
+  "header": {
+    "compactTitle": "Astroshare PRO",
+    "badge": "Astroshare PRO",
+    "title": "Astronomy, made simple",
+    "subtitle": "Every tool, no limits.",
+    "restore": "Restore"
+  },
+  "plans": {
+    "monthly": { "name": "Monthly", "noCommitment": "no commitment", "period": "month" },
+    "annual": { "name": "Annual", "perMonth": "that's {{price}} / month", "period": "year" },
+    "lifetime": { "name": "Lifetime", "period": "one time" }
+  },
+  "discount": "-{{percent}}%",
+  "alreadySubscribed": {
+    "description": "Astroshare PRO is already active on this account.",
+    "cta": "Manage my subscription"
+  },
+  "cta": {
+    "subscribe": "Go PRO · {{plan}}",
+    "register": "Sign in to continue",
+    "footnote": "{{price}} / {{period}} · cancel anytime"
+  },
+  "offers": {
+    "loadError": "Couldn't load the offers. Check your connection and try again.",
+    "retry": "Retry",
+    "empty": "No offer available right now."
+  },
+  "errors": {
+    "noOffer": "No offer available right now, try again later.",
+    "purchaseFailed": "Something went wrong with the purchase.",
+    "restoreFailed": "No active purchase was found."
+  },
+  "success": {
+    "purchased": "Astroshare PRO is now active!",
+    "restored": "Purchases restored successfully!"
+  },
+  "included": {
+    "title": "Included with PRO",
+    "satellites": { "title": "Satellites by NORAD ID", "description": "Live position and passes over your location" },
+    "models3d": { "title": "Every 3D model", "description": "The full collection, to explore" },
+    "photoTools": { "title": "Photo tools", "description": "Exposure time, sampling, framing" }
+  },
+  "comparison": {
+    "title": "Free or PRO",
+    "columns": { "free": "Free", "pro": "PRO" },
+    "access": {
+      "free": { "free": "Yes", "pro": "Yes" },
+      "freemium": { "free": "Limited", "pro": "Unlimited" },
+      "premium": { "free": "—", "pro": "Yes" },
+      "partner": { "free": "—", "pro": "Yes" }
+    }
+  },
+  "faq": {
+    "title": "Questions",
+    "cancel": {
+      "question": "How do I cancel?",
+      "answer": "From your store's subscriptions (App Store or Google Play), anytime. PRO stays active until the end of the paid period."
+    },
+    "deviceChange": {
+      "question": "I changed phones",
+      "answer": "Sign in with the same Astroshare account on your new device: your PRO subscription is picked up automatically."
+    },
+    "familySharing": {
+      "question": "Family sharing?",
+      "answer": "Not yet: each PRO subscription is tied to a single Astroshare account for now."
+    }
+  },
+  "restorePurchases": "Restore purchases"
+}

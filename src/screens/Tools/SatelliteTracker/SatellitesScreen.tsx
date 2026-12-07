@@ -175,9 +175,7 @@ const SatellitesScreen = () => {
                 title={t("screen.locked.title")}
                 description={t("screen.locked.description")}
                 ctaLabel={t("screen.locked.cta")}
-                // Pas encore d'écran PRO/abonnement dans l'app (voir le TODO équivalent dans
-                // SpaceWeatherScreen) : le bouton n'a pas encore de destination.
-                onPressCta={() => {}}
+                onPressCta={() => router.push("/tools/pro", { withAnchor: true })}
               />
             ) : (
               <View style={satellitesScreenStyles.trackedList}>

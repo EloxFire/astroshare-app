@@ -1,0 +1,70 @@
+{
+  "header": {
+    "compactTitle": "Astroshare PRO",
+    "badge": "Astroshare PRO",
+    "title": "L'astronomia, semplice",
+    "subtitle": "Tutti gli strumenti, senza limiti.",
+    "restore": "Ripristina"
+  },
+  "plans": {
+    "monthly": { "name": "Mensile", "noCommitment": "senza impegno", "period": "mese" },
+    "annual": { "name": "Annuale", "perMonth": "ovvero {{price}} / mese", "period": "anno" },
+    "lifetime": { "name": "A vita", "period": "una volta" }
+  },
+  "discount": "-{{percent}}%",
+  "alreadySubscribed": {
+    "description": "Astroshare PRO è già attivo su questo account.",
+    "cta": "Gestisci il mio abbonamento"
+  },
+  "cta": {
+    "subscribe": "Passa a PRO · {{plan}}",
+    "register": "Accedi per continuare",
+    "footnote": "{{price}} / {{period}} · disdici quando vuoi"
+  },
+  "offers": {
+    "loadError": "Impossibile caricare le offerte. Controlla la connessione e riprova.",
+    "retry": "Riprova",
+    "empty": "Nessuna offerta disponibile al momento."
+  },
+  "errors": {
+    "noOffer": "Nessuna offerta disponibile al momento, riprova più tardi.",
+    "purchaseFailed": "Si è verificato un errore durante l'acquisto.",
+    "restoreFailed": "Nessun acquisto attivo trovato."
+  },
+  "success": {
+    "purchased": "Abbonamento Astroshare PRO attivato!",
+    "restored": "Acquisti ripristinati con successo!"
+  },
+  "included": {
+    "title": "Incluso in PRO",
+    "satellites": { "title": "Satelliti per ID NORAD", "description": "Posizione in diretta e passaggi sopra di te" },
+    "models3d": { "title": "Tutti i modelli 3D", "description": "La collezione completa, da esplorare" },
+    "photoTools": { "title": "Strumenti foto", "description": "Tempo di posa, campionamento, inquadratura" }
+  },
+  "comparison": {
+    "title": "Gratis o PRO",
+    "columns": { "free": "Gratis", "pro": "PRO" },
+    "access": {
+      "free": { "free": "Sì", "pro": "Sì" },
+      "freemium": { "free": "Limitato", "pro": "Illimitato" },
+      "premium": { "free": "—", "pro": "Sì" },
+      "partner": { "free": "—", "pro": "Sì" }
+    }
+  },
+  "faq": {
+    "title": "Domande",
+    "cancel": {
+      "question": "Come disdico?",
+      "answer": "Dagli abbonamenti del tuo store (App Store o Google Play), in qualsiasi momento. PRO resta attivo fino alla fine del periodo pagato."
+    },
+    "deviceChange": {
+      "question": "Ho cambiato telefono",
+      "answer": "Accedi con lo stesso account Astroshare sul nuovo dispositivo: il tuo abbonamento PRO viene riconosciuto automaticamente."
+    },
+    "familySharing": {
+      "question": "Condivisione familiare?",
+      "answer": "Non ancora: ogni abbonamento PRO è legato a un solo account Astroshare per il momento."
+    }
+  },
+  "restorePurchases": "Ripristina acquisti"
+}

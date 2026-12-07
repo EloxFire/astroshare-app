@@ -24,6 +24,7 @@ import conjunctions_fr from "./locales/fr/tools/conjunctions.json";
 import eclipses_fr from "./locales/fr/tools/eclipses.json";
 import astroGlossary_fr from "./locales/fr/tools/astroGlossary.json";
 import lightPollutionMap_fr from "./locales/fr/tools/lightPollutionMap.json";
+import pro_fr from "./locales/fr/tools/pro.json";
 import fieldSimulator_fr from "./locales/fr/tools/fieldSimulator.json";
 import checklistsScreen_fr from "./locales/fr/tools/checklists/screen.json";
 import checklistsCard_fr from "./locales/fr/tools/checklists/card.json";
@@ -82,6 +83,7 @@ import conjunctions_en from "./locales/en/tools/conjunctions.json";
 import eclipses_en from "./locales/en/tools/eclipses.json";
 import astroGlossary_en from "./locales/en/tools/astroGlossary.json";
 import lightPollutionMap_en from "./locales/en/tools/lightPollutionMap.json";
+import pro_en from "./locales/en/tools/pro.json";
 import fieldSimulator_en from "./locales/en/tools/fieldSimulator.json";
 import checklistsScreen_en from "./locales/en/tools/checklists/screen.json";
 import checklistsCard_en from "./locales/en/tools/checklists/card.json";
@@ -140,6 +142,7 @@ import conjunctions_it from "./locales/it/tools/conjunctions.json";
 import eclipses_it from "./locales/it/tools/eclipses.json";
 import astroGlossary_it from "./locales/it/tools/astroGlossary.json";
 import lightPollutionMap_it from "./locales/it/tools/lightPollutionMap.json";
+import pro_it from "./locales/it/tools/pro.json";
 import fieldSimulator_it from "./locales/it/tools/fieldSimulator.json";
 import checklistsScreen_it from "./locales/it/tools/checklists/screen.json";
 import checklistsCard_it from "./locales/it/tools/checklists/card.json";
@@ -206,6 +209,7 @@ export const resources = {
     "tools/eclipses": eclipses_fr,
     "tools/astroGlossary": astroGlossary_fr,
     "tools/lightPollutionMap": lightPollutionMap_fr,
+    "tools/pro": pro_fr,
     "tools/fieldSimulator": fieldSimulator_fr,
     "tools/checklists/screen": checklistsScreen_fr,
     "tools/checklists/card": checklistsCard_fr,
@@ -265,6 +269,7 @@ export const resources = {
     "tools/eclipses": eclipses_en,
     "tools/astroGlossary": astroGlossary_en,
     "tools/lightPollutionMap": lightPollutionMap_en,
+    "tools/pro": pro_en,
     "tools/fieldSimulator": fieldSimulator_en,
     "tools/checklists/screen": checklistsScreen_en,
     "tools/checklists/card": checklistsCard_en,
@@ -324,6 +329,7 @@ export const resources = {
     "tools/eclipses": eclipses_it,
     "tools/astroGlossary": astroGlossary_it,
     "tools/lightPollutionMap": lightPollutionMap_it,
+    "tools/pro": pro_it,
     "tools/fieldSimulator": fieldSimulator_it,
     "tools/checklists/screen": checklistsScreen_it,
     "tools/checklists/card": checklistsCard_it,

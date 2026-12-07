@@ -133,10 +133,7 @@ const LightPollutionMapScreen = () => {
             title={t("locked.title")}
             description={t("locked.description")}
             ctaLabel={t("locked.cta")}
-            // Pas encore d'écran PRO/abonnement dans l'app (voir le TODO équivalent dans
-            // SpaceWeatherScreen et le même choix pour "Mes satellites") : le bouton n'a pas encore
-            // de destination.
-            onPressCta={() => {}}
+            onPressCta={() => router.push("/tools/pro", { withAnchor: true })}
           />
         </View>
       </View>
