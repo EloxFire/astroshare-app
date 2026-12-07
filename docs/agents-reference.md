@@ -3,7 +3,7 @@
 Point d'entrée pour un agent qui intervient sur ce dépôt : état du projet, conventions, pièges connus
 et, en détail, le rendu 3D de la Lune (`MoonPhase`) et les calculs astronomiques associés.
 
-- **État décrit** : 2 décembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
+- **État décrit** : 7 décembre 2026, branche `ASTROSHARE_V3`. Vérifie toujours le code
   avant de te fier à un détail d'ici : ce document peut avoir pris du retard.
 - **Langue** : le code est commenté en français, et l'utilisateur échange en français. Garde ces deux usages.
 - **Contenu versionné** : ce fichier est commité. N'y ajoute jamais de secret, de valeur du `.env`, d'URL
@@ -36,6 +36,7 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 | 3D | `three` r185 + `expo-three` 8 + `expo-gl` (voir §5) |
 | Graphismes | `react-native-svg` (aussi pour les dégradés), `lucide-react-native` pour les icônes |
 | Auth | Firebase |
+| Paiements | RevenueCat (`react-native-purchases`) — abonnements App Store/Play Store, voir §2 Abonnement |
 
 ### Arborescence
 
@@ -184,6 +185,52 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   TODO) : branché sur `registerUser`, avec validation des champs vides/CGU non acceptées et affichage
   d'erreur identique à `LoginScreen`. Le champ `username` reste saisi dans le formulaire mais n'est
   PAS envoyé à l'API (contrat réel de `/auth/register` : email/mot de passe seulement).
+- **RevenueCat suit le cycle de connexion Firebase**, pas un cycle séparé : `loginRevenueCat(uid)` est
+  appelé dans `onAuthStateChanged` dès qu'un profil Astroshare réel est résolu (jamais pour la session
+  anonyme), `logoutRevenueCat()` dans `logoutUser`. `configureRevenueCat()` (clé API, log level) est
+  appelé une seule fois au démarrage, dans `app/_layout.tsx`, indépendamment de l'état d'auth — voir
+  l'« Abonnement Astroshare PRO » ci-dessous.
+- **`refreshAuthUser()`** re-tire le user depuis `/auth/login` (même endpoint que
+  `onAuthStateChanged`, qui recalcule le rôle unifié Stripe + RevenueCat côté backend) sans attendre
+  le prochain cycle d'auth : utilisé après un achat/restauration RevenueCat réussi pour que
+  `authUser.role` reflète l'entitlement PRO tout juste activé.
+
+### Abonnement Astroshare PRO (`src/helpers/revenuecat/`, `src/screens/Tools/Pro/`)
+
+- **RevenueCat** (`react-native-purchases`, module natif — tout changement de version impose un
+  nouveau build du dev client) gère les achats/abonnements App Store et Play Store. Offering id
+  `"Main"`, entitlement id `"pro"` (`src/helpers/revenuecat/constants.ts`) : identifiants repris tels
+  quels de la branche `main`, même projet RevenueCat.
+- **Variables d'environnement requises** (non commitées) : `EXPO_PUBLIC_REVENUECAT_IOS_KEY`,
+  `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` — placeholders déjà dans `.env.exemple`, à renseigner dans
+  `.env` pour que `configureRevenueCat()` fasse autre chose qu'un `console.warn`.
+- **Écran** : `src/screens/Tools/Pro/ProScreen.tsx`, route `/tools/pro` (`app/tools/pro.tsx`, dans le
+  Stack `app/tools/_layout.tsx`). Header `ImageHeaderScrollView` (image statique
+  `assets/images/pro/subscription-header.jpg`) + bloc sombre arrondi en bas (`roundedImageBottom`,
+  même pattern que `ObjectDetailsScreen`) avec badge/titre/offres/CTA ; en dessous, fond clair normal
+  pour « Inclus dans PRO » (3 `IconButtonCard`), le tableau « Gratuit ou PRO » et une FAQ en accordéon
+  (`ProFaqItem`, même pattern que `GlossaryEntryRow`).
+- **Si le compte est déjà PRO** (`isProUser(authUser)`), l'écran saute l'appel RevenueCat et affiche
+  un message + un lien vers `/profile` à la place des offres/CTA d'achat — jamais de paywall présenté
+  à un abonné.
+- **Tableau comparatif configurable sans toucher au composant** :
+  `src/helpers/tools/proComparisonTable.ts` n'est qu'un tableau d'`id` d'outils ; chaque ligne résout
+  son `access` (`free`/`freemium`/`premium`/`partner`) depuis `toolsList`
+  (`src/helpers/tools/tools.ts`, seule source de vérité sur ce qui est gratuit/payant) plutôt que
+  d'inventer une répartition séparée. Ajouter/retirer/réordonner une ligne = éditer ce tableau ; le
+  libellé (`tools:names.<id>`) et la valeur par colonne (`tools/pro:comparison.access.<access>`)
+  suivent automatiquement.
+- **Points d'entrée câblés vers `/tools/pro`** : l'icône étoile jaune de `ScreenHeader` (accueil,
+  préexistante), la carte verrouillée de la section abonnement de `ProfileScreen`, et les
+  `LockedFeatureCard` de `LightPollutionMapScreen`/`SatellitesScreen` (voir §4 `LockedFeatureCard`).
+- **Annulation** : `ProfileScreen` n'affiche le bouton « Annuler l'abonnement » que pour un abonnement
+  `metadata.source === "revenuecat"` (ouvre les réglages natifs du store via
+  `openStoreSubscriptionSettings()`). Un abonnement `"stripe"` (ancien abonné web) n'a pas d'action de
+  gestion dans l'app — la portail Stripe web/l'écran dédié de `main`
+  (`SubscriptionManagement`/`SubscriptionDetails`) n'ont pas été portés, voir §6.
+- **Volontairement absents de l'écran** : une 4e carte « avantage à confirmer » dans « Inclus dans
+  PRO » (demandé) et un lien « Conditions » en pied de page (aucune URL de CGU/politique de
+  confidentialité réelle n'existe encore dans le code) — seul « Restaurer mes achats » y figure.
 
 ### Formatage (`src/helpers/format.ts`)
 
@@ -1447,8 +1494,10 @@ Une version plein écran est affichée dans une `Modal`.
   zone verrouillée, plutôt que d'en refaire une par écran.
 - **Condition d'affichage :** toujours testée côté appelant via `isProUser(authUser)`, jamais dans le
   composant lui-même.
-- **CTA :** le bouton n'a pour l'instant aucune action câblée (pas d'écran PRO/abonnement dans l'app) —
-  voir §6.
+- **CTA :** pousse vers `/tools/pro` (écran Astroshare PRO) dans `ProfileScreen`,
+  `LightPollutionMapScreen` et `SatellitesScreen` — voir §2 « Abonnement Astroshare PRO ». La section
+  « Mes satellites » de `SatellitesScreen` a par ailleurs sa condition d'affichage inversée (§7),
+  indépendant de ce câblage.
 
 ### `SatelliteGroundTrackMap` (`src/components/charts/SatelliteGroundTrackMap/`)
 
@@ -1638,8 +1687,13 @@ On ne peut pas lancer l'app depuis un agent. Méthodes utilisées jusqu'ici :
   pendant que l'horloge avance) : seul un vol de caméra ponctuel (`animateTo`) existe pour l'instant.
 - **Planétarium — horloge de simulation simplifiée** : pas +/- heure/jour, retour à "maintenant" ; pas
   de curseur de défilement secondes→années ni de recherche "zone" (comparer à `main`, qui a les deux).
-- **Écran Astroshare PRO :** le CTA de `LockedFeatureCard` (section « Mes satellites ») ne mène nulle
-  part encore, faute d'écran d'abonnement dans l'app.
+- **Gestion d'un abonnement Stripe (web) dans l'app :** `ProfileScreen` n'a d'action de gestion
+  (annulation) que pour les abonnements `metadata.source === "revenuecat"`. Le portail
+  `SubscriptionManagement`/`SubscriptionDetails` de la branche `main` (annulation/réactivation
+  Stripe, historique des paiements, changement de moyen de paiement) n'a pas été porté — voir §2
+  « Abonnement Astroshare PRO ».
+- **Lien « Conditions » sur l'écran Astroshare PRO :** pas encore d'URL réelle de CGU/politique de
+  confidentialité dans le code pour le pointer.
 - **Diagramme périgée/apogée illustré :** la fiche satellite affiche aujourd'hui ces deux valeurs en
   tuiles chiffrées + une phrase d'écart, pas l'ellipse schématique de la maquette.
 - **États d'éclipse d'un passage** (« entre dans l'ombre », etc., visibles sur la maquette) : pas dans
@@ -1700,6 +1754,16 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-07** — `14864dbc` — Écran Astroshare PRO (`src/screens/Tools/Pro/ProScreen.tsx`, route
+  `/tools/pro`) : badge/titre/offres RevenueCat, « Inclus dans PRO », tableau « Gratuit ou PRO »
+  piloté par `src/helpers/tools/proComparisonTable.ts` + `toolsList`, FAQ ; `LockedFeatureCard` de
+  `ProfileScreen`/`LightPollutionMapScreen`/`SatellitesScreen` et bouton d'annulation de
+  `ProfileScreen` câblés en conséquence — §2 « Abonnement Astroshare PRO », §4 `LockedFeatureCard`,
+  §6, §7.
+- **2026-12-07** — `777939e8` — Intégration de RevenueCat (`react-native-purchases`, nouvelle
+  dépendance native) : `src/helpers/revenuecat/` (configure/login/logout/offerings/achat/
+  restauration/réglages du store), câblé dans `app/_layout.tsx` et `AuthContext`
+  (`loginRevenueCat`/`logoutRevenueCat`/`refreshAuthUser`, nouveau) — §1 Stack, §2 Authentification.
 - **2026-12-07** — `ba4040c8` — `LockedFeatureCard` passe à une image de fond assombrie (`m42.jpg`)
   plutôt qu'une carte jaune plate ; quelques espacements resserrés (`globalStyles`, écran Journal) —
   §4 `LockedFeatureCard`.
