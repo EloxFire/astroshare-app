@@ -3,7 +3,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { Image, ImageSourcePropType, Text, TouchableOpacity, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronLeft, Heart, UserCircle } from "lucide-react-native";
+import { ChevronLeft, Heart, StarsIcon, UserCircle } from "lucide-react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { app_colors } from "../../../helpers/variables";
 import { easedGradientStops } from "../../../helpers/gradients";
@@ -79,6 +79,10 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
     router.push("/tools/journal/favorites", { withAnchor: true });
   }
 
+  const handleProLinkPress = () => {
+    router.push("/tools/pro", { withAnchor: true });
+  }
+
   return (
       <SafeAreaView style={[screenHeaderStyles.container, !main && screenHeaderStyles.container.light, withImage && screenHeaderStyles.container.withImage, noBackground && screenHeaderStyles.container.noBackground, backgroundColor !== undefined && { backgroundColor }]}>
         {
@@ -117,6 +121,11 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
 
                 <TouchableOpacity onPress={() => handleProfilePress()}>
                   <UserCircle color={app_colors.white} size={24} />
+                </TouchableOpacity>
+
+                {/* PRO LINK */}
+                <TouchableOpacity onPress={() => handleProLinkPress()}>
+                  <StarsIcon color={app_colors.yellow.main} size={24} />
                 </TouchableOpacity>
               </View>
             </View>

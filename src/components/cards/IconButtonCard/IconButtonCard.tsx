@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { LucideIcon } from "lucide-react-native";
+import { ChevronRight, LucideIcon } from "lucide-react-native";
 import { app_colors } from "../../../helpers/variables";
 import { useAppUnits } from "../../../hooks/useAppUnits";
 import { formatShortMonth } from "../../../helpers/format";
@@ -31,6 +31,7 @@ type IconButtonCardProps = IconButtonCardBadgeProps & {
   // Carte choisie dans une liste à choix unique (ex: le lieu d'une session) : fond violet clair
   // bordé de violet, comme une CheckboxCard cochée.
   selected?: boolean;
+  withLinkIcon?: boolean; // TODO : icône chevron à droite, pour indiquer que la carte mène vers une autre page
 };
 
 /**
@@ -52,6 +53,7 @@ const IconButtonCard = ({
   onPress,
   fill = false,
   selected = false,
+  withLinkIcon = false,
 }: IconButtonCardProps) => {
   // Via useAppUnits (fuseau / UTC choisis par l'utilisateur) plutôt que dayjs() directement : le
   // jour affiché doit être celui de l'heure affichée partout ailleurs dans l'app.
@@ -84,9 +86,12 @@ const IconButtonCard = ({
       </View>
 
       <View style={iconButtonCardStyles.card.texts}>
-        <Text style={iconButtonCardStyles.card.texts.title} numberOfLines={1}>{title}</Text>
+        <Text style={iconButtonCardStyles.card.texts.title} numberOfLines={subtitle ? 1 : 2}>{title}</Text>
         {subtitle && <Text style={iconButtonCardStyles.card.texts.subtitle} numberOfLines={1}>{subtitle}</Text>}
       </View>
+      {withLinkIcon && (
+        <ChevronRight size={20} color={app_colors.primary.main} />
+      )}
     </TouchableOpacity>
   );
 };

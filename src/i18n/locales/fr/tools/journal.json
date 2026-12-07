@@ -49,23 +49,15 @@
   "shortcuts": {
     "statistics": {
       "title": "Statistiques",
-      "subtitle": "Mois, lieux, ciel"
     },
     "gear": {
-      "title": "Matériel",
-      "sheets_one": "{{count}} fiche",
-      "sheets_other": "{{count}} fiches",
-      "setups_one": "{{count}} setup",
-      "setups_other": "{{count}} setups"
+      "title": "Gestion matériel",
     },
     "favorites": {
       "title": "Favoris",
-      "objects_one": "{{count}} objet",
-      "objects_other": "{{count}} objets"
     },
     "messier": {
-      "title": "Messier",
-      "subtitle": "110 objets à explorer"
+      "title": "Catalogue Messier",
     }
   }
 }

@@ -18,6 +18,8 @@ export const iconButtonCardStyles = {
       borderColor: app_colors.accent.main,
     },
 
+
+
     // Pastille carrée 44 px : radius.badge44 est le rayon prévu pour cette taille de pastille. Même
     // taille avec une icône ou une date, pour que des cartes côte à côte restent alignées.
     badge: {

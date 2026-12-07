@@ -195,6 +195,7 @@ const Journal = () => {
                 title={t("observationsSummary.achievementsSummary", { unlocked: achievementsSummary.unlocked, total: achievementsSummary.total })}
                 subtitle={t("observationsSummary.viewAllAchievements")}
                 onPress={() => router.push("/tools/journal/achievements")}
+                withLinkIcon
               />
             </View>
 
@@ -203,7 +204,6 @@ const Journal = () => {
                 fill
                 icon={ChartColumn}
                 title={t("shortcuts.statistics.title")}
-                subtitle={t("shortcuts.statistics.subtitle")}
                 onPress={() => router.push("/tools/journal/statistics")}
               />
               {/* Nombres factices, comme les autres valeurs de l'écran pour l'instant : à brancher sur le matériel enregistré. */}
@@ -212,7 +212,6 @@ const Journal = () => {
                 icon={Telescope}
                 badgeBackgroundColor={app_colors.yellow.light}
                 title={t("shortcuts.gear.title")}
-                subtitle={`${t("shortcuts.gear.sheets", { count: 8 })} · ${t("shortcuts.gear.setups", { count: 2 })}`}
                 onPress={() => router.push("/tools/journal/gear")}
               />
             </View>
@@ -222,7 +221,6 @@ const Journal = () => {
                 fill
                 icon={Heart}
                 title={t("shortcuts.favorites.title")}
-                subtitle={t("shortcuts.favorites.objects", { count: favoritesCount })}
                 onPress={() => router.push("/tools/journal/favorites")}
               />
               <IconButtonCard
@@ -230,7 +228,6 @@ const Journal = () => {
                 icon={LayoutGrid}
                 badgeBackgroundColor={app_colors.yellow.light}
                 title={t("shortcuts.messier.title")}
-                subtitle={t("shortcuts.messier.subtitle")}
                 onPress={() => router.push("/tools/journal/messier")}
               />
             </View>
