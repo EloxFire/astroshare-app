@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
-import { ArrowRight, Camera, Rotate3d, Satellite } from "lucide-react-native";
+import { ArrowRight, BringToFront, Camera, Rotate3d, Satellite, Sun } from "lucide-react-native";
 import type { PurchasesPackage } from "react-native-purchases";
 import { ImageHeaderScrollView } from "../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
 import { globalStyles } from "../../../helpers/globalStyles";
@@ -232,6 +232,8 @@ const ProScreen = () => {
               <IconButtonCard icon={Satellite} title={t("included.satellites.title")} subtitle={t("included.satellites.description")} badgeBackgroundColor={app_colors.accent.light} />
               <IconButtonCard icon={Rotate3d} title={t("included.models3d.title")} subtitle={t("included.models3d.description")} badgeBackgroundColor={app_colors.accent.light} />
               <IconButtonCard icon={Camera} title={t("included.photoTools.title")} subtitle={t("included.photoTools.description")} badgeBackgroundColor={app_colors.yellow.light} />
+              <IconButtonCard icon={Sun} title={t("included.sunTools.title")} subtitle={t("included.sunTools.description")} badgeBackgroundColor={app_colors.yellow.light} />
+              <IconButtonCard icon={BringToFront} title={t("included.transits.title")} subtitle={t("included.transits.description")} badgeBackgroundColor={app_colors.yellow.light} />
             </View>
           </View>
 

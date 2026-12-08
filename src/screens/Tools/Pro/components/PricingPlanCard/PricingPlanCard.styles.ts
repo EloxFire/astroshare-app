@@ -15,7 +15,7 @@ export const pricingPlanCardStyles = {
     // logique de mise en avant que le badge de réduction (yellow), tranche volontairement avec la
     // carte non sélectionnée pour ne jamais laisser planer de doute sur l'offre retenue.
     selected: {
-      backgroundColor: withOpacity(app_colors.black, 0.22),
+      backgroundColor: app_colors.primary.main,
       borderColor: app_colors.yellow.main,
     },
 
@@ -33,7 +33,7 @@ export const pricingPlanCardStyles = {
 
     price: {
       fontFamily: "ZTNatureBold",
-      fontSize: 22,
+      fontSize: 20,
       color: app_colors.primary.main,
       marginTop: 6,
 

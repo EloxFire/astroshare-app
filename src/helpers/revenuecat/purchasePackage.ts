@@ -4,6 +4,13 @@ import { REVENUECAT_ENTITLEMENT_ID } from "./constants";
 export type PurchasePackageResult = { success: true } | { success: false; userCancelled: true } | { success: false; error: string };
 
 export const purchasePackage = async (pack: PurchasesPackage): Promise<PurchasePackageResult> => {
+  // Achat simulé pour les offres mockées (voir mockOfferings.ts) : ces packages n'existent pas
+  // côté store, appeler le SDK natif avec échouerait. __DEV__ en double verrou avec le flag de
+  // getOfferings.ts, par sécurité.
+  if (__DEV__ && pack.identifier.startsWith("mock-")) {
+    return { success: true };
+  }
+
   try {
     const { customerInfo } = await Purchases.purchasePackage(pack);
 

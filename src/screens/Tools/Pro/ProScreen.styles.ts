@@ -31,7 +31,6 @@ export const proScreenStyles = {
       fontFamily: "DMMonoRegular",
       fontSize: 13,
       color: withOpacity(app_colors.white, 0.7),
-      marginTop: -8,
     },
   },
 

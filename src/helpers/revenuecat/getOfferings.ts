@@ -1,5 +1,6 @@
 import Purchases, { PurchasesPackage } from "react-native-purchases";
 import { REVENUECAT_OFFERING_ID } from "./constants";
+import { MOCK_OFFERING_PACKAGES } from "./mockOfferings";
 
 const fetchOfferingPackages = async (): Promise<PurchasesPackage[]> => {
   const offerings = await Purchases.getOfferings();
@@ -18,6 +19,13 @@ const fetchOfferingPackages = async (): Promise<PurchasesPackage[]> => {
 // synchro en arrière-plan se termine — un court retry évite de laisser la page PRO sans offre
 // achetable (et donc un bouton "Continuer" mort).
 export const getOfferings = async (): Promise<PurchasesPackage[]> => {
+  // Mock temporaire pour voir le rendu de l'écran PRO sans configuration Play Store/App Store
+  // active (ex : build preview installé hors Play Store, produits pas encore configurés) — voir
+  // mockOfferings.ts. Double verrou avec __DEV__ : ce flag ne doit jamais s'activer en prod.
+  if (__DEV__ && process.env.EXPO_PUBLIC_REVENUECAT_MOCK_OFFERINGS === "true") {
+    return MOCK_OFFERING_PACKAGES;
+  }
+
   try {
     const packages = await fetchOfferingPackages();
     if (packages.length > 0) return packages;

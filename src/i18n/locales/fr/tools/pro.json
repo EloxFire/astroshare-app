@@ -3,7 +3,7 @@
     "compactTitle": "Astroshare PRO",
     "badge": "Astroshare PRO",
     "title": "L'astronomie, simplement",
-    "subtitle": "Tous les outils, sans limite.",
+    "subtitle": "Pratiquez l'astronomie, sans limites",
     "restore": "Restaurer"
   },
   "plans": {
@@ -17,7 +17,7 @@
     "cta": "Gérer mon abonnement"
   },
   "cta": {
-    "subscribe": "Passer à PRO · {{plan}}",
+    "subscribe": "Passer à PRO {{plan}}",
     "register": "Se connecter pour continuer",
     "footnote": "{{price}} / {{period}} · résiliable à tout moment"
   },
@@ -37,9 +37,11 @@
   },
   "included": {
     "title": "Inclus dans PRO",
-    "satellites": { "title": "Satellites par ID NORAD", "description": "Position en direct et passages chez vous" },
-    "models3d": { "title": "Tous les modèles 3D", "description": "La collection complète, à manipuler" },
-    "photoTools": { "title": "Outils photo", "description": "Temps de pose, échantillonnage, cadrage" }
+    "satellites": { "title": "Satellites personnalisés", "description": "Ajoutez n'importe quel identifiant NORAD" },
+    "models3d": { "title": "Tous les modèles 3D", "description": "XX modèles supplémentaires" }, // TODO : Ajouter le nombre exact de modèles 3D supplémentaires
+    "photoTools": { "title": "Outils photo", "description": "Temps de pose, échantillonnage, cadrage" },
+    "sunTools": { "title": "Météo de l'espace avancée", "description": "Prévisions et alertes solaires détaillées" },
+    "transits": { "title": "Transits de satellites", "description": "Passages devant la Lune ou le Soleil" }
   },
   "comparison": {
     "title": "Gratuit ou PRO",
