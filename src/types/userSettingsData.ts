@@ -12,6 +12,7 @@ import { Setup } from "./gear/Setup";
 import { Checklist, ChecklistItem } from "./checklists/Checklist";
 import { WorldClockEntry } from "./worldClocks/WorldClockEntry";
 import { ObjectObservationRecord } from "./statistics/ObjectObservationRecord";
+import { SavedNightPlan } from "./nightPlanner/SavedNightPlan";
 
 export type UserSettingsState = {
   nightMode: false | true;
@@ -56,6 +57,9 @@ export type UserSettingsState = {
   // Horloges du monde épinglées par l'utilisateur (outil Horloges, "Mes fuseaux") — purement local,
   // recherche libre de ville (pas une liste d'observatoires), même principe que trackedSatellites.
   worldClocks: WorldClockEntry[];
+  // Plans générés par le Planificateur de nuit, enregistrés par l'utilisateur pour consultation
+  // ultérieure (voir SavedNightPlan) — plusieurs à la fois, pas de limite arbitraire.
+  nightPlans: SavedNightPlan[];
 }
 
 export type UserSettingsActions = {
@@ -122,6 +126,9 @@ export type UserSettingsActions = {
   // Horloges du monde
   addWorldClock: (newWorldClock: WorldClockEntry) => void;
   removeWorldClock: (worldClockIdToRemove: string) => void;
+  // Planificateur de nuit
+  addNightPlan: (newNightPlan: SavedNightPlan) => void;
+  removeNightPlan: (nightPlanIdToRemove: string) => void;
 }
 
 export type UserSettingsData = UserSettingsState & UserSettingsActions;

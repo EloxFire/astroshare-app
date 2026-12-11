@@ -130,6 +130,7 @@ const defaultUserData: UserSettingsState = {
   ],
   recentSearches: [],
   worldClocks: [],
+  nightPlans: [],
 }
 
 export const useUserDataStore = create<UserSettingsData>()(
@@ -291,6 +292,10 @@ export const useUserDataStore = create<UserSettingsData>()(
       addWorldClock: (newWorldClock) => set((state) => ({ worldClocks: [...state.worldClocks, newWorldClock] })),
       removeWorldClock: (worldClockIdToRemove) => set((state) => ({
         worldClocks: state.worldClocks.filter((clock) => clock.id !== worldClockIdToRemove),
+      })),
+      addNightPlan: (newNightPlan) => set((state) => ({ nightPlans: [...state.nightPlans, newNightPlan] })),
+      removeNightPlan: (nightPlanIdToRemove) => set((state) => ({
+        nightPlans: state.nightPlans.filter((plan) => plan.id !== nightPlanIdToRemove),
       })),
     }),
     {
