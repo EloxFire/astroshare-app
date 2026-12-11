@@ -22,7 +22,8 @@
     "savedObservatory": "Observatoire enregistré",
     "savedObservatoryWithBortle": "Observatoire enregistré - Bortle {{bortle}}",
     "currentPosition": "Position actuelle",
-    "positionUnavailable": "Position GPS indisponible pour le moment"
+    "positionUnavailable": "Position GPS indisponible pour le moment",
+    "planLocationUnresolved": "Le lieu de ce plan n'a pas pu être retrouvé automatiquement. Choisissez un lieu ci-dessous."
   },
   "skyQuality": {
     "title": "Qualité du ciel",

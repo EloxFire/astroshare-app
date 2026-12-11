@@ -131,6 +131,26 @@ export const addSessionStyles = {
     marginBottom: 20,
     gap: 10,
 
+    // Lieu d'un plan du Planificateur de nuit non reconnu (observatoire supprimé depuis, ou
+    // coordonnées manuelles différentes de la position GPS actuelle) : voir AddSession.tsx et
+    // buildSessionDraftFromPlan (venueType "unresolved").
+    unresolvedLocationBanner: {
+      display: "flex" as const,
+      flexDirection: "row" as const,
+      alignItems: "flex-start" as const,
+      gap: 8,
+      backgroundColor: app_colors.accent.light,
+      borderRadius: radius.heroCard,
+      padding: 12,
+
+      text: {
+        flex: 1,
+        fontFamily: "DMMonoRegular",
+        fontSize: 12,
+        color: app_colors.primary.main,
+      },
+    },
+
     noObservatories: {
       display: "flex" as const,
       flexDirection: "column" as const,

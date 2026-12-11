@@ -5,12 +5,12 @@ import { ScreenHeader } from "../../../../../components/layout/ScreenHeader/Scre
 import SectionHeader from "../../../../../components/layout/SectionHeader/SectionHeader"
 import { addSessionStyles } from "./AddSession.styles"
 import { useCallback, useMemo, useState } from "react"
-import { router, useFocusEffect } from "expo-router"
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router"
 import { StatusBar } from "expo-status-bar"
 import dayjs from "dayjs"
 import TabSwitch from "../../../../../components/inputs/TabSwitch/TabSwitch"
 import { useUserDataStore } from "../../../../../store/userData.store"
-import { Camera, Check, Clock, Eye, LocateFixed, MapPin, Pencil, Plus, Search, Star, X } from "lucide-react-native"
+import { AlertTriangle, Camera, Check, Clock, Eye, LocateFixed, MapPin, Pencil, Plus, Search, Star, X } from "lucide-react-native"
 import { app_colors, spacing } from "../../../../../helpers/variables"
 import IconButtonCard from "../../../../../components/cards/IconButtonCard/IconButtonCard"
 import { InputWithIcon } from "../../../../../components/inputs/InputWithIcon/InputWithIcon"
@@ -25,6 +25,7 @@ import { generateCustomId } from "../../../../../helpers/ids"
 import { AstronomySession, SessionObservedObject } from "../../../../../types/statistics/AstronomySession"
 import type { CatalogObjectSummary } from "../../../../../types/catalog/CatalogObject"
 import { getCatalogObjectSubtitle, getCatalogObjectTitle, getRecentlyObservedObjects } from "../../../../../helpers/journal/sessions"
+import { buildSessionDraftFromPlan } from "../../../../../helpers/nightPlanner/planToSessionDraft"
 
 type SessionDateTarget = "start" | "end"
 // Android n'a pas de mode "datetime" : on enchaîne sa boîte de dialogue date puis sa boîte de
@@ -40,7 +41,15 @@ const AddSession = () => {
   const userSessions = useUserDataStore(state => state.statistics.astronomySessions)
   const activeObservatoryId = useUserDataStore(state => state.activeObservatoryId)
   const addAstronomySession = useUserDataStore(state => state.addAstronomySession)
+  const nightPlans = useUserDataStore(state => state.nightPlans)
   const { gpsLocation } = useLocation()
+
+  // Arrivée depuis "Démarrer la session" du Planificateur de nuit (?fromNightPlanId=) : préremplit
+  // le formulaire plutôt que de renvoyer vers une session vide. `null` si le paramètre est absent,
+  // ou si le plan visé a été supprimé entre-temps (navigation directe avec un id obsolète).
+  const { fromNightPlanId } = useLocalSearchParams<{ fromNightPlanId?: string }>()
+  const savedNightPlan = fromNightPlanId ? nightPlans.find(plan => plan.id === fromNightPlanId) : undefined
+  const sessionDraft = savedNightPlan ? buildSessionDraftFromPlan(savedNightPlan, userObservatories, userSetups, gpsLocation) : null
 
   // Pas de reset au blur : voir le commentaire équivalent dans HomeScreen.tsx (course avec le
   // focus de l'écran suivant).
@@ -52,24 +61,29 @@ const AddSession = () => {
 
   const insets = useSafeAreaInsets()
 
-  const [startDate, setStartDate] = useState(new Date())
-  const [endDate, setEndDate] = useState(new Date(Date.now() + 3600000)) // 1 hour later
+  const [startDate, setStartDate] = useState(() => sessionDraft?.startDate ?? new Date())
+  const [endDate, setEndDate] = useState(() => sessionDraft?.endDate ?? new Date(Date.now() + 3600000)) // 1 hour later
   // null : aucun picker ouvert. `step` ne sert qu'à Android (date puis heure) ; iOS l'ignore et
   // affiche toujours son picker combiné "datetime".
   const [activePicker, setActivePicker] = useState<{ target: SessionDateTarget; step: AndroidPickerStep } | null>(null)
-  const [selectedVenueType, setSelectedVenueType] = useState<"observatory" | "gps">("observatory")
-  // Observatoire choisi pour la session : l'observatoire actif de l'app est présélectionné s'il y en
-  // a un (lieu le plus probable), sinon aucun — l'utilisateur doit en toucher un.
-  const [selectedObservatoryId, setSelectedObservatoryId] = useState<string | null>(
-    () => userObservatories.some(observatory => observatory.id === activeObservatoryId) ? activeObservatoryId : null
+  // "unresolved" (lieu du plan non reconnu) se comporte comme l'absence de plan : l'utilisateur
+  // choisit un lieu comme d'habitude, sans présélection.
+  const [selectedVenueType, setSelectedVenueType] = useState<"observatory" | "gps">(
+    () => sessionDraft?.venueType === "gps" ? "gps" : "observatory"
   )
+  // Observatoire choisi pour la session : celui du plan si on en vient, sinon l'observatoire actif
+  // de l'app s'il y en a un (lieu le plus probable), sinon aucun — l'utilisateur doit en toucher un.
+  const [selectedObservatoryId, setSelectedObservatoryId] = useState<string | null>(() => {
+    if (sessionDraft) return sessionDraft.venueType === "observatory" ? sessionDraft.observatoryId : null
+    return userObservatories.some(observatory => observatory.id === activeObservatoryId) ? activeObservatoryId : null
+  })
 
   const [selectedSeeingGrade, setSelectedSeeingGrade] = useState<number>(0)
   const [selectedTransparencyGrade, setSelectedTransparencyGrade] = useState<number>(0)
   const [selectedDarknessGrade, setSelectedDarknessGrade] = useState<number>(0)
 
   const [searchQuery, setSearchQuery] = useState<string>("")
-  const [observedObjects, setObservedObjects] = useState<SessionObservedObject[]>([])
+  const [observedObjects, setObservedObjects] = useState<SessionObservedObject[]>(() => sessionDraft?.observedObjects ?? [])
   const { results: objectSearchResults, search: searchObjects } = useObjectSearch()
 
   // Suggestions de ré-ajout rapide, affichées tant que le champ de recherche est vide — jamais un
@@ -80,7 +94,7 @@ const AddSession = () => {
   // Setups utilisés pendant la session (sélection multiple). Leurs ids plutôt que les objets : les
   // Setup complets (attendus par AstronomySession.setups) seront retrouvés dans le store à
   // l'enregistrement, donc à jour même si un setup est modifié pendant que le formulaire est ouvert.
-  const [selectedSetupIds, setSelectedSetupIds] = useState<string[]>([])
+  const [selectedSetupIds, setSelectedSetupIds] = useState<string[]>(() => sessionDraft?.setupIds ?? [])
 
   const [sessionNotes, setSessionNotes] = useState<string>("")
   const [observations, setObservations] = useState<AstronomySession["observations"]>({
@@ -338,6 +352,13 @@ const AddSession = () => {
 
           <View style={addSessionStyles.venueSection}>
             <SectionHeader title={t("venue.title")} />
+
+            {sessionDraft?.venueType === "unresolved" && (
+              <View style={addSessionStyles.venueSection.unresolvedLocationBanner}>
+                <AlertTriangle size={16} color={app_colors.accent.main} />
+                <Text style={addSessionStyles.venueSection.unresolvedLocationBanner.text}>{t("venue.planLocationUnresolved")}</Text>
+              </View>
+            )}
 
             <TabSwitch
               tabs={[
