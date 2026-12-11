@@ -1,0 +1,24 @@
+{
+  "backToForm": "Modifier les réglages",
+  "title_one": "{{count}} cible,\n{{duration}} de poses",
+  "title_other": "{{count}} cibles,\n{{duration}} de poses",
+  "gantt": {
+    "title": "Fenêtres de la nuit"
+  },
+  "targets": {
+    "title": "Cibles",
+    "empty": "Aucune cible observable avec ces réglages.",
+    "stats": {
+      "exposures": "Poses",
+      "integration": "Intégration",
+      "integrationValue": "{{minutes}} min",
+      "maxAltitude": "Hauteur max"
+    },
+    "checkFraming": "Vérifier le cadrage"
+  },
+  "moonBadges": {
+    "present": "Lune présente",
+    "lowAfter": "Lune se couche",
+    "none": "Pas de Lune"
+  }
+}

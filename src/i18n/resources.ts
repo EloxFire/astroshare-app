@@ -26,6 +26,10 @@ import astroGlossary_fr from "./locales/fr/tools/astroGlossary.json";
 import lightPollutionMap_fr from "./locales/fr/tools/lightPollutionMap.json";
 import pro_fr from "./locales/fr/tools/pro.json";
 import fieldSimulator_fr from "./locales/fr/tools/fieldSimulator.json";
+import nightPlannerScreen_fr from "./locales/fr/tools/nightPlanner/screen.json";
+import nightPlannerLibrary_fr from "./locales/fr/tools/nightPlanner/library.json";
+import nightPlannerVisualPlan_fr from "./locales/fr/tools/nightPlanner/visualPlan.json";
+import nightPlannerAstrophotoPlan_fr from "./locales/fr/tools/nightPlanner/astrophotoPlan.json";
 import checklistsScreen_fr from "./locales/fr/tools/checklists/screen.json";
 import checklistsCard_fr from "./locales/fr/tools/checklists/card.json";
 import checklistsCreateModal_fr from "./locales/fr/tools/checklists/createModal.json";
@@ -85,6 +89,10 @@ import astroGlossary_en from "./locales/en/tools/astroGlossary.json";
 import lightPollutionMap_en from "./locales/en/tools/lightPollutionMap.json";
 import pro_en from "./locales/en/tools/pro.json";
 import fieldSimulator_en from "./locales/en/tools/fieldSimulator.json";
+import nightPlannerScreen_en from "./locales/en/tools/nightPlanner/screen.json";
+import nightPlannerLibrary_en from "./locales/en/tools/nightPlanner/library.json";
+import nightPlannerVisualPlan_en from "./locales/en/tools/nightPlanner/visualPlan.json";
+import nightPlannerAstrophotoPlan_en from "./locales/en/tools/nightPlanner/astrophotoPlan.json";
 import checklistsScreen_en from "./locales/en/tools/checklists/screen.json";
 import checklistsCard_en from "./locales/en/tools/checklists/card.json";
 import checklistsCreateModal_en from "./locales/en/tools/checklists/createModal.json";
@@ -144,6 +152,10 @@ import astroGlossary_it from "./locales/it/tools/astroGlossary.json";
 import lightPollutionMap_it from "./locales/it/tools/lightPollutionMap.json";
 import pro_it from "./locales/it/tools/pro.json";
 import fieldSimulator_it from "./locales/it/tools/fieldSimulator.json";
+import nightPlannerScreen_it from "./locales/it/tools/nightPlanner/screen.json";
+import nightPlannerLibrary_it from "./locales/it/tools/nightPlanner/library.json";
+import nightPlannerVisualPlan_it from "./locales/it/tools/nightPlanner/visualPlan.json";
+import nightPlannerAstrophotoPlan_it from "./locales/it/tools/nightPlanner/astrophotoPlan.json";
 import checklistsScreen_it from "./locales/it/tools/checklists/screen.json";
 import checklistsCard_it from "./locales/it/tools/checklists/card.json";
 import checklistsCreateModal_it from "./locales/it/tools/checklists/createModal.json";
@@ -211,6 +223,10 @@ export const resources = {
     "tools/lightPollutionMap": lightPollutionMap_fr,
     "tools/pro": pro_fr,
     "tools/fieldSimulator": fieldSimulator_fr,
+    "tools/nightPlanner/screen": nightPlannerScreen_fr,
+    "tools/nightPlanner/library": nightPlannerLibrary_fr,
+    "tools/nightPlanner/visualPlan": nightPlannerVisualPlan_fr,
+    "tools/nightPlanner/astrophotoPlan": nightPlannerAstrophotoPlan_fr,
     "tools/checklists/screen": checklistsScreen_fr,
     "tools/checklists/card": checklistsCard_fr,
     "tools/checklists/createModal": checklistsCreateModal_fr,
@@ -271,6 +287,10 @@ export const resources = {
     "tools/lightPollutionMap": lightPollutionMap_en,
     "tools/pro": pro_en,
     "tools/fieldSimulator": fieldSimulator_en,
+    "tools/nightPlanner/screen": nightPlannerScreen_en,
+    "tools/nightPlanner/library": nightPlannerLibrary_en,
+    "tools/nightPlanner/visualPlan": nightPlannerVisualPlan_en,
+    "tools/nightPlanner/astrophotoPlan": nightPlannerAstrophotoPlan_en,
     "tools/checklists/screen": checklistsScreen_en,
     "tools/checklists/card": checklistsCard_en,
     "tools/checklists/createModal": checklistsCreateModal_en,
@@ -331,6 +351,10 @@ export const resources = {
     "tools/lightPollutionMap": lightPollutionMap_it,
     "tools/pro": pro_it,
     "tools/fieldSimulator": fieldSimulator_it,
+    "tools/nightPlanner/screen": nightPlannerScreen_it,
+    "tools/nightPlanner/library": nightPlannerLibrary_it,
+    "tools/nightPlanner/visualPlan": nightPlannerVisualPlan_it,
+    "tools/nightPlanner/astrophotoPlan": nightPlannerAstrophotoPlan_it,
     "tools/checklists/screen": checklistsScreen_it,
     "tools/checklists/card": checklistsCard_it,
     "tools/checklists/createModal": checklistsCreateModal_it,

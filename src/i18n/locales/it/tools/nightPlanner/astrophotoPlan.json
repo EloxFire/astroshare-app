@@ -1,0 +1,24 @@
+{
+  "backToForm": "Modifica le impostazioni",
+  "title_one": "{{count}} obiettivo,\n{{duration}} di scatti",
+  "title_other": "{{count}} obiettivi,\n{{duration}} di scatti",
+  "gantt": {
+    "title": "Finestre della notte"
+  },
+  "targets": {
+    "title": "Obiettivi",
+    "empty": "Nessun obiettivo osservabile con queste impostazioni.",
+    "stats": {
+      "exposures": "Scatti",
+      "integration": "Integrazione",
+      "integrationValue": "{{minutes}} min",
+      "maxAltitude": "Altezza max"
+    },
+    "checkFraming": "Verifica l'inquadratura"
+  },
+  "moonBadges": {
+    "present": "Luna presente",
+    "lowAfter": "Luna tramonta",
+    "none": "Nessuna Luna"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "title": "Pianificatore di notte",
+  "where": {
+    "title": "Dove?",
+    "tabs": {
+      "observatory": "Osservatorio",
+      "coordinates": "Coordinate"
+    },
+    "noObservatories": "Nessun osservatorio salvato",
+    "addObservatory": "Aggiungi un osservatorio",
+    "useCurrentPosition": "Usa la mia posizione attuale",
+    "searchPlaceholder": "Cerca una città...",
+    "latitude": "Latitudine",
+    "longitude": "Longitudine",
+    "unknownPlace": "Luogo sconosciuto"
+  },
+  "when": {
+    "title": "Quando?",
+    "change": "Cambia",
+    "start": "Inizio",
+    "end": "Fine",
+    "duration": "Durata: {{duration}}",
+    "nightfall": "notte",
+    "dawn": "alba",
+    "twilight": "Crepuscolo astro.",
+    "moonset": "Luna tramontata {{time}}",
+    "picker": {
+      "startTitle": "Inizio dell'osservazione",
+      "endTitle": "Fine dell'osservazione",
+      "done": "Conferma"
+    },
+    "shortcuts": {
+      "startOfNight": "Inizio notte",
+      "midEvening": "Metà serata",
+      "fullNight": "Tutta la notte"
+    },
+    "noAstronomicalNight": "Il Sole non scende abbastanza basso quel giorno per una notte astronomica."
+  },
+  "sky": {
+    "title": "Cielo previsto",
+    "unavailable": "Previsioni meteo non disponibili al momento",
+    "advisory": "Cielo sereno fino alle {{time}}, poi velature.",
+    "advisoryAdaptive": "Cielo sereno fino alle {{time}}, poi velature. Il programma mette prima gli obiettivi prioritari.",
+    "adaptToWeather": "Adatta il programma al meteo",
+    "adaptToWeatherDescription": "Dà priorità agli obiettivi ben posizionati durante le schiarite."
+  },
+  "gear": {
+    "title": "Attrezzatura",
+    "noGear": "Senza attrezzatura",
+    "stats": {
+      "limitingMagnitude": "Mag. limite",
+      "fieldOfView": "Campo"
+    }
+  },
+  "mode": {
+    "title": "Tipo di programma",
+    "visual": "Visuale",
+    "astrophoto": "Astrofoto",
+    "subExposureSeconds": "Tempo di posa",
+    "astrophotoRequiresGear": "Aggiungi un setup per attivare questa modalità"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "minutesPerObject": "Tempo per oggetto",
+    "maxObjects": "Numero di oggetti",
+    "minAltitudeDeg": "Altezza minima",
+    "maxMagnitude": "Magnitudine max",
+    "objectTypes": {
+      "galaxies": "Galassie",
+      "nebulae": "Nebulose",
+      "openClusters": "Ammassi aperti",
+      "globularClusters": "Ammassi globulari",
+      "planets": "Pianeti",
+      "doubleStars": "Stelle doppie"
+    }
+  },
+  "form": {
+    "heroTitle": "Pianifica la mia notte",
+    "heroSubtitle": "Dicci dove, quando e con quale strumento. Pensiamo noi al programma.",
+    "backToLibrary": "I miei piani salvati",
+    "generate": "Genera il programma",
+    "errors": {
+      "noLocation": "Scegli un luogo per generare il programma.",
+      "weatherUnavailable": "Meteo non disponibile per questo luogo, riprova più tardi.",
+      "unknown": "Si è verificato un errore, riprova."
+    }
+  },
+  "result": {
+    "save": "Salva questo piano",
+    "saved": "Salvato",
+    "startSession": "Avvia la sessione"
+  }
+}

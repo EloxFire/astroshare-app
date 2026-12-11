@@ -1,0 +1,95 @@
+{
+  "title": "Planificateur de nuit",
+  "where": {
+    "title": "Lieu d'observation",
+    "tabs": {
+      "observatory": "Observatoire",
+      "coordinates": "Coordonnées"
+    },
+    "noObservatories": "Aucun observatoire enregistré",
+    "addObservatory": "Ajouter un observatoire",
+    "useCurrentPosition": "Utiliser ma position actuelle",
+    "searchPlaceholder": "Rechercher une ville...",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "unknownPlace": "Lieu inconnu"
+  },
+  "when": {
+    "title": "Quand ?",
+    "change": "Changer",
+    "start": "Début",
+    "end": "Fin",
+    "duration": "Durée : {{duration}}",
+    "nightfall": "nuit",
+    "dawn": "aube",
+    "twilight": "Crépuscule astro.",
+    "moonset": "Lune couchée {{time}}",
+    "picker": {
+      "startTitle": "Début de l'observation",
+      "endTitle": "Fin de l'observation",
+      "done": "Valider"
+    },
+    "shortcuts": {
+      "startOfNight": "Début de nuit",
+      "midEvening": "Cœur de soirée",
+      "fullNight": "Toute la nuit"
+    },
+    "noAstronomicalNight": "Le Soleil ne descend pas assez bas ce jour-là pour une nuit astronomique."
+  },
+  "sky": {
+    "title": "Le ciel prévu",
+    "unavailable": "Prévisions météo indisponibles pour le moment",
+    "advisory": "Ciel dégagé jusqu'à {{time}}h, voile nuageux ensuite.",
+    "advisoryAdaptive": "Ciel dégagé jusqu'à {{time}}h, voile nuageux ensuite. Le programme place les cibles prioritaires avant.",
+    "adaptToWeather": "Adapter le programme à la météo",
+    "adaptToWeatherDescription": "Priorise les cibles bien placées pendant les éclaircies."
+  },
+  "gear": {
+    "title": "Matériel",
+    "button": "Ajouter un setup",
+    "noGear": "Aucun",
+    "stats": {
+      "limitingMagnitude": "Mag. limite",
+      "fieldOfView": "Champ"
+    }
+  },
+  "mode": {
+    "title": "Type de programme",
+    "visual": "Visuel",
+    "astrophoto": "Astrophoto",
+    "subExposureSeconds": "Durée de pose",
+    "astrophotoRequiresGear": "Ajoutez un instrument pour activer ce mode"
+  },
+  "settings": {
+    "title": "Réglages",
+    "minutesPerObject": "Temps par objet",
+    "maxObjects": "Nombre d'objets",
+    "minAltitudeDeg": "Hauteur minimale",
+    "maxMagnitude": "Magnitude max",
+    "objectTypes": {
+      "title": "Types d'objets à observer",
+      "galaxies": "Galaxies",
+      "nebulae": "Nébuleuses",
+      "openClusters": "Amas ouverts",
+      "globularClusters": "Amas globulaires",
+      "planets": "Planètes",
+      "doubleStars": "Étoiles doubles"
+    }
+  },
+  "form": {
+    "heroTitle": "Planifier ma nuit",
+    "heroSubtitle": "Dites-nous où, quand et avec quoi. On s'occupe du programme.",
+    "backToLibrary": "Mes plans enregistrés",
+    "generate": "Générer ma nuit",
+    "errors": {
+      "noLocation": "Choisissez un lieu pour générer le programme.",
+      "weatherUnavailable": "Météo indisponible pour ce lieu, réessayez plus tard.",
+      "unknown": "Une erreur est survenue, réessayez."
+    }
+  },
+  "result": {
+    "save": "Enregistrer ce plan pour plus tard",
+    "saved": "Enregistré",
+    "startSession": "Enregistrer comme nouvelle session"
+  }
+}

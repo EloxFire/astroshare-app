@@ -1,0 +1,20 @@
+{
+  "title": "Vos plans",
+  "newPlan": "Nouveau plan",
+  "empty": "Aucun plan enregistré pour l'instant.",
+  "nightOf": "Nuit du",
+  "unknownLocation": "Lieu inconnu",
+  "card": {
+    "visualCount_one": "{{count}} objet",
+    "visualCount_other": "{{count}} objets",
+    "astrophotoCount_one": "{{count}} cible",
+    "astrophotoCount_other": "{{count}} cibles",
+    "delete": "Supprimer ce plan"
+  },
+  "deleteConfirm": {
+    "title": "Supprimer ce plan ?",
+    "message": "Ce plan enregistré sera définitivement supprimé.",
+    "confirm": "Supprimer",
+    "cancel": "Annuler"
+  }
+}

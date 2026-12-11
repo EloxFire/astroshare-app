@@ -1,0 +1,93 @@
+{
+  "title": "Night Planner",
+  "where": {
+    "title": "Where?",
+    "tabs": {
+      "observatory": "Observatory",
+      "coordinates": "Coordinates"
+    },
+    "noObservatories": "No saved observatory",
+    "addObservatory": "Add an observatory",
+    "useCurrentPosition": "Use my current position",
+    "searchPlaceholder": "Search a city...",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "unknownPlace": "Unknown place"
+  },
+  "when": {
+    "title": "When?",
+    "change": "Change",
+    "start": "Start",
+    "end": "End",
+    "duration": "Duration: {{duration}}",
+    "nightfall": "nightfall",
+    "dawn": "dawn",
+    "twilight": "Astro. twilight",
+    "moonset": "Moonset {{time}}",
+    "picker": {
+      "startTitle": "Observation start",
+      "endTitle": "Observation end",
+      "done": "Done"
+    },
+    "shortcuts": {
+      "startOfNight": "Start of night",
+      "midEvening": "Mid-evening",
+      "fullNight": "Full night"
+    },
+    "noAstronomicalNight": "The Sun doesn't go low enough that day for an astronomical night."
+  },
+  "sky": {
+    "title": "Sky forecast",
+    "unavailable": "Weather forecast unavailable for now",
+    "advisory": "Clear sky until {{time}}, clouds rolling in after.",
+    "advisoryAdaptive": "Clear sky until {{time}}, clouds rolling in after. The schedule puts priority targets first.",
+    "adaptToWeather": "Adapt the schedule to the weather",
+    "adaptToWeatherDescription": "Prioritizes well-placed targets during clear spells."
+  },
+  "gear": {
+    "title": "Gear",
+    "noGear": "No gear",
+    "stats": {
+      "limitingMagnitude": "Limit mag.",
+      "fieldOfView": "Field"
+    }
+  },
+  "mode": {
+    "title": "Program type",
+    "visual": "Visual",
+    "astrophoto": "Astrophoto",
+    "subExposureSeconds": "Exposure time",
+    "astrophotoRequiresGear": "Add a setup to unlock this mode"
+  },
+  "settings": {
+    "title": "Settings",
+    "minutesPerObject": "Time per object",
+    "maxObjects": "Number of objects",
+    "minAltitudeDeg": "Minimum altitude",
+    "maxMagnitude": "Max magnitude",
+    "objectTypes": {
+      "galaxies": "Galaxies",
+      "nebulae": "Nebulae",
+      "openClusters": "Open clusters",
+      "globularClusters": "Globular clusters",
+      "planets": "Planets",
+      "doubleStars": "Double stars"
+    }
+  },
+  "form": {
+    "heroTitle": "Plan my night",
+    "heroSubtitle": "Tell us where, when and with what. We'll build the schedule.",
+    "backToLibrary": "My saved plans",
+    "generate": "Generate the schedule",
+    "errors": {
+      "noLocation": "Choose a location to generate the schedule.",
+      "weatherUnavailable": "Weather unavailable for this location, try again later.",
+      "unknown": "Something went wrong, try again."
+    }
+  },
+  "result": {
+    "save": "Save this plan",
+    "saved": "Saved",
+    "startSession": "Start the session"
+  }
+}

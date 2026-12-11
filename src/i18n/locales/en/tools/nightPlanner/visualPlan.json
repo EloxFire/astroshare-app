@@ -1,0 +1,14 @@
+{
+  "backToForm": "Edit settings",
+  "title_one": "Your night,\n{{count}} object in {{duration}}",
+  "title_other": "Your night,\n{{count}} objects in {{duration}}",
+  "pills": {
+    "moon": "Moon {{percent}}%",
+    "moonUntil": "Moon {{percent}}% until {{time}}"
+  },
+  "weatherDegradation": "Conditions expected to worsen around {{time}}.",
+  "timeline": {
+    "title": "Schedule",
+    "empty": "No observable object with these settings."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Your plans",
+  "newPlan": "New plan",
+  "empty": "No saved plan yet.",
+  "nightOf": "Night of",
+  "unknownLocation": "Unknown location",
+  "card": {
+    "visualCount_one": "{{count}} object",
+    "visualCount_other": "{{count}} objects",
+    "astrophotoCount_one": "{{count}} target",
+    "astrophotoCount_other": "{{count}} targets",
+    "delete": "Delete this plan"
+  },
+  "deleteConfirm": {
+    "title": "Delete this plan?",
+    "message": "This saved plan will be permanently deleted.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  }
+}

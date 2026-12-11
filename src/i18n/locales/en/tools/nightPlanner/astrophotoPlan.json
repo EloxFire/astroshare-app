@@ -1,0 +1,24 @@
+{
+  "backToForm": "Edit settings",
+  "title_one": "{{count}} target,\n{{duration}} of exposures",
+  "title_other": "{{count}} targets,\n{{duration}} of exposures",
+  "gantt": {
+    "title": "Night windows"
+  },
+  "targets": {
+    "title": "Targets",
+    "empty": "No observable target with these settings.",
+    "stats": {
+      "exposures": "Exposures",
+      "integration": "Integration",
+      "integrationValue": "{{minutes}} min",
+      "maxAltitude": "Max altitude"
+    },
+    "checkFraming": "Check framing"
+  },
+  "moonBadges": {
+    "present": "Moon up",
+    "lowAfter": "Moon sets",
+    "none": "No Moon"
+  }
+}

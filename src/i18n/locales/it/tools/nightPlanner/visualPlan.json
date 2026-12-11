@@ -1,0 +1,14 @@
+{
+  "backToForm": "Modifica le impostazioni",
+  "title_one": "La tua notte,\n{{count}} oggetto in {{duration}}",
+  "title_other": "La tua notte,\n{{count}} oggetti in {{duration}}",
+  "pills": {
+    "moon": "Luna {{percent}} %",
+    "moonUntil": "Luna {{percent}} % fino alle {{time}}"
+  },
+  "weatherDegradation": "Condizioni in peggioramento previste verso le {{time}}.",
+  "timeline": {
+    "title": "Il programma",
+    "empty": "Nessun oggetto osservabile con queste impostazioni."
+  }
+}
