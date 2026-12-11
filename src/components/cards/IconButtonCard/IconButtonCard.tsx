@@ -19,6 +19,9 @@ type IconButtonCardProps = IconButtonCardBadgeProps & {
   badgeContent?: ReactNode;
   title: string;
   subtitle?: string;
+  // Contenu additionnel en bout de ligne (ex : Badge "Bortle X"), avant le chevron de lien le cas
+  // échéant — même rôle que `trailing` sur CheckboxCard.
+  trailing?: ReactNode;
   // Couleurs de la pastille : fond, et couleur de l'icône ou du texte de la date (défaut : violet
   // clair, contenu violet foncé).
   badgeBackgroundColor?: string;
@@ -32,6 +35,10 @@ type IconButtonCardProps = IconButtonCardBadgeProps & {
   // bordé de violet, comme une CheckboxCard cochée.
   selected?: boolean;
   withLinkIcon?: boolean; // TODO : icône chevron à droite, pour indiquer que la carte mène vers une autre page
+  small?: boolean; // Smaller paddings
+  // Carte visuellement estompée et non cliquable, même si `onPress` est fourni (ex : choix
+  // indisponible tant qu'une condition préalable n'est pas remplie).
+  disabled?: boolean;
 };
 
 /**
@@ -48,12 +55,15 @@ const IconButtonCard = ({
   badgeContent,
   title,
   subtitle,
+  trailing,
   badgeBackgroundColor = app_colors.accent.light,
   badgeContentColor = app_colors.primary.main,
   onPress,
   fill = false,
   selected = false,
   withLinkIcon = false,
+  small = false,
+  disabled = false,
 }: IconButtonCardProps) => {
   // Via useAppUnits (fuseau / UTC choisis par l'utilisateur) plutôt que dayjs() directement : le
   // jour affiché doit être celui de l'heure affichée partout ailleurs dans l'app.
@@ -75,11 +85,17 @@ const IconButtonCard = ({
 
   return (
     <TouchableOpacity
-      style={[iconButtonCardStyles.card, selected && iconButtonCardStyles.card.selected, fill && { flex: 1 }]}
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? "button" : undefined}
-      accessibilityState={{ selected }}
+      style={[
+        iconButtonCardStyles.card,
+        selected && iconButtonCardStyles.card.selected,
+        fill && { flex: 1 },
+        small && iconButtonCardStyles.card.small,
+        disabled && iconButtonCardStyles.card.disabled,
+      ]}
+      onPress={disabled ? undefined : onPress}
+      disabled={disabled || !onPress}
+      accessibilityRole={!disabled && onPress ? "button" : undefined}
+      accessibilityState={{ selected, disabled }}
     >
       <View style={[iconButtonCardStyles.card.badge, { backgroundColor: badgeBackgroundColor }]}>
         {renderBadgeContent()}
@@ -89,6 +105,7 @@ const IconButtonCard = ({
         <Text style={iconButtonCardStyles.card.texts.title} numberOfLines={subtitle ? 1 : 2}>{title}</Text>
         {subtitle && <Text style={iconButtonCardStyles.card.texts.subtitle} numberOfLines={1}>{subtitle}</Text>}
       </View>
+      {trailing}
       {withLinkIcon && (
         <ChevronRight size={20} color={app_colors.primary.main} />
       )}

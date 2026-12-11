@@ -6,6 +6,9 @@ import { app_colors } from "../../../helpers/variables";
 interface SectionHeaderProps {
   title: string;
   subtitle?: string;
+  // Pastille numérotée avant le titre (ex: étapes d'un formulaire en plusieurs blocs) — absente par
+  // défaut, pour ne pas changer l'apparence des sections qui n'en ont pas besoin.
+  number?: number;
   button?: {
     label: string;
     onPress: () => void;
@@ -15,9 +18,14 @@ interface SectionHeaderProps {
 
 // Titre de section + ligne séparatrice, avec un compte optionnel à droite (ex: "3 repères").
 // Partagé par toutes les sections/listes de l'app qui en ont besoin.
-const SectionHeader = ({ title, subtitle, button }: SectionHeaderProps) => {
+const SectionHeader = ({ title, subtitle, number, button }: SectionHeaderProps) => {
   return (
     <View style={sectionHeaderStyles.header}>
+      {number !== undefined && (
+        <View style={sectionHeaderStyles.header.number}>
+          <Text style={sectionHeaderStyles.header.number.text}>{number}</Text>
+        </View>
+      )}
       <Text style={sectionHeaderStyles.header.title}>{title}</Text>
       <View style={sectionHeaderStyles.header.separator} />
       {subtitle && <Text style={sectionHeaderStyles.header.subtitle}>{subtitle}</Text>}

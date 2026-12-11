@@ -17,7 +17,13 @@ export const iconButtonCardStyles = {
       backgroundColor: app_colors.accent.light,
       borderColor: app_colors.accent.main,
     },
-
+    small: {
+      padding: 8,
+      gap: 6,
+    },
+    disabled: {
+      opacity: 0.45,
+    },
 
 
     // Pastille carrée 44 px : radius.badge44 est le rayon prévu pour cette taille de pastille. Même

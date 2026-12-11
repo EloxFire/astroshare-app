@@ -14,6 +14,21 @@ export const sectionHeaderStyles = {
       color: app_colors.primary.main,
     },
 
+    number: {
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      backgroundColor: app_colors.accent.main,
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
+
+      text: {
+        fontFamily: "DMMonoMedium",
+        fontSize: 11,
+        color: app_colors.white,
+      },
+    },
+
     separator: {
       flex: 1,
       height: 1,
