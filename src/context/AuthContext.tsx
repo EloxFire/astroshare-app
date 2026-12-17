@@ -134,10 +134,19 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
         headers: {
           "Content-Type": "application/json",
           "Authorization": `Bearer ${accessToken}`
-        }
+        },
+        body: JSON.stringify({ email, password })
       });
 
       const data = await userToLogin.json();
+
+      if (!userToLogin.ok) {
+        // Sans ce check, une réponse d'erreur (ex: "email et password sont requis") était traitée
+        // comme un succès : `setAuthUser(data.user)` avec `data.user` undefined, puis LoginScreen
+        // redirigeait quand même vers l'accueil, laissant l'utilisateur silencieusement déconnecté.
+        throw Object.assign(new Error(data.error?.message ?? "Login failed"), { status: userToLogin.status, code: data.error?.code });
+      }
+
       setAuthUser(data.user);
       console.log(`[AuthContext] User logged in successfully: `, data);
     } catch (error) {
@@ -176,6 +185,31 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
     }
   }
 
+  // Met à jour le profil (prénom, nom, pseudonyme, bio, date de naissance, image) côté API, puis
+  // recharge authUser depuis /auth/login (refreshAuthUser) plutôt que de faire confiance à la
+  // réponse du PATCH : même logique que loginUser/onAuthStateChanged, une seule source de vérité.
+  const updateUserProfile = async (profile: Partial<NonNullable<User["profile"]>>) => {
+    if (!auth.currentUser || auth.currentUser.isAnonymous) throw new Error("Not authenticated");
+
+    const accessToken = await auth.currentUser.getIdToken();
+    const response = await fetch(`${process.env.EXPO_PUBLIC_ASTROSHARE_API_URL}/auth/profile/update`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${accessToken}`
+      },
+      body: JSON.stringify({ profile })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw Object.assign(new Error(data.error?.message ?? "Profile update failed"), { status: response.status, code: data.error?.code });
+    }
+
+    await refreshAuthUser();
+  }
+
   const logoutUser = async () => {
     try {
       setAuthLoading(true);
@@ -199,6 +233,7 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
     loginUser,
     logoutUser,
     refreshAuthUser,
+    updateUserProfile,
   }
   return (
     <AuthContext.Provider value={value}>

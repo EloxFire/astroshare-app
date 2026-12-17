@@ -4,10 +4,11 @@ import { toolsList } from "../../../../../helpers/tools/tools";
 import { PRO_COMPARISON_TOOL_IDS } from "../../../../../helpers/tools/proComparisonTable";
 import { proComparisonTableStyles as styles } from "./ProComparisonTable.styles";
 
-// Tableau "Gratuit ou PRO" : une ligne par id de PRO_COMPARISON_TOOL_IDS, résolu dans toolsList
-// pour son `access` (free/freemium/premium/partner) — seule donnée réellement décidée dans le code,
-// voir le commentaire de proComparisonTable.ts. Modifier la répartition affichée se fait en éditant
-// ce fichier TS, pas ce composant.
+// Tableau "Gratuit ou PRO" : une ligne par id de PRO_COMPARISON_TOOL_IDS (ordre + sélection des
+// outils affichés), avec un texte libre par outil et par colonne (tools/pro:comparison.access.<id>)
+// — chaque outil peut avoir sa propre nuance ("ISS/CSS" → "Illimité", "10 modèles" → "30 modèles"...),
+// pas seulement "Oui/Non" selon son `access`. Modifier la liste des outils se fait dans
+// proComparisonTable.ts, modifier un texte affiché dans les fichiers de traduction tools/pro.
 const ProComparisonTable = () => {
   const { t } = useTranslation(["tools", "tools/pro"]);
 
@@ -25,8 +26,8 @@ const ProComparisonTable = () => {
       {rows.map((tool) => (
         <View key={tool.id} style={styles.row}>
           <Text style={styles.row.label} numberOfLines={1}>{t(`names.${tool.id}`, { ns: "tools" })}</Text>
-          <Text style={styles.row.value}>{t(`comparison.access.${tool.access}.free`, { ns: "tools/pro" })}</Text>
-          <Text style={styles.row.proValue}>{t(`comparison.access.${tool.access}.pro`, { ns: "tools/pro" })}</Text>
+          <Text style={styles.row.value}>{t(`comparison.access.${tool.id}.free`, { ns: "tools/pro" })}</Text>
+          <Text style={styles.row.proValue}>{t(`comparison.access.${tool.id}.pro`, { ns: "tools/pro" })}</Text>
         </View>
       ))}
     </View>

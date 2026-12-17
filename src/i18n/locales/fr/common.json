@@ -1,4 +1,12 @@
 {
+  "utils":{
+    "user_types": {
+      "admin": "Administrateur",
+      "member": "Membre",
+      "subscriber": "Abonné",
+      "unknown": "Inconnu"
+    }
+  },
   "tabs": {
     "home": "Accueil",
     "explore": "Explorer",

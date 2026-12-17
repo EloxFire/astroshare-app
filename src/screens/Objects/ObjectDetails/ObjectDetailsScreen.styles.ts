@@ -5,7 +5,7 @@ export const objectDetailsScreenStyles = {
   // deux cas : sans photo, posé juste sous un ScreenHeader fusionné (même fond, flush, même
   // technique que SatelliteDetailsScreen/ChecklistDetailsScreen, docs/agents-reference.md §4) avec
   // en plus l'illustration de catégorie ; avec une photo, posé tel quel (sans l'illustration) comme
-  // premier enfant d'ImageHeaderScrollView, dont le fondu se termine en primary.main (`fadeColor`)
+  // premier enfant de ScrollHeader, dont le fondu se termine en primary.main (`fadeColor`)
   // pour un raccord sans coupure avec ce bloc — voir ObjectDetailsScreen.tsx.
   heroHeader: {
     backgroundColor: app_colors.primary.main,

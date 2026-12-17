@@ -13,6 +13,7 @@ import authLogin_fr from "./locales/fr/auth/login.json";
 import authRegister_fr from "./locales/fr/auth/register.json";
 import authForgotPassword_fr from "./locales/fr/auth/forgotPassword.json";
 import authProfile_fr from "./locales/fr/auth/profile.json";
+import authProfileEdit_fr from "./locales/fr/auth/profile/edit.json";
 import apod_fr from "./locales/fr/tools/apod.json";
 import astroCalculations_fr from "./locales/fr/tools/astroCalculations.json";
 import polarScope_fr from "./locales/fr/tools/polarScope.json";
@@ -76,6 +77,7 @@ import authLogin_en from "./locales/en/auth/login.json";
 import authRegister_en from "./locales/en/auth/register.json";
 import authForgotPassword_en from "./locales/en/auth/forgotPassword.json";
 import authProfile_en from "./locales/en/auth/profile.json";
+import authProfileEdit_en from "./locales/en/auth/profile/edit.json";
 import apod_en from "./locales/en/tools/apod.json";
 import astroCalculations_en from "./locales/en/tools/astroCalculations.json";
 import polarScope_en from "./locales/en/tools/polarScope.json";
@@ -139,6 +141,7 @@ import authLogin_it from "./locales/it/auth/login.json";
 import authRegister_it from "./locales/it/auth/register.json";
 import authForgotPassword_it from "./locales/it/auth/forgotPassword.json";
 import authProfile_it from "./locales/it/auth/profile.json";
+import authProfileEdit_it from "./locales/it/auth/profile/edit.json";
 import apod_it from "./locales/it/tools/apod.json";
 import astroCalculations_it from "./locales/it/tools/astroCalculations.json";
 import polarScope_it from "./locales/it/tools/polarScope.json";
@@ -210,6 +213,7 @@ export const resources = {
     "auth/register": authRegister_fr,
     "auth/forgotPassword": authForgotPassword_fr,
     "auth/profile": authProfile_fr,
+    "auth/profile/edit": authProfileEdit_fr,
     "tools/apod": apod_fr,
     "tools/astroCalculations": astroCalculations_fr,
     "tools/polarScope": polarScope_fr,
@@ -274,6 +278,7 @@ export const resources = {
     "auth/register": authRegister_en,
     "auth/forgotPassword": authForgotPassword_en,
     "auth/profile": authProfile_en,
+    "auth/profile/edit": authProfileEdit_en,
     "tools/apod": apod_en,
     "tools/astroCalculations": astroCalculations_en,
     "tools/polarScope": polarScope_en,
@@ -338,6 +343,7 @@ export const resources = {
     "auth/register": authRegister_it,
     "auth/forgotPassword": authForgotPassword_it,
     "auth/profile": authProfile_it,
+    "auth/profile/edit": authProfileEdit_it,
     "tools/apod": apod_it,
     "tools/astroCalculations": astroCalculations_it,
     "tools/polarScope": polarScope_it,

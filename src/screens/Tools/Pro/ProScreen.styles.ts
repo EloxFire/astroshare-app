@@ -3,7 +3,7 @@ import { app_colors, radius, spacing, withOpacity } from "../../../helpers/varia
 export const proScreenStyles = {
   // Bloc badge/titre/offres/CTA sur fond sombre, arrondi en bas — même pattern que
   // objectDetailsScreenStyles.heroHeader (ObjectDetailsScreen), posé en premier enfant
-  // d'ImageHeaderScrollView avec `roundedImageBottom` + `roundedImageFadeColor` assorti.
+  // de ScrollHeader avec `roundedBottom` + `roundedFadeColor` assorti.
   heroPanel: {
     backgroundColor: app_colors.primary.main,
     paddingHorizontal: spacing.screen.horizontal,
@@ -34,14 +34,20 @@ export const proScreenStyles = {
     },
   },
 
+  restoreLinkContainer: {
+    display: "flex" as const,
+    flexDirection: "row" as const,
+    justifyContent: "center" as const,
+    paddingHorizontal: spacing.screen.horizontal,
+  },
+
   restoreLink: {
     paddingHorizontal: spacing.screen.horizontal,
-    paddingTop: 10,
 
     text: {
       fontFamily: "DMMonoMedium",
       fontSize: 12,
-      color: app_colors.white,
+      color: app_colors.grey,
       textAlign: "right" as const,
     },
   },

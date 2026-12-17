@@ -1,7 +1,7 @@
 import { app_colors, spacing, typography, withOpacity } from "../../../helpers/variables";
 
-// Exporté pour ImageHeaderScrollView, qui cale sa parallaxe et sa barre compacte dessus.
-export const IMAGE_HEADER_HEIGHT = 250;
+// Exporté pour ScrollHeader, qui cale sa parallaxe et sa barre compacte dessus.
+export const HERO_HEADER_HEIGHT = 250;
 
 export const screenHeaderStyles = {
   container: {
@@ -20,11 +20,12 @@ export const screenHeaderStyles = {
       paddingBottom: 0,
     },
 
-    // Variante avec image de fond (header secondaire uniquement) : hauteur fixe ; le contenu garde
-    // la mise en page du header secondaire, seules ses couleurs passent en blanc (voir onImage).
-    // Image et calques sont positionnés en absolu derrière le contenu (safe area comprise).
-    withImage: {
-      height: IMAGE_HEADER_HEIGHT,
+    // Variante "hero" (photo ou fond uni, header secondaire uniquement) : hauteur fixe ; le
+    // contenu garde la mise en page du header secondaire, seules ses couleurs passent en blanc
+    // (voir onHero). Image/couleur et calques sont positionnés en absolu derrière le contenu
+    // (safe area comprise).
+    withHero: {
+      height: HERO_HEADER_HEIGHT,
 
       // Deux pièges évités par ce conteneur :
       // - sur un enfant en absolu, RN calcule les width/height en % sur la zone de contenu du parent
@@ -49,8 +50,8 @@ export const screenHeaderStyles = {
         },
       },
 
-      // Dégradé sombre sous le texte (voir IMAGE_SCRIM_STOPS dans ScreenHeader.tsx), sur toute la
-      // hauteur — mêmes règles que imageContainer : les 4 bords à 0, pas de %.
+      // Dégradé sombre sous le texte (voir IMAGE_SCRIM_STOPS dans ScreenHeader.tsx, uniquement sur
+      // une photo), sur toute la hauteur — mêmes règles que imageContainer : les 4 bords à 0, pas de %.
       overlay: {
         position: "absolute" as const,
         top: 0,
@@ -92,8 +93,8 @@ export const screenHeaderStyles = {
           color: app_colors.primary.main,
         },
 
-        // Header avec image : seule la couleur change (taille/police de la variante d'origine).
-        onImage: {
+        // Header "hero" (photo ou fond uni) : seule la couleur change (taille/police de la variante d'origine).
+        onHero: {
           color: app_colors.white,
         },
         noBackground: {
@@ -120,13 +121,13 @@ export const screenHeaderStyles = {
           color: app_colors.primary.main,
         },
 
-        // Même logique que title.onImage ; blanc atténué pour garder la hiérarchie titre/sous-titre
+        // Même logique que title.onHero ; blanc atténué pour garder la hiérarchie titre/sous-titre
         // (équivalent de primary.medium sur fond clair).
-        onImage: {
+        onHero: {
           color: withOpacity(app_colors.white, 0.8),
         },
 
-        // Header principal (fond primary.main, pas d'image) : même teinte que onImage, le fond est
+        // Header principal (fond primary.main, pas de hero) : même teinte que onHero, le fond est
         // le même violet sombre dans les deux cas.
         onDark: {
           color: withOpacity(app_colors.white, 0.8),

@@ -84,7 +84,11 @@ export const availableUserProfilePictures = [
 ]
 
 export const getUserProfilePicture = (authUser: User) => {
-  if(authUser && authUser.profile &&  authUser.profile?.profilePicture){
-    return availableUserProfilePictures.find(picture => picture.id === authUser?.profile?.profilePicture)?.source || require('../../../../assets/images/placeholders/no-picture.png');
-  }
+  // Pas de profilePicture choisie (ou id inconnu, ex: supprimée depuis availableUserProfilePictures) :
+  // repli sur le placeholder par défaut, jamais `undefined` (source d'<Image> invalide).
+  const picture = authUser?.profile?.profilePicture
+    ? availableUserProfilePictures.find((picture) => picture.id === authUser.profile?.profilePicture)
+    : undefined;
+
+  return picture?.source ?? require('../../../../assets/images/placeholders/no-picture.png');
 }

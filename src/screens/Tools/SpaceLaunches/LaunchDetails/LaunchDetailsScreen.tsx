@@ -11,7 +11,7 @@ import { getLaunchProbability } from "../../../../helpers/spaceLaunches/launchSt
 import { getLaunchImageUrl } from "../../../../helpers/spaceLaunches/launchImage";
 import { useSpaceLaunches } from "../../../../context/SpaceLaunchesContext";
 import { Launch } from "../../../../types/spaceLaunches/Launch";
-import { ImageHeaderScrollView } from "../../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
+import { ScrollHeader } from "../../../../components/layout/ScrollHeader/ScrollHeader";
 import Badge from "../../../../components/Badges/Badge/Badge";
 import ListCard from "../../../../components/cards/ListCard/ListCard";
 import InfoCard from "../../../../components/cards/InfoCard/InfoCard";
@@ -48,7 +48,7 @@ const LaunchDetailsScreen = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ImageHeaderScrollView
+      <ScrollHeader
         title={launch.name}
         subtitle={`${launch.launch_service_provider.name} · ${launch.rocket.configuration.full_name}`}
         image={imageUrl ? { uri: imageUrl } : require("../../../../../assets/images/placeholders/no-picture.png")}
@@ -149,7 +149,7 @@ const LaunchDetailsScreen = () => {
             )}
           </View>
         </View>
-      </ImageHeaderScrollView>
+      </ScrollHeader>
     </View>
   );
 }

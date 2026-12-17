@@ -11,7 +11,7 @@ import { getLauncherById } from "../../../../helpers/api/launches/launchers";
 import { getLaunchImageUrl } from "../../../../helpers/spaceLaunches/launchImage";
 import { Launcher } from "../../../../types/spaceLaunches/Launcher";
 import { ScreenHeader } from "../../../../components/layout/ScreenHeader/ScreenHeader";
-import { ImageHeaderScrollView } from "../../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
+import { ScrollHeader } from "../../../../components/layout/ScrollHeader/ScrollHeader";
 import Badge from "../../../../components/Badges/Badge/Badge";
 import ListCard from "../../../../components/cards/ListCard/ListCard";
 import InfoCard from "../../../../components/cards/InfoCard/InfoCard";
@@ -89,7 +89,7 @@ const LauncherDetailsScreen = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ImageHeaderScrollView
+      <ScrollHeader
         title={launcher.name}
         subtitle={hasRealVariant ? t("details.rocket.variant", { variant: launcher.variant }) : launcher.full_name}
         image={heroImageUrl ? { uri: heroImageUrl } : require("../../../../../assets/images/placeholders/no-picture.png")}
@@ -187,7 +187,7 @@ const LauncherDetailsScreen = () => {
             </View>
           )}
         </View>
-      </ImageHeaderScrollView>
+      </ScrollHeader>
     </View>
   );
 }

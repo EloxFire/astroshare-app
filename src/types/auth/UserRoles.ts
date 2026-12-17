@@ -1,10 +1,10 @@
 export const UserRoles = {
-  ADMIN: "ADMIN",
-  MEMBER: "MEMBER",
-  SUBSCRIBER: "SUBSCRIBER",
-  PARTNER: "PARTNER",
-  GUEST: "GUEST",
-  BANNED: "BANNED",
+  ADMIN: "admin",
+  MEMBER: "member",
+  SUBSCRIBER: "subscriber",
+  PARTNER: "partner",
+  GUEST: "guest",
+  BANNED: "banned",
 } as const;
 
 export type UserRoles = typeof UserRoles[keyof typeof UserRoles];

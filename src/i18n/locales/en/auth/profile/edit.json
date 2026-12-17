@@ -1,0 +1,21 @@
+{
+  "title": "Edit my profile",
+  "picture": {
+    "title": "Profile picture",
+    "subtitle": "Pick an illustration for your user profile",
+    "none": "None"
+  },
+  "fields": {
+    "title": "Personal information",
+    "subtitle": "Update your personal information",
+    "username": "Username",
+    "firstname": "First name",
+    "lastname": "Last name",
+    "bio": "Bio",
+    "birthday": "Date of birth",
+    "birthdayPlaceholder": "Select a date",
+    "datePickerDone": "Done"
+  },
+  "save": "Save changes",
+  "saveError": "Something went wrong while saving your profile. Please try again."
+}

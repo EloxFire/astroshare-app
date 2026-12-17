@@ -43,5 +43,5 @@ const buildMockPackage = (identifier: string, packageType: PACKAGE_TYPE, product
 export const MOCK_OFFERING_PACKAGES: PurchasesPackage[] = [
   buildMockPackage("monthly", PACKAGE_TYPE.MONTHLY, buildMockProduct("fr.eavagliano.astroshare.monthly", "Astroshare PRO mensuel", 3.99, "3,99 €", 3.99, "3,99 €")),
   buildMockPackage("yearly", PACKAGE_TYPE.ANNUAL, buildMockProduct("fr.eavagliano.astroshare.yearly", "Astroshare PRO annuel", 29.99, "29,99 €", 2.49, "2,49 €")),
-  buildMockPackage("lifetime", PACKAGE_TYPE.LIFETIME, buildMockProduct("fr.eavagliano.astroshare.lifetime", "Astroshare PRO à vie", 180, "180,00 €", null, null)),
+  // buildMockPackage("lifetime", PACKAGE_TYPE.LIFETIME, buildMockProduct("fr.eavagliano.astroshare.lifetime", "Astroshare PRO à vie", 180, "180,00 €", null, null)),
 ];

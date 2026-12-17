@@ -1,4 +1,7 @@
 {
+  "screen": {
+    "title": "My profile"
+  },
   "recap": {
     "sessions": "sessions",
     "hoursObserved": "observed",
@@ -24,6 +27,7 @@
     "lastname": "Last name",
     "noFirstname": "No first name set",
     "noLastname": "No last name set",
+    "role": "Type",
     "timestamps": {
       "title": "Account",
       "createdAt": "Account created on",

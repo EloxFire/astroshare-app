@@ -45,10 +45,14 @@
     "title": "Free or PRO",
     "columns": { "free": "Free", "pro": "PRO" },
     "access": {
-      "free": { "free": "Yes", "pro": "Yes" },
-      "freemium": { "free": "Limited", "pro": "Unlimited" },
-      "premium": { "free": "—", "pro": "Yes" },
-      "partner": { "free": "—", "pro": "Yes" }
+      "satellite-tracker": { "free": "ISS/CSS", "pro": "Unlimited" },
+      "3d-viewer": { "free": "10 models", "pro": "30 models" },
+      "light-pollution-map": { "free": "—", "pro": "Included" },
+      "eclipses": { "free": "—", "pro": "Included" },
+      "satellite-transits": { "free": "—", "pro": "Included" },
+      "night-planner": { "free": "1 plan", "pro": "Unlimited" },
+      "conjunctions-calculator": { "free": "Planets", "pro": "All bodies" },
+      "space-weather": { "free": "Basic", "pro": "Advanced alerts" }
     }
   },
   "faq": {

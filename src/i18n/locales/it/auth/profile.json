@@ -1,8 +1,12 @@
 {
+  "screen": {
+    "title": "Il mio profilo"
+  },
   "recap": {
     "sessions": "Sessioni"
   },
   "infos": {
+    "role": "Tipo",
     "subscription": {
       "title": "Il tuo abbonamento",
       "type": "Tipo di abbonamento",

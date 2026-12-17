@@ -72,7 +72,7 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   - Un fichier `X.styles.ts` à côté du composant, avec des objets JS imbriqués et des littéraux `as const`. Pas de `StyleSheet.create`. Les sous-styles s'utilisent par chemin (`styles.card.header.title`).
   - Les tokens viennent de `src/helpers/variables.ts` (`app_colors`, `spacing`, `radius`, `typography`, `gaps`, `withOpacity`) et de `src/helpers/globalStyles.ts`.
 - **Polices :** n'utilise que les noms déclarés dans `src/hooks/useAppFonts.ts` : `ZTNatureRegular`, `ZTNatureBold`, `ZTNatureItalic`, `DMMonoRegular`, `DMMonoMedium`. Un nom absent, `"ZTNature"` par exemple, retombe sans erreur sur la police système.
-- **Barre de statut :** elle est gérée de façon impérative, écran par écran (`StatusBar.setStyle` / `setBarStyle` au montage ou au focus). Le Stack `app/settings/_layout.tsx` est en `statusBarStyle: "dark"`. `ScreenHeader` et `ImageHeaderScrollView` la basculent eux-mêmes quand une image est affichée.
+- **Barre de statut :** elle est gérée de façon impérative, écran par écran (`StatusBar.setStyle` / `setBarStyle` au montage ou au focus). Le Stack `app/settings/_layout.tsx` est en `statusBarStyle: "dark"`. `ScreenHeader` et `ScrollHeader` la basculent eux-mêmes quand un hero (photo ou fond uni) est affiché.
 - **Champs dans une ligne :** `InputWithIcon` et `SelectInput` prennent toute la largeur par défaut. Passe la prop `fill` (`flex: 1`) pour les mettre à côté d'un autre élément dans une `View` en `flexDirection: "row"`. `TabSwitch` a besoin de `fitContent` dans ce cas : sans ça, ses onglets en `flex: 1` font réclamer toute la largeur à son conteneur, à cause d'une règle de compatibilité de Yoga.
 - **Listes :**
   - `ScrollView` pour un contenu court ou de taille fixe.
@@ -83,7 +83,7 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 
 - **Enfant en `position: "absolute"` :** ses `width`/`height` en `%` se calculent sur la zone de contenu du parent, paddings déduits. Ses `top`/`left`/`right`/`bottom` se calculent sur la boîte entière. Pour couvrir un parent qui a un padding : les quatre bords à 0, sans `%`.
 - **`<Image>` chargée par `require()` :** elle reçoit d'office la taille du fichier en `width`/`height`, qui l'emporte sur les bords à 0. Mets-la à `100%` dans un conteneur absolu sans padding. Voir `imageContainer` dans `src/components/layout/ScreenHeader/ScreenHeader.styles.ts`.
-- **Bord d'un dessin SVG :** il est lissé (anti-aliasing). Si un dégradé SVG doit se raccorder à un aplat de même couleur, fais recouvrir sa dernière rangée de pixels par une vue opaque. Voir `FADE_SEAM_COVER` dans `ImageHeaderScrollView.styles.ts`.
+- **Bord d'un dessin SVG :** il est lissé (anti-aliasing). Si un dégradé SVG doit se raccorder à un aplat de même couleur, fais recouvrir sa dernière rangée de pixels par une vue opaque. Voir `FADE_SEAM_COVER` dans `ScrollHeader.styles.ts`.
 - **Dégradés :** ne fais jamais varier un dégradé vers `"transparent"`, qui est du noir à 0 % d'opacité et salit le milieu du dégradé. Garde une seule couleur et ne fais varier que l'opacité. Pour une transition douce, utilise `easedGradientStops` (`src/helpers/gradients.ts`, courbe smoothstep), avec `<LinearGradient>` de `react-native-svg`.
 - **Liste posée par-dessus la suite de l'écran (`position: "absolute"`) :** son `zIndex` ne joue qu'entre éléments voisins. Les éléments affichés après elle dans l'écran passent donc au-dessus et reçoivent les appuis à sa place. Mets la liste dans le flux, sous le champ (c'est le cas d'`InputWithIcon` et de `SelectInput`), ou dans une `Modal`.
 - **Bouton dans un `ScrollView` avec le clavier ouvert :** sans `keyboardShouldPersistTaps="handled"` sur le `ScrollView`, le premier appui ne fait que fermer le clavier et n'atteint pas le bouton. C'est indispensable pour les suggestions d'un champ.
@@ -193,7 +193,22 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 - **`refreshAuthUser()`** re-tire le user depuis `/auth/login` (même endpoint que
   `onAuthStateChanged`, qui recalcule le rôle unifié Stripe + RevenueCat côté backend) sans attendre
   le prochain cycle d'auth : utilisé après un achat/restauration RevenueCat réussi pour que
-  `authUser.role` reflète l'entitlement PRO tout juste activé.
+  `authUser.role` reflète l'entitlement PRO tout juste activé, et après `updateUserProfile` (ci-dessous).
+- **`loginUser` envoie bien `{ email, password }` en corps de requête** à `/auth/login` (manquait,
+  l'API répondait `VALIDATION_ERROR` tout en laissant `LoginScreen` rediriger vers l'accueil comme un
+  succès silencieux) et vérifie `userToLogin.ok` avant `setAuthUser` (même raison que le check déjà
+  documenté sur `registerUser` ci-dessus — sans lui, une réponse d'erreur était traitée comme un succès
+  avec `data.user` à `undefined`).
+- **`updateUserProfile(profile)`** (nouveau) : PATCH `/auth/profile/update` (même contrat que la
+  branche `main`, body `{ profile: {...} }`) puis `refreshAuthUser()` — ne fait jamais confiance à la
+  réponse du PATCH pour `authUser`, une seule source de vérité. Utilisé par
+  `EditProfileScreen` (voir ci-dessous).
+- **`firebaseConfig.ts` :** le `catch` autour d'`initializeAuth` ne doit traiter comme bénin que
+  `error?.code === "auth/already-initialized"` (réutilisation de l'instance existante, cas normal en
+  Fast Refresh) — toute autre erreur y tombait en silence, avec un repli sur `getAuth(app)` qui démarre
+  en **persistance mémoire uniquement** (`NO_PERSISTENCE_WARNING` du SDK) sans aucun indice dans les
+  logs. Désormais `console.error`-loggée explicitement si ce n'est pas ce cas précis, pour rester
+  diagnosticable si la persistance entre reloads se recasse un jour.
 
 ### Abonnement Astroshare PRO (`src/helpers/revenuecat/`, `src/screens/Tools/Pro/`)
 
@@ -205,21 +220,22 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` — placeholders déjà dans `.env.exemple`, à renseigner dans
   `.env` pour que `configureRevenueCat()` fasse autre chose qu'un `console.warn`.
 - **Écran** : `src/screens/Tools/Pro/ProScreen.tsx`, route `/tools/pro` (`app/tools/pro.tsx`, dans le
-  Stack `app/tools/_layout.tsx`). Header `ImageHeaderScrollView` (image statique
-  `assets/images/pro/subscription-header.jpg`) + bloc sombre arrondi en bas (`roundedImageBottom`,
+  Stack `app/tools/_layout.tsx`). Header `ScrollHeader` (image statique
+  `assets/images/pro/subscription-header.jpg`) + bloc sombre arrondi en bas (`roundedBottom`,
   même pattern que `ObjectDetailsScreen`) avec badge/titre/offres/CTA ; en dessous, fond clair normal
   pour « Inclus dans PRO » (3 `IconButtonCard`), le tableau « Gratuit ou PRO » et une FAQ en accordéon
   (`ProFaqItem`, même pattern que `GlossaryEntryRow`).
 - **Si le compte est déjà PRO** (`isProUser(authUser)`), l'écran saute l'appel RevenueCat et affiche
   un message + un lien vers `/profile` à la place des offres/CTA d'achat — jamais de paywall présenté
   à un abonné.
-- **Tableau comparatif configurable sans toucher au composant** :
-  `src/helpers/tools/proComparisonTable.ts` n'est qu'un tableau d'`id` d'outils ; chaque ligne résout
-  son `access` (`free`/`freemium`/`premium`/`partner`) depuis `toolsList`
-  (`src/helpers/tools/tools.ts`, seule source de vérité sur ce qui est gratuit/payant) plutôt que
-  d'inventer une répartition séparée. Ajouter/retirer/réordonner une ligne = éditer ce tableau ; le
-  libellé (`tools:names.<id>`) et la valeur par colonne (`tools/pro:comparison.access.<access>`)
-  suivent automatiquement.
+- **Tableau comparatif, ligne par outil (pas par niveau d'accès)** :
+  `src/helpers/tools/proComparisonTable.ts` n'est qu'un tableau d'`id` d'outils
+  (`PRO_COMPARISON_TOOL_IDS`) qui fixe la sélection et l'ordre des lignes. Le libellé
+  (`tools:names.<id>`) et le texte de chaque colonne sont des traductions **libres par outil**
+  (`tools/pro:comparison.access.<id>.free`/`.pro`, ex : « ISS/CSS » → « Illimité », « — » → « Inclus »)
+  dans les 3 langues — pas dérivées de la valeur `access` (`free`/`freemium`/`premium`/`partner`) de
+  `toolsList`. Ajouter une ligne impose donc d'ajouter ses deux textes dans les 3 langues de
+  `tools/pro`, pas seulement l'id dans ce tableau.
 - **Points d'entrée câblés vers `/tools/pro`** : l'icône étoile jaune de `ScreenHeader` (accueil,
   préexistante), la carte verrouillée de la section abonnement de `ProfileScreen`, et les
   `LockedFeatureCard` de `LightPollutionMapScreen`/`SatellitesScreen` (voir §4 `LockedFeatureCard`).
@@ -231,6 +247,31 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 - **Volontairement absents de l'écran** : une 4e carte « avantage à confirmer » dans « Inclus dans
   PRO » (demandé) et un lien « Conditions » en pied de page (aucune URL de CGU/politique de
   confidentialité réelle n'existe encore dans le code) — seul « Restaurer mes achats » y figure.
+
+### Profil utilisateur (`src/screens/Profile/`)
+
+- **`ProfileScreen`** : header `ScrollHeader` en fond uni (`app_colors.primary.main`, `disableFade`),
+  récapitulatif (sessions/heures observées/objets observés) déjà branché sur
+  `useUserDataStore(state => state.statistics.astronomySessions)` — pas de recalcul propre à l'écran.
+  `authUser.createdAt`/`updatedAt` (`FirestoreTimestampLike`, typés requis sur `User` mais absents en
+  pratique pour un document Firestore créé avant leur ajout côté API) sont gardés avant
+  `firestoreTimestampToDate` (repli `"—"`) : sans ça, un compte avec l'un des deux champs manquant
+  faisait planter l'écran (`Cannot read property '_seconds' of undefined`).
+- **`getUserProfilePicture`** (`src/helpers/auth/profile/profilePictures.ts`) : repli explicite sur le
+  placeholder `assets/images/placeholders/no-picture.png` dès que `profile.profilePicture` est vide ou
+  ne correspond à aucun id de `availableUserProfilePictures` — l'ancienne version n'avait pas de
+  branche de repli du tout (`undefined` implicite, source d'`<Image>` invalide).
+- **`getUserRole`** (`src/helpers/auth/profile/getUserRole.ts`) : les clés `utils.user_types.*` vivent
+  dans le namespace `common` (pas le namespace de l'écran appelant) — toujours préfixer `common:` en
+  l'appelant depuis un `t()` dont le namespace par défaut est différent, sinon la clé ne résout nulle
+  part. Les 3 langues de `common.json` déclarent les 4 valeurs (`admin`/`member`/`subscriber`/`unknown`).
+- **`EditProfileScreen`** (`src/screens/Profile/EditProfile/`, route `/profile/edit`, poussée depuis
+  le bouton « Modifier mon profil » de `ProfileScreen`) : même formulaire que `PersonnalInfosScreen`
+  sur `main` — grille de sélection d'image de profil (mêmes illustrations que `main`, + « Aucune » →
+  `profilePicture` vide), prénom, nom, nom d'utilisateur, bio, date de naissance (`DateField`, voir
+  §4). Enregistrement via `AuthContext.updateUserProfile`, puis `router.back()` ; erreur affichée en
+  `Alert.alert` (pas de toast dans l'app — `src/components/overlays/Toast/` existe mais n'est câblé
+  nulle part, voir §7).
 
 ### Formatage (`src/helpers/format.ts`)
 
@@ -351,7 +392,7 @@ pas seulement les `+1` manuels de cette fiche.
 - `CatalogObjectIcon` (`object`, `size`, `contentSize`, `backgroundColor?`) : le composant partagé,
   utilisé par `SearchResultRow`, le héros de `ObjectDetailsScreen` (150px, affiché seulement en repli
   quand l'objet n'a pas de vraie photo — sinon c'est elle qui occupe tout le héros, voir §4
-  `ImageHeaderScrollView`), `ObjectSelectionSheet` (synthétise `{id, category: "solar_system"}`
+  `ScrollHeader`), `ObjectSelectionSheet` (synthétise `{id, category: "solar_system"}`
   depuis `SOLAR_SYSTEM_CATALOG_ID` tant que la fiche complète d'un corps du système solaire n'a pas
   répondu), et `ConjunctionCard` (x2, badges qui se chevauchent). `ObjectPicker`/`IconButtonCard` n'en
   a pas besoin : `IconButtonCard` a gagné une prop `badgeContent` générique à la place, pour ne pas
@@ -1186,7 +1227,13 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
 ### `ScreenHeader` (`src/components/layout/ScreenHeader/`)
 
 - **Variantes :** `main` (fond foncé, titre blanc) ou secondaire (`main={false}`, fond clair).
-- **Prop `image` :** elle n'agit que sur un header secondaire. Le header passe à `IMAGE_HEADER_HEIGHT` (250), affiche l'image en fond avec un dégradé sombre léger, passe le texte et le chevron en blanc, et met la barre de statut en icônes claires tant que l'écran a le focus. L'utilisateur a demandé de ne pas modifier la mise en page du texte dans cette variante : seules les couleurs changent.
+- **Props `image`/`heroColor` (variante « hero ») :** elles n'agissent que sur un header secondaire,
+  et sont deux alternatives pour le même traitement (hauteur fixe `HERO_HEADER_HEIGHT`, 250 ; texte et
+  chevron en blanc ; barre de statut en icônes claires tant que l'écran a le focus) — `image` pour une
+  vraie photo (avec un dégradé sombre léger en plus, pour le contraste du texte), `heroColor` pour un
+  simple fond uni (pas de dégradé, inutile sur une couleur déjà choisie assez sombre). Si les deux sont
+  fournis, `image` est prioritaire. L'utilisateur a demandé de ne pas modifier la mise en page du texte
+  dans cette variante : seules les couleurs changent.
 - **Sous-titre en `main` :** longtemps réservé au header secondaire (`!main`), il s'affiche désormais aussi en `main` (texte blanc atténué, style `subtitle.onDark`).
 - **Prop `compact` :** en `main`, ramène le titre à la taille de la variante secondaire (20px) tout en gardant le blanc — pour un header fusionné avec un bloc attenant qui reprend déjà le titre en grand (voir `SatelliteDetailsScreen` ci-dessous). Sans effet si `!main`.
 - **Prop `backgroundColor` :** remplace la couleur de fond par défaut (celle de `main`/secondaire), sans toucher à la couleur du texte/bouton retour ni à l'affichage du sous-titre, qui restent pilotés par `main` seul.
@@ -1225,25 +1272,38 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
   `visible` en interne (différence : ici l'état vit chez l'appelant, pour pouvoir le déclencher depuis
   un autre bouton que celui qui ouvre la modale).
 
-### `ImageHeaderScrollView` (`src/components/layout/ImageHeaderScrollView/`)
+### `ScrollHeader` (`src/components/layout/ScrollHeader/`, ex-`ImageHeaderScrollView`)
 
-- **Rôle :** un écran dont le header à image défile avec le contenu. Utilisé dans `ObservatoryDetails`
-  et dans le héros d'`ObjectDetailsScreen` quand l'objet a une vraie photo (`content.images[0]`, sinon
-  repli sur `ScreenHeader` + bloc fusionné avec `CatalogObjectIcon`, voir §2 Planétarium/Catalogue).
-- **Défilement :** l'image défile en parallaxe, deux fois moins vite que le contenu (`IMAGE_PARALLAX_SPEED`). Le contenu, opaque, glisse par-dessus.
-- **Barre compacte :** le header secondaire classique apparaît en fondu, collé en haut, une fois l'image sortie. La barre de statut bascule aussi à ce moment.
-- **Fondu de l'image :** il est attaché au haut du **contenu**, pas au header. Avec la parallaxe, un fondu fixé au header laisserait apparaître une ligne nette. Il s'estompe vers `app_colors.background` (le fond de page normal) par défaut.
+- **Rôle :** un écran dont le header hero (photo ou fond uni) défile avec le contenu. Utilisé dans
+  `ObservatoryDetails`, dans le héros d'`ObjectDetailsScreen` quand l'objet a une vraie photo
+  (`content.images[0]`, sinon repli sur `ScreenHeader` + bloc fusionné avec `CatalogObjectIcon`, voir
+  §2 Planétarium/Catalogue), et sur fond uni (`ProfileScreen`, `ProScreen`, `app_colors.primary.main`).
+- **`image`/`backgroundColor` :** deux alternatives pour le hero (même priorité que `ScreenHeader`
+  `image`/`heroColor`, voir §4 `ScreenHeader` — `ScrollHeader` ne fait que les passer tels quels).
+  Ni l'un ni l'autre fourni : pas de hero du tout, la vue qui porte le `ScreenHeader` plein (et tout le
+  calcul de défilement/parallaxe) prend alors exactement la hauteur de la barre compacte — jamais
+  `HERO_HEADER_HEIGHT` (250), qui laisserait un grand bandeau vide — et l'écran démarre directement
+  « collapsed » (barre de statut sombre, barre compacte interactive dès le montage, sans attendre un
+  geste de scroll).
+- **Défilement :** le hero défile en parallaxe, deux fois moins vite que le contenu (`HERO_PARALLAX_SPEED`). Le contenu, opaque, glisse par-dessus.
+- **Barre compacte :** le header secondaire classique apparaît en fondu, collé en haut, une fois le hero sorti. La barre de statut bascule aussi à ce moment.
+- **Fondu du hero :** il est attaché au haut du **contenu**, pas au header. Avec la parallaxe, un fondu fixé au header laisserait apparaître une ligne nette. Il s'estompe vers `app_colors.background` (le fond de page normal) par défaut.
 - **Chevauchement :** le contenu remonte de `CONTENT_OVERLAP` (40 px) sur la fin du fondu.
-- **`roundedImageBottom`** (booléen, défaut `false`) : remplace ce fondu par une coupure nette, coins
+- **`roundedBottom`** (booléen, défaut `false`) : remplace ce fondu par une coupure nette, coins
   bas arrondis (`radius.heroCard`, recadrée via `overflow: hidden`) — pour quand le premier élément de
   `children` est déjà un bloc opaque avec sa propre couleur (ex: `ObjectDetailsScreen`, dont le bloc
   badges/stats reprend le fond `primary.main` du repli sans photo). Sans ça, le fondu par défaut
   finirait soit sur une couleur différente de ce bloc, soit — en changeant sa cible — teindrait tout
-  le reste de la page (piège déjà rencontré, voir §7 si non corrigé). `roundedImageFadeColor` ajoute
-  en plus un petit fondu local (≈70px) vers cette même couleur, strictement borné à l'image (son
+  le reste de la page (piège déjà rencontré, voir §7 si non corrigé). `roundedFadeColor` ajoute
+  en plus un petit fondu local (≈70px) vers cette même couleur, strictement borné au hero (son
   propre conteneur recadré) : adoucit juste la coupure sans réintroduire ce risque de débordement.
+- **`disableFade`** (booléen, défaut `false`, ignoré si `roundedBottom` est fourni) : retire le fondu
+  par défaut sans les effets de bord de `roundedBottom` (pas de coins arrondis, pas de changement du
+  chevauchement) — coupure nette à la même position, toujours couverte par un fond opaque (jamais un
+  vrai gap transparent). Utilisé par `ProfileScreen` (hero en `backgroundColor`, pas de bloc de
+  couleur différente juste en dessous à raccorder).
 - **Pas de `FlatList` dans le contenu :** c'est un `ScrollView`. L'utilisateur s'engage à ne pas y mettre de `FlatList`.
-- **`trailingElement`** (ex: bouton favori) : posé seulement sur le header plein (sur l'image), pas sur
+- **`trailingElement`** (ex: bouton favori) : posé seulement sur le header plein (sur le hero), pas sur
   la barre compacte — celle-ci a une teinte de fond différente et l'élément devrait deviner sa propre
   couleur selon l'état de collapse ; plutôt que ça, il reste visible tant qu'on n'a pas scrollé.
 
@@ -1279,6 +1339,13 @@ le piège de `KeyboardAvoidingView`/`Modal` en §2. Pas de dépendance i18n prop
 viennent de l'appelant (`startLabel`/`endLabel`/`pickerStartTitle`/...), comme `InputWithIcon`/
 `SelectInput`. L'invariant « la fin ne précède jamais le début » est géré à l'intérieur du
 composant, pas laissé à chaque appelant.
+
+### `DateField` (`src/components/inputs/DateField/`)
+
+Même principe que `DateRangeField` (boîte native Android / panneau maison iOS), mais pour une seule
+date (ex : date de naissance d'`EditProfileScreen`) plutôt qu'une période — `value`/`onChange` sur une
+`Date | null` unique, `minimumDate`/`maximumDate` facultatifs. Pas de logique d'invariant début/fin à
+gérer, sinon structure de composant identique (même styles de panneau iOS).
 
 ### `SkyPreview` (`src/components/charts/SkyPreview/`)
 
@@ -1731,7 +1798,8 @@ On ne peut pas lancer l'app depuis un agent. Méthodes utilisées jusqu'ici :
 | `src/components/cards/ObjectCardLite/ObjectCardLite.tsx` | Libellé d'accessibilité du bouton de suppression écrit en dur en français (« Retirer de la liste ») |
 | `src/screens/Tools/SatelliteTracker/SatellitesScreen.tsx` | Condition PRO de la section « Mes satellites » inversée (`userIsPro ? <LockedFeatureCard /> : <liste réelle />`) : affiche la carte verrouillée aux comptes PRO et la liste réelle aux comptes non-PRO. Repéré en construisant `LightPollutionMapScreen` (qui, lui, utilise la bonne condition) |
 | `src/i18n/locales/{en,it}/common.json` | Le bloc `lightPollution` (`indicators`, `indicatorDescriptions`, `sqm.numeric`, `limitingMagnitude`) n'existe que dans `fr` : en/it retombent silencieusement sur le français pour tout texte lié à l'échelle de Bortle (`ObservatoryDetails`, `StepTwo`, `LightPollutionMapScreen`) |
-| `src/i18n/locales/{en,it}/auth/profile.json` | Lacunes importantes au-delà du bloc `infos.subscription` (complété) : `it` n'a quasiment que `recap.sessions`, `en` n'a ni `screen.title` ni `observations.*` — ProfileScreen retombe silencieusement sur le français pour tout le reste en `en`/`it` |
+| `src/i18n/locales/{en,it}/auth/profile.json` | `screen.title`/`infos.role` complétés (en/it), mais lacunes encore importantes au-delà : `it` n'a toujours que `screen`/`recap.sessions`/`infos.role`/`infos.subscription`, `en` n'a pas `observations.*` — ProfileScreen retombe silencieusement sur le français pour tout le reste en `en`/`it` |
+| `src/components/overlays/Toast/Toast.tsx` | Composant non terminé (texte en dur « Je suis un toast »), jamais monté ni câblé à un déclencheur nulle part dans l'app — tout retour utilisateur passe pour l'instant par `Alert.alert` natif |
 
 Quand l'un de ces problèmes est corrigé, retire sa ligne et note la correction au journal (§8).
 
@@ -1754,6 +1822,28 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-17** — même commit — Profil utilisateur : écran `EditProfileScreen` (route `/profile/edit`,
+  parité avec `PersonnalInfosScreen` de `main`) pour changer l'image de profil, le prénom/nom, le nom
+  d'utilisateur, la bio et la date de naissance (nouveau composant `DateField`) ; `AuthContext` gagne
+  `updateUserProfile` (PATCH `/auth/profile/update` + `refreshAuthUser`) ; `getUserProfilePicture`
+  répond maintenant le placeholder par défaut au lieu de `undefined` sans image choisie — §2 Profil
+  utilisateur, §4 `DateField`.
+- **2026-12-17** — même commit — `ScrollHeader` (renommé depuis `ImageHeaderScrollView`) : accepte
+  un fond uni (`backgroundColor`) en plus d'une photo (répercuté côté `ScreenHeader` : `heroColor` à
+  côté de `image`), nouveau prop `disableFade` (coupure nette sans les effets de bord de
+  `roundedBottom`), et sans aucun hero (ni image ni couleur) la barre pleine prend désormais la hauteur
+  exacte de la barre compacte (plus `HERO_HEADER_HEIGHT` fixe) — §4 `ScrollHeader`/`ScreenHeader`.
+- **2026-12-17** — même commit — Authentification : `loginUser` envoie enfin `{ email, password }` en
+  corps de requête à `/auth/login` et vérifie la réponse avant `setAuthUser` (corrige une redirection
+  silencieuse vers l'accueil sur identifiants invalides) ; `firebaseConfig.ts` ne traite plus que
+  `auth/already-initialized` comme bénin dans le `catch` d'`initializeAuth` (toute autre erreur
+  loggée, au lieu de retomber en silence sur une persistance mémoire uniquement) ; `getUserRole`
+  préfixe ses clés par le namespace `common:` (3 langues complétées) ; `ProfileScreen` protège l'accès
+  à `authUser.createdAt`/`updatedAt`, absents pour certains comptes — §2 Authentification, Profil
+  utilisateur.
+- **2026-12-17** — même commit — Tableau « Gratuit ou PRO » (`src/helpers/tools/proComparisonTable.ts`,
+  `tools/pro:comparison.access`) : texte libre par outil (ex: « ISS/CSS » → « Illimité ») au lieu d'être
+  dérivé du niveau d'accès générique — §2 Abonnement Astroshare PRO.
 - **2026-12-07** — `14864dbc` — Écran Astroshare PRO (`src/screens/Tools/Pro/ProScreen.tsx`, route
   `/tools/pro`) : badge/titre/offres RevenueCat, « Inclus dans PRO », tableau « Gratuit ou PRO »
   piloté par `src/helpers/tools/proComparisonTable.ts` + `toolsList`, FAQ ; `LockedFeatureCard` de

@@ -24,12 +24,22 @@ let auth: Auth;
 
 try {
   console.log("[Firebase] INIT NEW AUTH INSTANCE");
-  
+
   auth = initializeAuth(app, {
     persistence: getReactNativePersistence(AsyncStorage),
   });
-} catch {
-  console.log("[Firebase] REUSE AUTH INSTANCE");
+} catch (error: any) {
+  // `initializeAuth` ne peut être appelé qu'une fois par `app` : en Fast Refresh, ce module est
+  // ré-exécuté sans que l'app Firebase soit recréée, donc un 2e appel lève "auth/already-initialized"
+  // — attendu, sans danger pour la persistance (le même Auth, déjà configuré avec AsyncStorage, est
+  // juste récupéré). Toute AUTRE erreur (ex: AsyncStorage pas encore prêt au cold start) ferait
+  // silencieusement retomber `getAuth(app)` sur une persistance mémoire (perdue à chaque reload) —
+  // on la logge donc explicitement au lieu de l'avaler, pour ne pas la masquer en prod.
+  if (error?.code !== "auth/already-initialized") {
+    console.error("[Firebase] initializeAuth failed, falling back to getAuth (persistence may be memory-only): ", error);
+  } else {
+    console.log("[Firebase] REUSE AUTH INSTANCE");
+  }
   auth = getAuth(app);
 }
 

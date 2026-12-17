@@ -4,7 +4,7 @@
     "badge": "Astroshare PRO",
     "title": "L'astronomie, simplement",
     "subtitle": "Pratiquez l'astronomie, sans limites",
-    "restore": "Restaurer"
+    "restore": "Restaurer mes achats"
   },
   "plans": {
     "monthly": { "name": "Mensuel", "noCommitment": "sans engagement", "period": "mois" },
@@ -38,19 +38,24 @@
   "included": {
     "title": "Inclus dans PRO",
     "satellites": { "title": "Satellites personnalisés", "description": "Ajoutez n'importe quel identifiant NORAD" },
-    "models3d": { "title": "Tous les modèles 3D", "description": "XX modèles supplémentaires" }, // TODO : Ajouter le nombre exact de modèles 3D supplémentaires
+    "models3d": { "title": "Tous les modèles 3D", "description": "La collection complète, à explorer" },
     "photoTools": { "title": "Outils photo", "description": "Temps de pose, échantillonnage, cadrage" },
     "sunTools": { "title": "Météo de l'espace avancée", "description": "Prévisions et alertes solaires détaillées" },
-    "transits": { "title": "Transits de satellites", "description": "Passages devant la Lune ou le Soleil" }
+    "transits": { "title": "Transits de satellites", "description": "Passages devant la Lune ou le Soleil" },
+    "eclipse": { "title": "Calculateur d'éclipses", "description": "Éclipses Solaires et Lunaires" }
   },
   "comparison": {
     "title": "Gratuit ou PRO",
     "columns": { "free": "Gratuit", "pro": "PRO" },
     "access": {
-      "free": { "free": "Oui", "pro": "Oui" },
-      "freemium": { "free": "Limité", "pro": "Illimité" },
-      "premium": { "free": "—", "pro": "Oui" },
-      "partner": { "free": "—", "pro": "Oui" }
+      "satellite-tracker": { "free": "ISS/CSS", "pro": "Illimité" },
+      "3d-viewer": { "free": "10", "pro": "30" },
+      "light-pollution-map": { "free": "—", "pro": "Inclus" },
+      "eclipses": { "free": "—", "pro": "Inclus" },
+      "satellite-transits": { "free": "—", "pro": "Inclus" },
+      "night-planner": { "free": "1 plan", "pro": "Illimité" },
+      "conjunctions-calculator": { "free": "Planètes", "pro": "Tous les astres" },
+      "space-weather": { "free": "Basique", "pro": "Alertes avancées" }
     }
   },
   "faq": {

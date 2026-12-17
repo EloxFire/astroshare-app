@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
-import { ArrowRight, BringToFront, Camera, Rotate3d, Satellite, Sun } from "lucide-react-native";
+import { ArrowRight, BringToFront, Camera, Eclipse, Rotate3d, Satellite, Sun } from "lucide-react-native";
 import type { PurchasesPackage } from "react-native-purchases";
-import { ImageHeaderScrollView } from "../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
+import { ScrollHeader } from "../../../components/layout/ScrollHeader/ScrollHeader";
 import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors } from "../../../helpers/variables";
 import { useAuth } from "../../../context/AuthContext";
@@ -142,12 +142,11 @@ const ProScreen = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ImageHeaderScrollView
+      <ScrollHeader
         title={t("header.compactTitle")}
         image={require("../../../../assets/images/pro/subscription-header.jpg")}
-        trailingElement={restoreLink}
-        roundedImageBottom
-        roundedImageFadeColor={app_colors.primary.main}
+        roundedBottom
+        roundedFadeColor={app_colors.primary.main}
       >
         <View style={styles.heroPanel}>
           <Badge text={t("header.badge")} backgroundColor={app_colors.yellow.main} foregroundColor={app_colors.primary.main} />
@@ -219,6 +218,10 @@ const ProScreen = () => {
                 </>
               )}
 
+              <View style={styles.restoreLinkContainer}>
+                {restoreLink}
+              </View>
+
               {errorMessage && <Text style={styles.errorText}>{errorMessage}</Text>}
               {successMessage && <Text style={[styles.errorText, { color: app_colors.white }]}>{successMessage}</Text>}
             </>
@@ -231,9 +234,10 @@ const ProScreen = () => {
             <View style={styles.includedList}>
               <IconButtonCard icon={Satellite} title={t("included.satellites.title")} subtitle={t("included.satellites.description")} badgeBackgroundColor={app_colors.accent.light} />
               <IconButtonCard icon={Rotate3d} title={t("included.models3d.title")} subtitle={t("included.models3d.description")} badgeBackgroundColor={app_colors.accent.light} />
-              <IconButtonCard icon={Camera} title={t("included.photoTools.title")} subtitle={t("included.photoTools.description")} badgeBackgroundColor={app_colors.yellow.light} />
+              {/* <IconButtonCard icon={Camera} title={t("included.photoTools.title")} subtitle={t("included.photoTools.description")} badgeBackgroundColor={app_colors.yellow.light} /> */}
               <IconButtonCard icon={Sun} title={t("included.sunTools.title")} subtitle={t("included.sunTools.description")} badgeBackgroundColor={app_colors.yellow.light} />
               <IconButtonCard icon={BringToFront} title={t("included.transits.title")} subtitle={t("included.transits.description")} badgeBackgroundColor={app_colors.yellow.light} />
+              <IconButtonCard icon={Eclipse} title={t("included.eclipse.title")} subtitle={t("included.eclipse.description")} badgeBackgroundColor={app_colors.yellow.light} />
             </View>
           </View>
 
@@ -263,7 +267,7 @@ const ProScreen = () => {
             </TouchableOpacity>
           </View>
         </View>
-      </ImageHeaderScrollView>
+      </ScrollHeader>
     </View>
   );
 };

@@ -7,10 +7,7 @@ export const profileScreenStyles = {
     flexDirection: "column" as const,
     justifyContent: "flex-start" as const,
     alignItems: "center" as const,
-    backgroundColor: app_colors.primary.main,
     paddingBottom: 10,
-    borderBottomLeftRadius: radius.heroCard,
-    borderBottomRightRadius: radius.heroCard,
     gap: 10,
     
     profilePicture: {

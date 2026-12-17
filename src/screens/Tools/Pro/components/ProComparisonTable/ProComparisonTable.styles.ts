@@ -22,7 +22,7 @@ export const proComparisonTableStyles = {
     },
 
     free: {
-      width: 64,
+      width: 80,
       textAlign: "center" as const,
       fontFamily: "DMMonoMedium",
       fontSize: 10,
@@ -30,7 +30,7 @@ export const proComparisonTableStyles = {
     },
 
     pro: {
-      width: 64,
+      width: 80,
       textAlign: "center" as const,
       fontFamily: "DMMonoMedium",
       fontSize: 10,
@@ -59,15 +59,15 @@ export const proComparisonTableStyles = {
     },
 
     value: {
-      width: 64,
+      width: 80,
       textAlign: "center" as const,
       fontFamily: "DMMonoRegular",
       fontSize: 12,
-      color: app_colors.primary.medium,
+      color: app_colors.primary.main,
     },
 
     proValue: {
-      width: 64,
+      width: 80,
       textAlign: "center" as const,
       fontFamily: "DMMonoMedium",
       fontSize: 12,

@@ -18,7 +18,7 @@ import { getAltitudeCurve, findPreviousHorizonCrossing } from "../../../helpers/
 import { useLocation } from "../../../context/LocationContext";
 import { useAppUnits } from "../../../hooks/useAppUnits";
 import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHeader";
-import { ImageHeaderScrollView } from "../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
+import { ScrollHeader } from "../../../components/layout/ScrollHeader/ScrollHeader";
 import SectionHeader from "../../../components/layout/SectionHeader/SectionHeader";
 import Badge from "../../../components/Badges/Badge/Badge";
 import Button from "../../../components/buttons/Button/Button";
@@ -287,7 +287,7 @@ const ObjectDetailsScreen = () => {
 
   // Badges "neutres" (constellation, œil nu — la catégorie garde son jaune dans tous les cas) et
   // tuiles de stats : toujours le traitement "fond sombre", qu'il soit uni (pas de photo) ou une
-  // photo assombrie vers primary.main (voir ImageHeaderScrollView, variante "card") — les deux cas
+  // photo assombrie vers primary.main (voir ScrollHeader, variante "card") — les deux cas
   // posent désormais headerInfo sur un fond sombre, plus de variante claire.
   const neutralBadgeBg = withOpacity(app_colors.white, 0.15);
   const neutralBadgeFg = app_colors.white;
@@ -459,26 +459,26 @@ const ObjectDetailsScreen = () => {
 
   // Même bloc badges/stats (heroHeader) dans les deux cas, toujours en clair. Sans photo :
   // ScreenHeader pinné (fond uni primary.main) + ce bloc juste en dessous, avec l'illustration de
-  // catégorie. Avec une photo : ImageHeaderScrollView (même composant que ObservatoryDetails) gère
+  // catégorie. Avec une photo : ScrollHeader (même composant que ObservatoryDetails) gère
   // le header — image jusqu'en haut de l'écran (sous la barre de statut), parallaxe, barre compacte
-  // au scroll — avec `roundedImageBottom` : coins arrondis (radius.heroCard) au lieu du fondu par
+  // au scroll — avec `roundedBottom` : coins arrondis (radius.heroCard) au lieu du fondu par
   // défaut, qui aurait soit teinté tout le reste de la page en primary.main (en changeant sa
-  // couleur), soit fini sur une couleur différente de ce bloc juste en dessous. `roundedImageFadeColor`
+  // couleur), soit fini sur une couleur différente de ce bloc juste en dessous. `roundedFadeColor`
   // ajoute un petit fondu local vers cette même couleur, borné à l'image (voir ses propres
   // commentaires) : adoucit juste la coupure, sans réintroduire ce risque de débordement.
   return (
     <View style={globalStyles.screen}>
       {heroImage ? (
-        <ImageHeaderScrollView
+        <ScrollHeader
           title={object.name}
           image={{ uri: heroImage.url }}
           trailingElement={favoriteButton}
-          roundedImageBottom
-          roundedImageFadeColor={app_colors.primary.main}
+          roundedBottom
+          roundedFadeColor={app_colors.primary.main}
         >
           <View style={objectDetailsScreenStyles.heroHeader}>{headerInfo}</View>
           <View style={globalStyles.content}>{mainContent}</View>
-        </ImageHeaderScrollView>
+        </ScrollHeader>
       ) : (
         <>
           <ScreenHeader backgroundColor={app_colors.primary.main} title={object.name} trailingElement={favoriteButton} />

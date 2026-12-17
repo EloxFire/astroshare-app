@@ -2,7 +2,7 @@ import { Image, Text, TouchableOpacity, View } from "react-native"
 import { router, useLocalSearchParams } from "expo-router"
 import { useUserDataStore } from "../../../../store/userData.store"
 import { globalStyles } from "../../../../helpers/globalStyles"
-import { ImageHeaderScrollView } from "../../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView"
+import { ScrollHeader } from "../../../../components/layout/ScrollHeader/ScrollHeader"
 import { useTranslation } from "react-i18next"
 import { Pencil, Share2, Trash2 } from "lucide-react-native"
 import { observatoryDetailsStyles } from "./ObservatoryDetails.styles"
@@ -48,7 +48,7 @@ const ObservatoryDetails = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ImageHeaderScrollView title={t('screenTitle')} image={observatory.image ? {uri: observatory.image} : require('../../../../../assets/images/placeholders/observatory-landscape.png')}>
+      <ScrollHeader title={t('screenTitle')} image={observatory.image ? {uri: observatory.image} : require('../../../../../assets/images/placeholders/observatory-landscape.png')}>
         <View style={[globalStyles.screen.content, {backgroundColor: 'transparent'}]}>
 
           <View style={observatoryDetailsStyles.titleContainer}>
@@ -158,7 +158,7 @@ const ObservatoryDetails = () => {
             ]}
           />
         </View>
-      </ImageHeaderScrollView>
+      </ScrollHeader>
 
       <View style={globalStyles.screen.content}>
         <View style={observatoryDetailsStyles.actions}>

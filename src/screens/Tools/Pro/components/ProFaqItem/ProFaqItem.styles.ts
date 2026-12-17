@@ -25,10 +25,10 @@ export const proFaqItemStyles = {
   },
 
   answer: {
-    fontFamily: "DMMonoRegular",
-    fontSize: 12,
-    lineHeight: 12 * 1.5,
-    color: app_colors.primary.medium,
+    fontFamily: "ZTNatureRegular",
+    fontSize: 14,
+    lineHeight: 14 * 1.5,
+    color: app_colors.primary.main,
     paddingHorizontal: 14,
     paddingBottom: 14,
   },

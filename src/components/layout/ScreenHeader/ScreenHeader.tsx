@@ -27,8 +27,13 @@ interface ScreenHeaderProps {
   disableBackButton?: boolean;
   customElement?: React.ReactNode;
   // Image de fond, uniquement pour un header secondaire (ignorée si `main`) : le header passe
-  // alors à une hauteur fixe, avec le texte et le bouton retour en blanc.
+  // alors à une hauteur fixe, avec le texte et le bouton retour en blanc. Alternative à `heroColor`
+  // ci-dessous — si les deux sont fournis, l'image est prioritaire.
   image?: ImageSourcePropType;
+  // Alternative à `image` pour le même traitement "hero" (hauteur fixe, texte blanc) mais avec un
+  // fond uni plutôt qu'une photo — ex: un écran sans image dédiée qui veut quand même ce bandeau.
+  // Choisir une couleur assez sombre pour rester lisible en blanc (ex: primary.main).
+  heroColor?: string;
   noBackground?: boolean;
   // Remplace le fond par défaut (primary.main en `main`, background clair sinon), sans toucher au
   // reste : `main` continue de piloter la couleur du texte/bouton retour et l'affichage du
@@ -44,14 +49,14 @@ interface ScreenHeaderProps {
   trailingElement?: React.ReactNode;
 }
 
-export const ScreenHeader = ({ title, main = true, disableBackButton = false, subtitle, customElement, image, noBackground = false, backgroundColor, compact = false, trailingElement }: ScreenHeaderProps) => {
+export const ScreenHeader = ({ title, main = true, disableBackButton = false, subtitle, customElement, image, heroColor, noBackground = false, backgroundColor, compact = false, trailingElement }: ScreenHeaderProps) => {
   const canGoBack = router.canGoBack();
   const pathname = usePathname();
 
   const { authUser } = useAuth();
 
   const isHomeScreen = pathname === "/";
-  const withImage = !main && image !== undefined;
+  const withHero = !main && (image !== undefined || heroColor !== undefined);
 
   // Icônes de la barre de statut en clair sur le dégradé sombre, tant que l'écran a le focus. Pas
   // de reset au blur : l'écran suivant fixe déjà sa propre couleur à son propre focus, et un reset
@@ -59,9 +64,9 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
   // après la fin de la transition, donc après coup — voir le même correctif dans les écrans).
   useFocusEffect(
     useCallback(() => {
-      if (!withImage) return;
+      if (!withHero) return;
       StatusBar.setStyle("light");
-    }, [withImage])
+    }, [withHero])
   );
 
   const handleProfilePress = () => {
@@ -84,27 +89,35 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
   }
 
   return (
-      <SafeAreaView style={[screenHeaderStyles.container, !main && screenHeaderStyles.container.light, withImage && screenHeaderStyles.container.withImage, noBackground && screenHeaderStyles.container.noBackground, backgroundColor !== undefined && { backgroundColor }]}>
+      <SafeAreaView style={[screenHeaderStyles.container, !main && screenHeaderStyles.container.light, withHero && screenHeaderStyles.container.withHero, noBackground && screenHeaderStyles.container.noBackground, backgroundColor !== undefined && { backgroundColor }]}>
         {
-          withImage && (
+          withHero && (
             <>
-              <View style={screenHeaderStyles.container.withImage.imageContainer}>
-                <Image source={image} style={screenHeaderStyles.container.withImage.imageContainer.image} />
+              <View style={screenHeaderStyles.container.withHero.imageContainer}>
+                {image ? (
+                  <Image source={image} style={screenHeaderStyles.container.withHero.imageContainer.image} />
+                ) : (
+                  <View style={[screenHeaderStyles.container.withHero.imageContainer.image, { backgroundColor: heroColor }]} />
+                )}
               </View>
-              {/* Le dégradé garde une seule couleur et ne fait varier que son opacité, jamais
-                  "transparent" : transparent = noir à 0% d'opacité, ce qui salirait la transition. */}
-              <View style={screenHeaderStyles.container.withImage.overlay}>
-                <Svg width="100%" height="100%">
-                  <Defs>
-                    <LinearGradient id="screenHeaderImageScrim" x1="0" y1="0" x2="0" y2="1">
-                      {IMAGE_SCRIM_STOPS.map(({ offset, opacity }) => (
-                        <Stop key={offset} offset={offset} stopColor={app_colors.primary.main} stopOpacity={opacity} />
-                      ))}
-                    </LinearGradient>
-                  </Defs>
-                  <Rect width="100%" height="100%" fill="url(#screenHeaderImageScrim)" />
-                </Svg>
-              </View>
+              {/* Dégradé de contraste, uniquement sur une photo : un fond uni n'a pas besoin d'être
+                  assombri pour que le texte blanc reste lisible. Une seule couleur dont seule
+                  l'opacité varie, jamais "transparent" : transparent = noir à 0% d'opacité, ce qui
+                  salirait la transition. */}
+              {image && (
+                <View style={screenHeaderStyles.container.withHero.overlay}>
+                  <Svg width="100%" height="100%">
+                    <Defs>
+                      <LinearGradient id="screenHeaderImageScrim" x1="0" y1="0" x2="0" y2="1">
+                        {IMAGE_SCRIM_STOPS.map(({ offset, opacity }) => (
+                          <Stop key={offset} offset={offset} stopColor={app_colors.primary.main} stopOpacity={opacity} />
+                        ))}
+                      </LinearGradient>
+                    </Defs>
+                    <Rect width="100%" height="100%" fill="url(#screenHeaderImageScrim)" />
+                  </Svg>
+                </View>
+              )}
             </>
           )
         }
@@ -135,15 +148,15 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
         <View style={screenHeaderStyles.container.titleContainer}>
           {canGoBack && !disableBackButton && (
             <TouchableOpacity style={screenHeaderStyles.backButton} onPress={() => router.back()}>
-              <ChevronLeft color={!main && !withImage ? noBackground ? app_colors.white : app_colors.primary.main : app_colors.white} size={24} />
+              <ChevronLeft color={!main && !withHero ? noBackground ? app_colors.white : app_colors.primary.main : app_colors.white} size={24} />
             </TouchableOpacity>
           )}
           {
             title && (
               <View style={trailingElement ? screenHeaderStyles.container.titleContainer.titleBlock : undefined}>
-                <Text style={[screenHeaderStyles.container.titleContainer.title, !main && screenHeaderStyles.container.titleContainer.title.light, withImage && screenHeaderStyles.container.titleContainer.title.onImage, noBackground && screenHeaderStyles.container.titleContainer.title.noBackground, main && compact && screenHeaderStyles.container.titleContainer.title.compact]}>{title}</Text>
+                <Text style={[screenHeaderStyles.container.titleContainer.title, !main && screenHeaderStyles.container.titleContainer.title.light, withHero && screenHeaderStyles.container.titleContainer.title.onHero, noBackground && screenHeaderStyles.container.titleContainer.title.noBackground, main && compact && screenHeaderStyles.container.titleContainer.title.compact]}>{title}</Text>
                 {subtitle && (
-                  <Text style={[screenHeaderStyles.container.titleContainer.subtitle, withImage && screenHeaderStyles.container.titleContainer.subtitle.onImage, main && screenHeaderStyles.container.titleContainer.subtitle.onDark]}>{subtitle}</Text>
+                  <Text style={[screenHeaderStyles.container.titleContainer.subtitle, withHero && screenHeaderStyles.container.titleContainer.subtitle.onHero, main && screenHeaderStyles.container.titleContainer.subtitle.onDark]}>{subtitle}</Text>
                 )}
                 {customElement}
               </View>

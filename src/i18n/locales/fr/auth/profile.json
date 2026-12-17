@@ -31,6 +31,7 @@
     "lastname": "Nom de famille",
     "noFirstname": "Aucun prénom défini",
     "noLastname": "Aucun nom de famille défini",
+    "role": "Type",
     "timestamps": {
       "title": "Compte",
       "createdAt": "Compte créé le",

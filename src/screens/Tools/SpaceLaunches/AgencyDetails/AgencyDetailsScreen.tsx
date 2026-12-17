@@ -9,7 +9,7 @@ import { getAgencyById } from "../../../../helpers/api/launches/agencies";
 import { getLaunchImageUrl } from "../../../../helpers/spaceLaunches/launchImage";
 import { Agency } from "../../../../types/spaceLaunches/Agency";
 import { ScreenHeader } from "../../../../components/layout/ScreenHeader/ScreenHeader";
-import { ImageHeaderScrollView } from "../../../../components/layout/ImageHeaderScrollView/ImageHeaderScrollView";
+import { ScrollHeader } from "../../../../components/layout/ScrollHeader/ScrollHeader";
 import Badge from "../../../../components/Badges/Badge/Badge";
 import ListCard from "../../../../components/cards/ListCard/ListCard";
 import InfoCard from "../../../../components/cards/InfoCard/InfoCard";
@@ -59,7 +59,7 @@ const AgencyDetailsScreen = () => {
 
   return (
     <View style={globalStyles.screen}>
-      <ImageHeaderScrollView
+      <ScrollHeader
         title={agency.name}
         subtitle={agency.abbrev}
         image={heroImageUrl ? { uri: heroImageUrl } : require("../../../../../assets/images/placeholders/no-picture.png")}
@@ -112,7 +112,7 @@ const AgencyDetailsScreen = () => {
             </View>
           )}
         </View>
-      </ImageHeaderScrollView>
+      </ScrollHeader>
     </View>
   );
 }

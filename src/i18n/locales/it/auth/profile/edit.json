@@ -1,0 +1,21 @@
+{
+  "title": "Modifica il mio profilo",
+  "picture": {
+    "title": "Immagine del profilo",
+    "subtitle": "Scegli un'illustrazione per il tuo profilo utente",
+    "none": "Nessuna"
+  },
+  "fields": {
+    "title": "Informazioni personali",
+    "subtitle": "Modifica le tue informazioni personali",
+    "username": "Nome utente",
+    "firstname": "Nome",
+    "lastname": "Cognome",
+    "bio": "Bio",
+    "birthday": "Data di nascita",
+    "birthdayPlaceholder": "Seleziona una data",
+    "datePickerDone": "Conferma"
+  },
+  "save": "Salva le modifiche",
+  "saveError": "Si è verificato un errore durante il salvataggio del profilo. Riprova."
+}
