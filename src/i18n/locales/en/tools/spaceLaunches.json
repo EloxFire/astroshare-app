@@ -96,7 +96,11 @@
       "subtitle": "Get an alert before liftoff",
       "timing24h": "24 h before",
       "timing1h": "1 h before",
-      "timing10min": "10 min before"
+      "timing10min": "10 min before",
+      "notification": {
+        "title": "Mission {{missionName}}",
+        "body": "{{timing}}: liftoff of mission {{missionName}} ({{providerName}})."
+      }
     }
   },
   "errors": {

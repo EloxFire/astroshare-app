@@ -34,6 +34,10 @@
     "pingSuccessTitle": "Notification enabled",
     "pingSuccessMessage": "You'll be notified when the next image is published.",
     "pingErrorTitle": "Error",
-    "pingErrorMessage": "Something went wrong, please try again later."
+    "pingErrorMessage": "Something went wrong, please try again later.",
+    "notification": {
+      "title": "Astronomy Picture of the Day available",
+      "body": "{{title}} is now available."
+    }
   }
 }

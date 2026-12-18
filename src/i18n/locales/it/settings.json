@@ -40,6 +40,10 @@
     "observatories": {
       "name": "Osservatori",
       "description": "Gestisci i tuoi luoghi di osservazione"
+    },
+    "notifications": {
+      "name": "Notifiche",
+      "description": "Gestisci le notifiche di Astroshare"
     }
   },
   "observatories": {
@@ -74,6 +78,23 @@
     "temperature": {
       "title": "Fahrenheit",
       "description": "Mostra le temperature in Fahrenheit invece che in Celsius"
+    }
+  },
+  "notifications": {
+    "title": "Notifiche",
+    "channels": {
+      "subtitle": "Scegli le notifiche che vuoi ricevere",
+      "empty": "Nessun canale di notifica disponibile al momento."
+    },
+    "permissionDenied": {
+      "title": "Notifiche disattivate",
+      "message": "Hai rifiutato le notifiche per Astroshare. Attivale dalle impostazioni del tuo dispositivo.",
+      "openSettings": "Apri le impostazioni",
+      "cancel": "Annulla"
+    },
+    "error": {
+      "title": "Errore",
+      "message": "Si è verificato un errore, riprova più tardi."
     }
   }
 }

@@ -96,7 +96,11 @@
       "subtitle": "Ricevi un avviso prima del decollo",
       "timing24h": "24 h prima",
       "timing1h": "1 h prima",
-      "timing10min": "10 min prima"
+      "timing10min": "10 min prima",
+      "notification": {
+        "title": "Missione {{missionName}}",
+        "body": "{{timing}}: decollo della missione {{missionName}} ({{providerName}})."
+      }
     }
   },
   "errors": {

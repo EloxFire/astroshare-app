@@ -44,6 +44,10 @@
     "observatories": {
       "name": "Observatories",
       "description": "Manage your observation spots"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "description": "Manage Astroshare notifications"
     }
   },
   "observatories": {
@@ -78,6 +82,23 @@
     "temperature": {
       "title": "Fahrenheit",
       "description": "Show temperatures in Fahrenheit instead of Celsius"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "channels": {
+      "subtitle": "Choose which notifications you want to receive",
+      "empty": "No notification channel available right now."
+    },
+    "permissionDenied": {
+      "title": "Notifications disabled",
+      "message": "You've denied notifications for Astroshare. Enable them from your device settings.",
+      "openSettings": "Open settings",
+      "cancel": "Cancel"
+    },
+    "error": {
+      "title": "Error",
+      "message": "Something went wrong, please try again later."
     }
   }
 }

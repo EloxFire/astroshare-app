@@ -96,7 +96,11 @@
       "subtitle": "Reçois une alerte avant le décollage",
       "timing24h": "24 h avant",
       "timing1h": "1 h avant",
-      "timing10min": "10 min avant"
+      "timing10min": "10 min avant",
+      "notification": {
+        "title": "Mission {{missionName}}",
+        "body": "{{timing}} : décollage de la mission {{missionName}} ({{providerName}})."
+      }
     }
   },
   "errors": {

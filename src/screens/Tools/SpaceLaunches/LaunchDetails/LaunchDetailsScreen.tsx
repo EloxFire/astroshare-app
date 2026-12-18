@@ -2,13 +2,16 @@ import { useEffect } from "react";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { MapPin, Video } from "lucide-react-native";
+import dayjs from "dayjs";
+import { Bell, MapPin, Video } from "lucide-react-native";
 import { globalStyles } from "../../../../helpers/globalStyles";
 import { app_colors, withOpacity } from "../../../../helpers/variables";
 import { useAppUnits } from "../../../../hooks/useAppUnits";
 import { useAgencyLogo } from "../../../../hooks/useAgencyLogo";
-import { getLaunchProbability } from "../../../../helpers/spaceLaunches/launchStatus";
+import { getLaunchProbability, isTerminalLaunchStatus } from "../../../../helpers/spaceLaunches/launchStatus";
 import { getLaunchImageUrl } from "../../../../helpers/spaceLaunches/launchImage";
+import { scheduleLocalNotification, cancelLocalNotification } from "../../../../helpers/notifications/localNotifications";
+import { useUserDataStore } from "../../../../store/userData.store";
 import { useSpaceLaunches } from "../../../../context/SpaceLaunchesContext";
 import { Launch } from "../../../../types/spaceLaunches/Launch";
 import { ScrollHeader } from "../../../../components/layout/ScrollHeader/ScrollHeader";
@@ -24,11 +27,23 @@ import LaunchWindowChart from "../../../../components/SpaceLaunches/LaunchWindow
 import { launchDetailsScreenStyles } from "./LaunchDetailsScreen.styles";
 import SectionHeader from "../../../../components/layout/SectionHeader/SectionHeader";
 
+// Rappel de lancement : choix unique parmi ces 3 délais (pas de multi-sélection, voir le plan) —
+// sélectionner un badge annule le rappel précédemment programmé pour ce lancement.
+const FOLLOW_TIMINGS: { minutes: number; labelKey: "timing24h" | "timing1h" | "timing10min" }[] = [
+  { minutes: 24 * 60, labelKey: "timing24h" },
+  { minutes: 60, labelKey: "timing1h" },
+  { minutes: 10, labelKey: "timing10min" },
+];
+const DEFAULT_FOLLOW_OFFSET_MINUTES = 60;
+
 const LaunchDetailsScreen = () => {
   const launchId = useLocalSearchParams().id as string;
   const { t } = useTranslation("tools/spaceLaunches");
   const { getLaunchById } = useSpaceLaunches();
   const launch = getLaunchById(launchId);
+  const scheduledNotifications = useUserDataStore((state) => state.scheduledNotifications);
+  const setScheduledNotification = useUserDataStore((state) => state.setScheduledNotification);
+  const clearScheduledNotification = useUserDataStore((state) => state.clearScheduledNotification);
 
   // Pas de route /:id côté API : si l'id n'est plus dans les 30 prochains lancements (lien ouvert
   // après coup, ou données rafraîchies), on revient à la liste plutôt que d'afficher un écran vide.
@@ -45,6 +60,50 @@ const LaunchDetailsScreen = () => {
   const probability = getLaunchProbability(launch.probability);
   const precisionName = launch.net_precision?.name;
   const imageUrl = getLaunchImageUrl(launch.image);
+
+  const followKey = `launch:${launch.id}`;
+  const followEntry = scheduledNotifications[followKey];
+  const isFollowing = !!followEntry;
+
+  const scheduleFollowReminder = async (minutes: number) => {
+    if (followEntry) {
+      await cancelLocalNotification(followEntry.notificationId);
+    }
+
+    const timingLabel = t(`details.follow.${FOLLOW_TIMINGS.find((timing) => timing.minutes === minutes)?.labelKey ?? "timing1h"}`);
+    const notificationId = await scheduleLocalNotification({
+      title: t("details.follow.notification.title", { missionName: launch.name }),
+      body: t("details.follow.notification.body", {
+        timing: timingLabel,
+        missionName: launch.name,
+        providerName: launch.launch_service_provider.name,
+      }),
+      date: dayjs(launch.net).subtract(minutes, "minute").toDate(),
+      data: { launchId: launch.id },
+    });
+
+    if (notificationId) {
+      setScheduledNotification(followKey, { notificationId, offsetMinutes: minutes });
+    }
+  };
+
+  const handleToggleFollow = async () => {
+    if (isFollowing) {
+      await cancelLocalNotification(followEntry.notificationId);
+      clearScheduledNotification(followKey);
+      return;
+    }
+    await scheduleFollowReminder(DEFAULT_FOLLOW_OFFSET_MINUTES);
+  };
+
+  const handleSelectFollowTiming = async (minutes: number) => {
+    if (followEntry?.offsetMinutes === minutes) {
+      await cancelLocalNotification(followEntry.notificationId);
+      clearScheduledNotification(followKey);
+      return;
+    }
+    await scheduleFollowReminder(minutes);
+  };
 
   return (
     <View style={globalStyles.screen}>
@@ -63,22 +122,36 @@ const LaunchDetailsScreen = () => {
 
           <NextLaunchCountdown launch={launch} />
 
-          {/* TODO : implémenter les notifications (voir le même repli dans FutureApodScreen) */}
-          {/* <View style={launchDetailsScreenStyles.section}>
-            <SwitchInfoCard
-              title={t("details.follow.title")}
-              description={t("details.follow.subtitle")}
-              variant="light"
-              icon={Bell}
-              isEnabled={false}
-              onToggle={() => {}}
-            />
-            <View style={launchDetailsScreenStyles.followTimings}>
-              <Badge text={t("details.follow.timing24h")} backgroundColor={app_colors.white} foregroundColor={app_colors.primary.main} borderColor={app_colors.primary.light} />
-              <Badge text={t("details.follow.timing1h")} backgroundColor={app_colors.accent.main} foregroundColor={app_colors.white} />
-              <Badge text={t("details.follow.timing10min")} backgroundColor={app_colors.white} foregroundColor={app_colors.primary.main} borderColor={app_colors.primary.light} />
+          {!isTerminalLaunchStatus(launch.status.abbrev) && (
+            <View style={launchDetailsScreenStyles.section}>
+              <SwitchInfoCard
+                title={t("details.follow.title")}
+                description={t("details.follow.subtitle")}
+                variant="light"
+                icon={Bell}
+                isEnabled={isFollowing}
+                onToggle={handleToggleFollow}
+              />
+              {isFollowing && (
+                <View style={launchDetailsScreenStyles.followTimings}>
+                  {FOLLOW_TIMINGS.map((timing) => {
+                    const active = followEntry?.offsetMinutes === timing.minutes;
+                    return (
+                      <Badge
+                        key={timing.minutes}
+                        text={t(`details.follow.${timing.labelKey}`)}
+                        action={() => handleSelectFollowTiming(timing.minutes)}
+                        active={active}
+                        backgroundColor={active ? app_colors.accent.main : app_colors.white}
+                        foregroundColor={active ? app_colors.white : app_colors.primary.main}
+                        borderColor={active ? undefined : app_colors.primary.light}
+                      />
+                    );
+                  })}
+                </View>
+              )}
             </View>
-          </View> */}
+          )}
 
           <View style={launchDetailsScreenStyles.section}>
             <SectionHeader title={t("details.launchWindow.title")} />

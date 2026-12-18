@@ -15,6 +15,9 @@ import { configureRevenueCat } from '../src/helpers/revenuecat';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import dayjs from 'dayjs';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { usePushNotifications } from '../src/hooks/usePushNotifications';
+import { useUserDataStore } from '../src/store/userData.store';
+import { getPushChannels } from '../src/helpers/api/push/pushDevices';
 
 dayjs.extend(relativeTime);
 
@@ -23,12 +26,45 @@ export default function RootLayout() {
   const i18nReady = useI18nReady();
   const { t } = useTranslation();
   const segments = useSegments();
+  const { requestAndRegister } = usePushNotifications();
+  const pushDeviceRegistered = useUserDataStore((state) => state.pushDeviceRegistered);
+  const pushOnboardingDone = useUserDataStore((state) => state.pushOnboardingDone);
+  const setPushOnboardingDone = useUserDataStore((state) => state.setPushOnboardingDone);
 
   // Une seule fois par lancement de l'app, indépendamment de l'état d'authentification Firebase
   // (RevenueCat gère son propre utilisateur anonyme tant qu'AuthContext ne l'a pas associé à un
   // compte via loginRevenueCat) — voir src/context/AuthContext.tsx.
   useEffect(() => {
     configureRevenueCat();
+  }, []);
+
+  // Premier démarrage (pushOnboardingDone à false) : tous les channels disponibles sont activés
+  // d'office, sans attendre que l'utilisateur ouvre le réglage Notifications — ce qui déclenche la
+  // demande de permission OS dès ce premier lancement. pushOnboardingDone ne passe à true qu'après
+  // une tentative effective (permission accordée ou refusée) : si l'appel échoue (ex: pas de
+  // réseau), on réessaie au prochain démarrage plutôt que d'abandonner silencieusement.
+  // Démarrages suivants (pushOnboardingDone déjà à true) : si l'appareil est déjà enregistré, on
+  // rafraîchit juste le jeton Expo (rotation possible) avec l'abonnement existant, sans redemander
+  // la permission ni toucher aux channels choisis depuis par l'utilisateur.
+  useEffect(() => {
+    const bootstrapPushNotifications = async () => {
+      if (pushOnboardingDone) {
+        if (pushDeviceRegistered) {
+          await requestAndRegister();
+        }
+        return;
+      }
+
+      try {
+        const channels = await getPushChannels();
+        await requestAndRegister(channels.map((channel) => channel.slug));
+        setPushOnboardingDone(true);
+      } catch (error) {
+        console.error('[RootLayout] Unable to complete push notifications onboarding:', error);
+      }
+    };
+
+    bootstrapPushNotifications();
   }, []);
 
   if (!fontsLoaded || !i18nReady) {

@@ -131,6 +131,11 @@ const defaultUserData: UserSettingsState = {
   recentSearches: [],
   worldClocks: [],
   nightPlans: [],
+  pushDeviceRegistered: false,
+  expoPushToken: null,
+  subscribedChannels: [],
+  pushOnboardingDone: false,
+  scheduledNotifications: {},
 }
 
 export const useUserDataStore = create<UserSettingsData>()(
@@ -297,6 +302,17 @@ export const useUserDataStore = create<UserSettingsData>()(
       removeNightPlan: (nightPlanIdToRemove) => set((state) => ({
         nightPlans: state.nightPlans.filter((plan) => plan.id !== nightPlanIdToRemove),
       })),
+      setPushDeviceRegistered: (registered) => set({ pushDeviceRegistered: registered }),
+      setExpoPushToken: (token) => set({ expoPushToken: token }),
+      setSubscribedChannels: (channels) => set({ subscribedChannels: channels }),
+      setPushOnboardingDone: (done) => set({ pushOnboardingDone: done }),
+      setScheduledNotification: (key, value) => set((state) => ({
+        scheduledNotifications: { ...state.scheduledNotifications, [key]: value },
+      })),
+      clearScheduledNotification: (key) => set((state) => {
+        const { [key]: _removed, ...rest } = state.scheduledNotifications;
+        return { scheduledNotifications: rest };
+      }),
     }),
     {
       name: "astroshare_userData", // clé async storage,

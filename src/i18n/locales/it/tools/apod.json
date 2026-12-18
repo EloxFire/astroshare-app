@@ -34,6 +34,10 @@
     "pingSuccessTitle": "Notifica attivata",
     "pingSuccessMessage": "Sarai avvisato quando la prossima immagine sarà pubblicata.",
     "pingErrorTitle": "Errore",
-    "pingErrorMessage": "Si è verificato un errore, riprova più tardi."
+    "pingErrorMessage": "Si è verificato un errore, riprova più tardi.",
+    "notification": {
+      "title": "Immagine del giorno disponibile",
+      "body": "{{title}} è ora disponibile."
+    }
   }
 }

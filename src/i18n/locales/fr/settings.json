@@ -51,6 +51,10 @@
     "data-sources": {
       "name": "Sources et données",
       "description": "D'où viennent les données d'Astroshare ?"
+    },
+    "notifications": {
+      "name": "Notifications",
+      "description": "Gérez les notifications d'Astroshare"
     }
   },
   "observatories": {
@@ -102,6 +106,23 @@
     "temperature": {
       "title": "Fahrenheit",
       "description": "Afficher les températures en Fahrenheit plutôt qu'en Celsius"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "channels": {
+      "subtitle": "Choisissez les notifications que vous souhaitez recevoir",
+      "empty": "Aucun canal de notification disponible pour le moment."
+    },
+    "permissionDenied": {
+      "title": "Notifications désactivées",
+      "message": "Vous avez refusé les notifications pour Astroshare. Activez-les depuis les réglages de votre appareil.",
+      "openSettings": "Ouvrir les réglages",
+      "cancel": "Annuler"
+    },
+    "error": {
+      "title": "Erreur",
+      "message": "Une erreur est survenue, réessayez plus tard."
     }
   }
 }

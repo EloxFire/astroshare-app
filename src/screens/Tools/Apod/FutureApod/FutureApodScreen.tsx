@@ -1,4 +1,4 @@
-import { ScrollView, Text, useWindowDimensions, View } from "react-native"
+import { Alert, ScrollView, Text, useWindowDimensions, View } from "react-native"
 import { globalStyles } from "../../../../helpers/globalStyles";
 import { spacing, withOpacity } from "../../../../helpers/variables";
 import { futureApodScreenStyles } from "./FutureApodScreen.styles";
@@ -13,6 +13,8 @@ import { apodScreenStyles } from "../ApodScreen.styles";
 import RenderHTML from "@native-html/render";
 import InfoCard from "../../../../components/cards/InfoCard/InfoCard";
 import SwitchInfoCard from "../../../../components/cards/SwitchInfoCard/SwitchInfoCard";
+import { scheduleLocalNotification, cancelLocalNotification } from "../../../../helpers/notifications/localNotifications";
+import { useUserDataStore } from "../../../../store/userData.store";
 
 const FutureApodScreen = () => {
 
@@ -21,6 +23,38 @@ const FutureApodScreen = () => {
   const { width } = useWindowDimensions();
 
   const asset: FutureApod = params ? JSON.parse(params) : null;
+
+  const scheduledNotifications = useUserDataStore((state) => state.scheduledNotifications);
+  const setScheduledNotification = useUserDataStore((state) => state.setScheduledNotification);
+  const clearScheduledNotification = useUserDataStore((state) => state.clearScheduledNotification);
+
+  const pingKey = asset ? `apod:${asset.post_date}` : null;
+  const pingEntry = pingKey ? scheduledNotifications[pingKey] : undefined;
+  const isPinging = !!pingEntry;
+
+  const handleTogglePing = async () => {
+    if (!asset || !pingKey) return;
+
+    if (isPinging) {
+      await cancelLocalNotification(pingEntry.notificationId);
+      clearScheduledNotification(pingKey);
+      return;
+    }
+
+    const notificationId = await scheduleLocalNotification({
+      title: t("upcoming.notification.title"),
+      body: t("upcoming.notification.body", { title: asset.title }),
+      date: dayjs(asset.post_date).toDate(),
+      data: { apodId: asset.id },
+    });
+
+    if (notificationId) {
+      setScheduledNotification(pingKey, { notificationId });
+      Alert.alert(t("upcoming.pingSuccessTitle"), t("upcoming.pingSuccessMessage"));
+    } else {
+      Alert.alert(t("upcoming.pingErrorTitle"), t("upcoming.pingErrorMessage"));
+    }
+  };
 
   // Largeur dispo pour le HTML rendu : largeur d'écran moins le padding du screen (des deux
   // côtés) et celui du container description (lui aussi des deux côtés).
@@ -66,15 +100,14 @@ const FutureApodScreen = () => {
             )}
           </View>
 
-          {/* TODO : Implement push notification */}
           <SwitchInfoCard
             title={t('upcoming.ping')}
             description={t('upcoming.pingSubtitle', { date: dayjs(asset?.post_date).fromNow() })}
             variant="dark"
             icon={Bell}
             additionnalContainerStyles={{borderWidth: 1, borderColor: withOpacity(app_colors.white, 0.5)}}
-            isEnabled={false}
-            onToggle={() => {}}
+            isEnabled={isPinging}
+            onToggle={handleTogglePing}
           />
         </View>
       </ScrollView>

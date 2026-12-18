@@ -13,6 +13,7 @@ import { Checklist, ChecklistItem } from "./checklists/Checklist";
 import { WorldClockEntry } from "./worldClocks/WorldClockEntry";
 import { ObjectObservationRecord } from "./statistics/ObjectObservationRecord";
 import { SavedNightPlan } from "./nightPlanner/SavedNightPlan";
+import { ScheduledNotification } from "./notifications/ScheduledNotification";
 
 export type UserSettingsState = {
   nightMode: false | true;
@@ -60,6 +61,26 @@ export type UserSettingsState = {
   // Plans générés par le Planificateur de nuit, enregistrés par l'utilisateur pour consultation
   // ultérieure (voir SavedNightPlan) — plusieurs à la fois, pas de limite arbitraire.
   nightPlans: SavedNightPlan[];
+  // Push distant (voir usePushNotifications) : true seulement après un enregistrement réussi côté
+  // API — ne reflète pas la permission OS, qui peut être révoquée sans que l'app le sache tant
+  // qu'on ne revérifie pas (NotificationsScreen le fait à chaque focus).
+  pushDeviceRegistered: boolean;
+  // Jeton Expo déjà obtenu, pour désinscrire l'appareil sans redemander un jeton (inutile) à la
+  // désactivation.
+  expoPushToken: string | null;
+  // Slugs des channels auxquels l'utilisateur est abonné (voir GET /v3/push/channels) — état
+  // complet envoyé à chaque changement au POST /v3/push/devices (pas un diff, voir
+  // registerPushDevice). [] = inscrit (jeton enregistré) mais aucun channel coché.
+  subscribedChannels: string[];
+  // true une fois l'abonnement initial (tous les channels, demande de permission OS incluse)
+  // tenté au premier démarrage — voir app/_layout.tsx. Reste à false tant que la tentative a
+  // échoué (ex: pas de réseau), pour réessayer au prochain démarrage ; passe à true dès que la
+  // permission a été demandée, qu'elle soit accordée ou refusée (l'OS ne reproposera de toute
+  // façon jamais la popup après un refus).
+  pushOnboardingDone: boolean;
+  // Rappels locaux programmés par l'utilisateur (ex: bouton "Me prévenir" d'un lancement ou d'une
+  // future APOD) — clé de domaine (ex: "launch:123"), voir ScheduledNotification.
+  scheduledNotifications: Record<string, ScheduledNotification>;
 }
 
 export type UserSettingsActions = {
@@ -129,6 +150,13 @@ export type UserSettingsActions = {
   // Planificateur de nuit
   addNightPlan: (newNightPlan: SavedNightPlan) => void;
   removeNightPlan: (nightPlanIdToRemove: string) => void;
+  // Notifications push et rappels locaux
+  setPushDeviceRegistered: (registered: boolean) => void;
+  setExpoPushToken: (token: string | null) => void;
+  setSubscribedChannels: (channels: string[]) => void;
+  setPushOnboardingDone: (done: boolean) => void;
+  setScheduledNotification: (key: string, value: ScheduledNotification) => void;
+  clearScheduledNotification: (key: string) => void;
 }
 
 export type UserSettingsData = UserSettingsState & UserSettingsActions;

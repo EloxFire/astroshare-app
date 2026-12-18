@@ -149,6 +149,11 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   `ProfileScreen`, `SessionDetails`, `AddSession`, et les composants génériques `InfoCard`/
   `ToolButton` dont la cible dépend d'une config). Pas nécessaire pour un push qui reste dans le
   Stack déjà actif (l'ancre y est déjà chargée).
+- **`EXPO_PUBLIC_ASTROSHARE_API_URL` inclut déjà `/v3/`** (`http://.../v3/` en dev) : tous les appels
+  `fetch` du projet concatènent directement l'endpoint après (`${...API_URL}/push/devices`, jamais
+  `/v3/push/devices`). Un helper qui rajoute `/v3/...` double le préfixe (`.../v3//v3/push/devices`)
+  et échoue en 404 — repéré sur `src/helpers/api/push/pushDevices.ts` à l'implémentation des
+  notifications push (voir §2 ci-dessous).
 
 ### Authentification (`src/context/AuthContext.tsx`)
 
@@ -272,6 +277,52 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   §4). Enregistrement via `AuthContext.updateUserProfile`, puis `router.back()` ; erreur affichée en
   `Alert.alert` (pas de toast dans l'app — `src/components/overlays/Toast/` existe mais n'est câblé
   nulle part, voir §7).
+
+### Notifications push (`src/hooks/usePushNotifications.ts`, `src/helpers/api/push/`, `src/helpers/notifications/`, `src/screens/Settings/Notifications/`)
+
+Deux mécanismes indépendants, tous deux au-dessus d'`expo-notifications` (déjà un plugin natif dans
+`app.config.ts` depuis longtemps — aucun rebuild de dev client nécessaire pour cette fonctionnalité) :
+
+- **Push distant (diffusion/ciblage par channel, géré côté API/Cosmos)** : le mobile ne fait
+  qu'enregistrer l'appareil comme destinataire.
+  - `src/helpers/api/push/pushDevices.ts` : `registerPushDevice(token, platform, appVersion, channels?)`
+    → `POST /push/devices` (upsert par token ; `channels` absent = abonnement existant inchangé côté
+    API — un simple heartbeat ne désabonne pas ; `channels` présent, même `[]`, le remplace
+    entièrement : toujours envoyer l'état complet des interrupteurs, jamais un diff).
+    `unregisterPushDevice(token)` → `DELETE /push/devices/:token`. `getPushChannels()` →
+    `GET /push/channels`, la liste `{slug, label}[]` construite côté Cosmos (jamais codée en dur côté
+    app, pour refléter les channels réellement créés/supprimés là-bas).
+  - `src/hooks/usePushNotifications.ts` : monté une seule fois dans `app/_layout.tsx`. Écoute
+    `addNotificationReceivedListener`/`addNotificationResponseReceivedListener` (log seulement — pas
+    d'ouverture d'écran au tap, hors périmètre pour l'instant). `requestAndRegister(channels?)` demande
+    la permission OS si besoin, résout le jeton Expo (`getExpoPushTokenAsync`, `projectId` codé en dur
+    dans `app.config.ts` → `extra.eas.projectId`, pas une variable d'env), et appelle
+    `registerPushDevice`. Sans argument `channels` (réenregistrement silencieux), renvoie l'abonnement
+    déjà persisté (`useUserDataStore.getState().subscribedChannels`) tel quel plutôt que de le
+    réinitialiser à vide. `unregister()` appelle `unregisterPushDevice` et vide le store.
+  - **Premier démarrage de l'app** (`app/_layout.tsx`, `pushOnboardingDone` à `false`) : tous les
+    channels disponibles (`getPushChannels()`) sont activés d'office, ce qui déclenche la demande de
+    permission OS dès ce lancement — pas besoin que l'utilisateur ouvre l'écran Réglages. Passe à
+    `true` dès que la tentative a eu lieu (permission accordée ou refusée, l'OS ne reproposant de
+    toute façon jamais la popup après un refus) ; reste à `false` en cas d'échec réseau, pour
+    réessayer au prochain démarrage. Démarrages suivants (`pushOnboardingDone` déjà `true`) : si
+    l'appareil est déjà enregistré, rafraîchit juste le jeton (rotation possible) avec l'abonnement
+    existant, sans retoucher aux choix faits depuis dans Réglages.
+  - **`src/screens/Settings/Notifications/NotificationsScreen.tsx`** (route `/settings/notifications`,
+    entrée `notifications` de `appSetting.ts`, icône `Bell`) : un `SwitchInfoCard` par channel (pas
+    d'interrupteur général) — `isEnabled` reflète `subscribedChannels`, chaque toggle envoie l'état
+    complet. Permission déjà refusée (`denied`) : `Alert.alert` + `Linking.openSettings()` au lieu de
+    redemander (l'OS ne reproposera jamais la popup).
+- **Rappels locaux programmés par l'utilisateur** (ex: bouton de suivi d'un lancement), purement
+  client, aucun aller-retour serveur : `src/helpers/notifications/localNotifications.ts`
+  (`ensureNotificationPermission`, `scheduleLocalNotification`, `cancelLocalNotification`, même
+  permission OS que le push distant). Persistés dans `useUserDataStore().scheduledNotifications`
+  (`Record<string, ScheduledNotification>`, clé de domaine `launch:<id>`/`apod:<post_date>`).
+  - **`LaunchDetailsScreen`** : visible seulement si `!isTerminalLaunchStatus(launch.status.abbrev)`.
+    Choix unique parmi 3 délais (24h/1h/10min avant `launch.net`, badges `action`/`active` de
+    `Badge`) — sélectionner un badge annule le rappel précédent pour ce lancement.
+  - **`FutureApodScreen`** : un seul rappel, à l'heure exacte de publication (`asset.post_date`), avec
+    confirmation/erreur en `Alert.alert`.
 
 ### Formatage (`src/helpers/format.ts`)
 
@@ -1822,6 +1873,12 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-18** — même commit — Notifications push : enregistrement de l'appareil par channel
+  (`POST`/`DELETE /push/devices`, `GET /push/channels`), `usePushNotifications`, écran Réglages
+  `NotificationsScreen` (un interrupteur par channel), activation automatique de tous les channels
+  (avec demande de permission OS) au tout premier démarrage de l'app ; rappels locaux câblés sur
+  `LaunchDetailsScreen` (choix unique parmi 24h/1h/10min) et `FutureApodScreen` (rappel à l'heure de
+  publication) — §2 Notifications push, §2 Pièges (double préfixe `/v3/`).
 - **2026-12-17** — même commit — Profil utilisateur : écran `EditProfileScreen` (route `/profile/edit`,
   parité avec `PersonnalInfosScreen` de `main`) pour changer l'image de profil, le prénom/nom, le nom
   d'utilisateur, la bio et la date de naissance (nouveau composant `DateField`) ; `AuthContext` gagne
