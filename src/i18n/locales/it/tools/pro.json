@@ -39,7 +39,10 @@
     "title": "Incluso in PRO",
     "satellites": { "title": "Satelliti per ID NORAD", "description": "Posizione in diretta e passaggi sopra di te" },
     "models3d": { "title": "Tutti i modelli 3D", "description": "La collezione completa, da esplorare" },
-    "photoTools": { "title": "Strumenti foto", "description": "Tempo di posa, campionamento, inquadratura" }
+    "photoTools": { "title": "Strumenti foto", "description": "Tempo di posa, campionamento, inquadratura" },
+    "sunTools": { "title": "Meteo spaziale avanzata", "description": "Previsioni e allerte solari dettagliate" },
+    "transits": { "title": "Transiti di satelliti", "description": "Passaggi davanti alla Luna o al Sole" },
+    "eclipse": { "title": "Calcolatore di eclissi", "description": "Eclissi solari e lunari" }
   },
   "comparison": {
     "title": "Gratis o PRO",

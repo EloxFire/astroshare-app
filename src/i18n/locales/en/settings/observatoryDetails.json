@@ -1,1 +1,16 @@
-{}
+{
+  "screenTitle": "Observatory details",
+  "editButton": "Edit observatory",
+  "equipments": {
+    "title": "Available equipment",
+    "noEquipments": "No equipment available for this observatory."
+  },
+  "notes": {
+    "title": "Notes",
+    "noNotes": "No notes available for this observatory."
+  },
+  "metadata": {
+    "createdAt": "Created on",
+    "updatedAt": "Updated on"
+  }
+}

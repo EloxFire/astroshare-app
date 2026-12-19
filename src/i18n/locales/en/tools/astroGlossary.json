@@ -101,6 +101,811 @@
       "term": "Zenith",
       "short": "The point in the sky directly overhead.",
       "full": "Point on the celestial sphere located exactly above an observer, at 90° altitude. Its opposite, straight down, is the nadir."
+    },
+    "equateurCeleste": {
+      "term": "Celestial equator",
+      "short": "Projection of Earth's equator onto the sky.",
+      "full": "Imaginary great circle that splits the sky into northern and southern hemispheres, extending Earth's equator outward. It's the reference for declination: a star located on it has a declination of 0°."
+    },
+    "poleCeleste": {
+      "term": "Celestial pole",
+      "short": "The point in the sky everything seems to turn around.",
+      "full": "Extension of Earth's rotation axis onto the sky. There are two, north and south. Over the night, stars trace circles around it. Its height above the horizon equals the latitude of the observing site."
+    },
+    "etoilePolaire": {
+      "term": "Polaris",
+      "short": "A star close to the north celestial pole.",
+      "full": "Brightest star of Ursa Minor, located less than a degree from the north celestial pole. It appears almost motionless during the night and points north. It's used as a reference to polar-align equatorial mounts. There's no equally convenient equivalent in the southern hemisphere."
+    },
+    "coordonneesEquatoriales": {
+      "term": "Equatorial coordinates",
+      "short": "A body's fixed address on the celestial sphere.",
+      "full": "Coordinate system tied to the stars, made up of right ascension and declination. It doesn't depend on place or time: it's the system used in catalogs and star charts, like a latitude and longitude mapped onto the sky."
+    },
+    "coordonneesHorizontales": {
+      "term": "Horizontal coordinates",
+      "short": "A body's position as seen from your location.",
+      "full": "Coordinate system tied to the observer, made up of azimuth (direction) and altitude above the horizon. It tells you where to look, but it constantly changes with Earth's rotation and from one place to another. Also called alt-azimuth coordinates."
+    },
+    "hauteur": {
+      "term": "Altitude",
+      "short": "The angle between a body and the horizon.",
+      "full": "Angle separating a body from the horizon, from 0° (on the horizon) to 90° (at the zenith). Also called elevation. The higher a body is, the less atmosphere its light crosses, and the better the image."
+    },
+    "horizon": {
+      "term": "Horizon",
+      "short": "The boundary between sky and ground.",
+      "full": "The astronomical horizon is the circle located 90° from the zenith, the reference for altitude. The real horizon is often higher because of terrain, trees or buildings, and can hide a body that's technically \"risen\"."
+    },
+    "nadir": {
+      "term": "Nadir",
+      "short": "The point directly under your feet.",
+      "full": "Point on the celestial sphere opposite the zenith, straight down from the observer. It's always hidden by Earth."
+    },
+    "culmination": {
+      "term": "Culmination",
+      "short": "The moment a body is at its highest.",
+      "full": "Instant when a body crosses the meridian and reaches its greatest height in the sky. It's often the best time to observe it, since its light then crosses the least amount of atmosphere."
+    },
+    "leverCoucher": {
+      "term": "Rising and setting",
+      "short": "A body crossing above or below the horizon.",
+      "full": "Moments when a body crosses the horizon. Calculated times account for atmospheric refraction, which makes a body appear slightly before it has actually risen. Stars close to the pole, called circumpolar, never set."
+    },
+    "angleHoraire": {
+      "term": "Hour angle",
+      "short": "Time elapsed since meridian passage.",
+      "full": "Angle, measured in hours, between the local meridian and a body. It is 0h when the body culminates, then increases by one hour every sidereal hour. A polar scope uses it to place Polaris at the right spot on its reticle."
+    },
+    "tempsSideral": {
+      "term": "Sidereal time",
+      "short": "Time measured relative to the stars.",
+      "full": "Time that follows Earth's rotation relative to the stars rather than the Sun. A sidereal day lasts 23h 56min 4s: stars therefore rise about 4 minutes earlier each day. Local sidereal time equals the right ascension of bodies crossing the meridian."
+    },
+    "constellation": {
+      "term": "Constellation",
+      "short": "A region of the sky with official boundaries.",
+      "full": "The International Astronomical Union divides the sky into 88 constellations with precise borders, like countries on a map. Stars within a constellation look close together, but they're often at very different distances from us."
+    },
+    "asterisme": {
+      "term": "Asterism",
+      "short": "A well-known star pattern that isn't a constellation.",
+      "full": "An easily recognizable group of stars that isn't an official constellation. The Big Dipper is part of Ursa Major; the Summer Triangle links three stars from three different constellations."
+    },
+    "epoque": {
+      "term": "Epoch (J2000)",
+      "short": "Reference date for a catalog's coordinates.",
+      "full": "The coordinates of celestial bodies change slowly due to precession. A catalog therefore gives them for a reference date, called the epoch. The most common is J2000, January 1st, 2000 at noon. Software then recalculates them for the observation date."
+    },
+    "precession": {
+      "term": "Precession",
+      "short": "The slow change in direction of Earth's axis.",
+      "full": "Earth's rotation axis traces a cone, like a spinning top, over about 26,000 years. The celestial pole therefore moves among the stars: Polaris hasn't always been the pole star, and Vega will take its place in about 12,000 years."
+    },
+    "minuteArc": {
+      "term": "Arcminute and arcsecond",
+      "short": "Units for measuring small angles.",
+      "full": "A degree splits into 60 arcminutes (′), and a minute into 60 arcseconds (″). The Full Moon spans about 30′; Jupiter, between 30″ and 50″ depending on its distance. Turbulence often limits visible detail to 1″ or 2″."
+    },
+    "phaseLunaire": {
+      "term": "Lunar phase",
+      "short": "The lit portion of the Moon seen from Earth.",
+      "full": "The Moon is always half lit by the Sun, but we see that half from an angle that changes over the month: new moon, waxing crescent, first quarter, gibbous, full moon, then the reverse. The quarters are often more interesting through a telescope than the full moon, thanks to the shadows along the terminator."
+    },
+    "lunaison": {
+      "term": "Lunation",
+      "short": "The length of one full cycle of phases.",
+      "full": "Time between two new moons, about 29.5 days. It's longer than the Moon's full orbit around Earth (27.3 days), because Earth also moves around the Sun during that time."
+    },
+    "lumiereCendree": {
+      "term": "Earthshine",
+      "short": "A faint glow on the Moon's dark side.",
+      "full": "Sunlight reflected by Earth, which faintly lights up the Moon's night side. It's best seen when the Moon is a thin crescent, in the evening after new moon or in the morning before it."
+    },
+    "libration": {
+      "term": "Libration",
+      "short": "The Moon's slight apparent wobble.",
+      "full": "The Moon always shows us the same face, but it seems to wobble slightly over the month because of its elliptical, tilted orbit. Thanks to this wobble, about 59% of its surface can be seen from Earth, not 50%."
+    },
+    "crepuscule": {
+      "term": "Twilight",
+      "short": "The transition between day and night.",
+      "full": "Period when the Sun is below the horizon but still lights the sky. There's civil twilight (Sun down to 6° below the horizon), nautical (down to 12°) and astronomical (down to 18°). The same stages occur in the morning, in reverse."
+    },
+    "nuitAstronomique": {
+      "term": "Astronomical night",
+      "short": "The period when the sky is truly dark.",
+      "full": "Period when the Sun is more than 18° below the horizon and no longer lights the sky at all. It's the best time for faint deep-sky objects. In France, around the summer solstice, it's very short or absent in the north."
+    },
+    "pollutionLumineuse": {
+      "term": "Light pollution",
+      "short": "Artificial lighting that brightens the sky.",
+      "full": "City lights scattered by the atmosphere, which make faint stars and the Milky Way disappear. It's measured with the Bortle scale. Moving just a few dozen kilometers away from large cities already changes the sky a lot."
+    },
+    "transparence": {
+      "term": "Transparency",
+      "short": "The clarity of the atmosphere.",
+      "full": "The atmosphere's ability to let light through, reduced by humidity, dust or thin clouds. It matters most for faint objects. Not to be confused with seeing: a sky can be very transparent and very turbulent at the same time."
+    },
+    "adaptationObscurite": {
+      "term": "Dark adaptation",
+      "short": "Time it takes the eye to see in the dark.",
+      "full": "It takes 20 to 30 minutes in the dark for the eye to reach full sensitivity. A single flash of white light is enough to undo it. That's why observers use a red light and apps' night mode."
+    },
+    "visionDecalee": {
+      "term": "Averted vision",
+      "short": "Looking beside an object to see it better.",
+      "full": "The center of the eye is poorly sensitive to faint light. By looking slightly to the side of a galaxy or nebula, you use the retina's periphery, which is more sensitive, and the object appears better."
+    },
+    "opposition": {
+      "term": "Opposition",
+      "short": "A planet opposite the Sun in the sky.",
+      "full": "A planet farther from the Sun than Earth (Mars, Jupiter, Saturn…) is in opposition when Earth passes between it and the Sun. It rises at sunset, stays visible all night, and is at its closest and brightest: the best time to observe it."
+    },
+    "conjonction": {
+      "term": "Conjunction",
+      "short": "Apparent closeness of two celestial bodies.",
+      "full": "Two bodies are in conjunction when they appear close together in the sky, for example the Moon and a planet. It's a perspective effect: they remain millions of kilometers apart. These close approaches are easy to see with the naked eye."
+    },
+    "elongation": {
+      "term": "Elongation",
+      "short": "The apparent gap between a planet and the Sun.",
+      "full": "Angle separating a planet from the Sun as seen from Earth. Mercury and Venus always stay close to the Sun: their greatest elongation (about 28° for Mercury, 47° for Venus) is the best time to observe them, in the evening or morning."
+    },
+    "occultation": {
+      "term": "Occultation",
+      "short": "One body hiding another.",
+      "full": "Passage of one body in front of another, completely hiding it. The Moon regularly occults stars and sometimes planets: the star vanishes instantly behind its edge."
+    },
+    "transit": {
+      "term": "Transit",
+      "short": "A small body passing in front of a larger one.",
+      "full": "Passage of one body in front of another, larger one, without fully hiding it. For example, Mercury in front of the Sun, or the ISS in front of the Moon for a fraction of a second. For a transit across the Sun, a proper solar filter is essential."
+    },
+    "eclipseSolaire": {
+      "term": "Solar eclipse",
+      "short": "The Moon passes in front of the Sun.",
+      "full": "The Moon moves between the Sun and Earth and hides all or part of the Sun. It can be partial, annular (a ring of Sun remains visible) or total. It should never be observed without proper protection, except during the brief phase of totality."
+    },
+    "eclipseLunaire": {
+      "term": "Lunar eclipse",
+      "short": "The Moon passes through Earth's shadow.",
+      "full": "Earth moves between the Sun and the Moon. During a total eclipse, the Moon takes on a coppery red hue, caused by sunlight bent by Earth's atmosphere. It's completely safe to watch, from the entire half of Earth where it's night."
+    },
+    "totalite": {
+      "term": "Totality",
+      "short": "The phase when an eclipse is complete.",
+      "full": "During a total solar eclipse, this is the brief moment, from a few seconds to a few minutes, when the Moon completely covers the Sun. The sky darkens, the solar corona appears, and it's the only time you can look without a filter. It's only visible from a narrow band on Earth."
+    },
+    "penombre": {
+      "term": "Umbra and penumbra",
+      "short": "Zones of total and partial shadow.",
+      "full": "The umbra is the zone where the light source is entirely hidden; the penumbra, where it's only partly hidden. During a penumbral-only lunar eclipse, the dimming is so slight it's barely noticeable."
+    },
+    "saros": {
+      "term": "Saros",
+      "short": "The cycle by which eclipses repeat.",
+      "full": "Period of about 18 years and 11 days after which the Sun, Earth and Moon return to almost the same configuration. An eclipse is then followed by a very similar one, shifted a third of the way around Earth to the west."
+    },
+    "essaimMeteores": {
+      "term": "Meteor shower",
+      "short": "A period when shooting stars are abundant.",
+      "full": "Every year, on the same dates, Earth passes through dust left behind by a comet. It burns up in the atmosphere and produces shooting stars. The best known are the Perseids in August and the Geminids in December. Best watched lying down, with the naked eye, away from lights."
+    },
+    "radiant": {
+      "term": "Radiant",
+      "short": "The point shooting stars seem to come from.",
+      "full": "Point in the sky from which the shooting stars of a given shower seem to radiate, a perspective effect. It gives the shower its name: the Perseids seem to come from Perseus. The higher the radiant in the sky, the more shooting stars you see."
+    },
+    "thz": {
+      "term": "Zenithal Hourly Rate (ZHR)",
+      "short": "Shooting stars per hour, under ideal conditions.",
+      "full": "Number of shooting stars an observer would see in one hour with the radiant at the zenith and a perfectly dark sky. In practice, you almost always see fewer. The Perseids reach about 100 per hour, the Geminids a bit more."
+    },
+    "flare": {
+      "term": "Flare",
+      "short": "A satellite's brief flash of brightness.",
+      "full": "Reflection of sunlight off a satellite's panels or antennas, which briefly makes it very bright for a few seconds. Satellites are only visible after sunset or before sunrise, when they're still lit while the ground is already dark."
+    },
+    "anneeLumiere": {
+      "term": "Light-year",
+      "short": "The distance light travels in one year.",
+      "full": "About 9.46 trillion kilometers. It's a distance, not a duration. When you look at a star 500 light-years away, you see it as it was 500 years ago."
+    },
+    "uniteAstronomique": {
+      "term": "Astronomical unit (AU)",
+      "short": "The average distance between Earth and the Sun.",
+      "full": "About 150 million kilometers. It's used to measure distances within the Solar System: Jupiter is about 5.2 AU from the Sun, Neptune 30 AU."
+    },
+    "parsec": {
+      "term": "Parsec",
+      "short": "Astronomers' distance unit, about 3.26 light-years.",
+      "full": "Distance at which a star would have a parallax of one arcsecond. One parsec equals about 3.26 light-years. Astronomers use it widely, along with its multiples: kiloparsec (kpc) and megaparsec (Mpc)."
+    },
+    "magnitudeAbsolue": {
+      "term": "Absolute magnitude",
+      "short": "A body's true brightness, independent of distance.",
+      "full": "The magnitude a star would have if placed 10 parsecs away. It lets us compare the true power of celestial bodies. The Sun, blinding in our sky, would have an absolute magnitude of about 4.8: a star just barely visible from the countryside."
+    },
+    "typeSpectral": {
+      "term": "Spectral type",
+      "short": "Classification of stars by temperature.",
+      "full": "Stars are classified by letters, from hottest to coolest: O, B, A, F, G, K, M. O and B stars are blue, M stars red. The Sun is type G2."
+    },
+    "indiceCouleur": {
+      "term": "Color index",
+      "short": "A measure of a star's color.",
+      "full": "Difference between a star's magnitude measured in blue and in yellow-green light (the B−V index). A negative value indicates a hot, blue star; a high value, a cooler orange or red star. The Sun has an index of about 0.65."
+    },
+    "luminosite": {
+      "term": "Luminosity",
+      "short": "The total energy a star emits.",
+      "full": "Total power radiated by a body, often expressed as a multiple of the Sun's. Not to be confused with apparent brightness: a very luminous but distant star can appear faint in our sky."
+    },
+    "redshift": {
+      "term": "Redshift",
+      "short": "The stretching of light from receding objects.",
+      "full": "Light from a receding object is shifted toward red. For distant galaxies, this shift comes from the expansion of the Universe and increases with distance. It's therefore used to estimate how far away they are. It's noted z, and also called redshift."
+    },
+    "nebuleuse": {
+      "term": "Nebula",
+      "short": "A cloud of gas and dust.",
+      "full": "Interstellar cloud of various types: emission nebula (the gas glows, like M42 in Orion), reflection nebula (dust scatters light from nearby stars), dark nebula (it blocks the background), or planetary nebula (shell ejected by a dying star)."
+    },
+    "galaxie": {
+      "term": "Galaxy",
+      "short": "A huge collection of stars, gas and dust.",
+      "full": "System of billions of stars bound by gravity. Our galaxy is the Milky Way. The Andromeda Galaxy (M31), about 2.5 million light-years away, is the farthest object visible to the naked eye under a dark sky."
+    },
+    "amasOuvert": {
+      "term": "Open cluster",
+      "short": "A group of young stars born together.",
+      "full": "Group of a few dozen to a few thousand stars born from the same cloud, loosely bound, which disperse over time. The Pleiades (M45) are the best-known example. They lie within the Milky Way's disk."
+    },
+    "amasGlobulaire": {
+      "term": "Globular cluster",
+      "short": "A dense ball of old stars.",
+      "full": "Spherical cluster of hundreds of thousands of very old stars, often more than 10 billion years old. They orbit the Milky Way within its halo. Through a telescope, M13 in Hercules resolves into a multitude of pinpoints."
+    },
+    "etoileDouble": {
+      "term": "Double star",
+      "short": "Two stars that appear very close together.",
+      "full": "Pair of stars close together in the sky. Some are bound by gravity and orbit each other (binary stars); others are simply aligned by chance. Their contrasting colors, like Albireo in Cygnus, make them popular targets."
+    },
+    "etoileVariable": {
+      "term": "Variable star",
+      "short": "A star whose brightness changes.",
+      "full": "A star whose magnitude varies, regularly or not. Some pulsate (Cepheids, used to measure distances), others are eclipsed by a companion, like Algol in Perseus."
+    },
+    "supernova": {
+      "term": "Supernova",
+      "short": "The explosion of a star at the end of its life.",
+      "full": "Explosion that can shine as brightly as an entire galaxy for a few weeks. It scatters the chemical elements that will form new stars and planets. The Crab Nebula (M1) is the remnant of a supernova observed in 1054."
+    },
+    "exoplanete": {
+      "term": "Exoplanet",
+      "short": "A planet orbiting another star.",
+      "full": "Planet located outside the Solar System. More than 6,000 have been confirmed. Most are detected indirectly, through the slight dimming of their star when they pass in front of it (the transit method)."
+    },
+    "catalogueMessier": {
+      "term": "Messier catalog",
+      "short": "A list of 110 bright deep-sky objects.",
+      "full": "List compiled in the 18th century by Charles Messier, a comet hunter, to avoid mistaking these fuzzy objects for comets. It contains 110 numbered objects, from M1 to M110, among the finest to observe from the northern hemisphere."
+    },
+    "ngcIc": {
+      "term": "NGC and IC",
+      "short": "Major catalogs of deep-sky objects.",
+      "full": "The New General Catalogue (NGC), published in 1888, lists nearly 7,840 objects. It was supplemented by the Index Catalogue (IC), which adds over 5,000 more. Many Messier objects also have an NGC number: M31 is NGC 224."
+    },
+    "cielProfond": {
+      "term": "Deep sky",
+      "short": "Objects beyond the Solar System, excluding isolated stars.",
+      "full": "Refers to nebulae, galaxies and star clusters, as opposed to planets, the Moon and the Sun. These objects are often faint and extended: they require a dark sky and good dark adaptation."
+    },
+    "ventSolaire": {
+      "term": "Solar wind",
+      "short": "A stream of particles constantly emitted by the Sun.",
+      "full": "Continuous flow of charged particles escaping the Sun at a speed of roughly 300 to 800 km/s. By interacting with Earth's magnetic field, it can cause auroras and geomagnetic disturbances."
+    },
+    "eruptionSolaire": {
+      "term": "Solar flare",
+      "short": "A sudden release of energy at the Sun's surface.",
+      "full": "Flash of radiation lasting from a few minutes to a few hours, often near sunspots. Flares are classified by increasing power: A, B, C, M and X. The strongest can disrupt radio communications on Earth's sunlit side."
+    },
+    "cme": {
+      "term": "Coronal mass ejection (CME)",
+      "short": "A cloud of matter expelled by the Sun.",
+      "full": "Huge bubble of plasma ejected into space by the Sun. When it heads toward Earth, it arrives in about 1 to 3 days and can trigger a geomagnetic storm, with auroras visible further south than usual."
+    },
+    "tacheSolaire": {
+      "term": "Sunspot",
+      "short": "A darker area on the Sun's surface.",
+      "full": "Region where an intense magnetic field slows the rise of heat: it's cooler, and therefore darker, than its surroundings. A sunspot can be larger than Earth. Their numbers follow the solar cycle. They should only be observed with a proper solar filter."
+    },
+    "cycleSolaire": {
+      "term": "Solar cycle",
+      "short": "Variation of the Sun's activity over about 11 years.",
+      "full": "The Sun's activity (sunspots, flares, ejections) rises and falls on a roughly 11-year cycle. Periods of maximum activity are the most favorable for auroras. Cycles have been numbered since the mid-18th century."
+    },
+    "indiceKp": {
+      "term": "Kp index",
+      "short": "A measure of Earth's magnetic field disturbance.",
+      "full": "Index from 0 (quiet) to 9 (extreme storm) summarizing geomagnetic disturbances over three hours. The higher it is, the further south auroras can reach. In France, a Kp of at least 7 is usually needed to have a chance of seeing one."
+    },
+    "aurore": {
+      "term": "Aurora (polar lights)",
+      "short": "Colorful lights in the sky over polar regions.",
+      "full": "Green, red or purple glows produced when solar wind particles excite gases in the upper atmosphere. They're common near the poles. During strong geomagnetic storms, they can be visible as far as France, especially in photos."
+    },
+    "orbite": {
+      "term": "Orbit",
+      "short": "The path of one body around another.",
+      "full": "Path followed by an object around another under gravity's pull: a planet around the Sun, the Moon or a satellite around Earth. Orbits are ellipses, more or less close to a circle."
+    },
+    "perigeeApogee": {
+      "term": "Perigee and apogee",
+      "short": "The nearest and farthest points from Earth.",
+      "full": "On an orbit around Earth, perigee is the closest point and apogee the farthest. The Moon's distance thus varies from about 356,000 to 407,000 km: a full moon near perigee is sometimes called a \"supermoon\"."
+    },
+    "perihelieAphelie": {
+      "term": "Perihelion and aphelion",
+      "short": "The nearest and farthest points from the Sun.",
+      "full": "On an orbit around the Sun, perihelion is the closest point and aphelion the farthest. Earth passes perihelion in early January and aphelion in early July: seasons don't come from this distance, but from the tilt of Earth's axis."
+    },
+    "orbiteBasse": {
+      "term": "Low Earth orbit",
+      "short": "An orbit close to Earth, below 2,000 km.",
+      "full": "Zone where the ISS and Starlink satellites operate. At about 400 km altitude, the ISS circles Earth in roughly 90 minutes. These satellites cross the sky in a few minutes and are best seen shortly after sunset or before sunrise."
+    },
+    "inclinaison": {
+      "term": "Orbital inclination",
+      "short": "The angle between an orbit and a reference plane.",
+      "full": "Angle between an orbit's plane and the equator (for a satellite) or the ecliptic (for a planet). The ISS's orbit is inclined 51.6°: it flies over regions up to that latitude, which includes all of France."
+    },
+    "tle": {
+      "term": "TLE",
+      "short": "Data describing a satellite's orbit.",
+      "full": "\"Two-Line Elements\" are two lines of numbers that describe a satellite's orbit at a given moment. They're used to calculate its passes. They degrade within a few days due to atmospheric drag and must be updated regularly."
+    },
+    "revolutionRotation": {
+      "term": "Revolution and rotation",
+      "short": "Orbiting a body versus spinning on itself.",
+      "full": "Revolution is a body going around another; rotation is a body spinning on itself. The Moon takes the same time for both (synchronous rotation): that's why it always shows us the same face."
+    },
+    "lunette": {
+      "term": "Refractor telescope",
+      "short": "An instrument that uses lenses.",
+      "full": "Instrument whose objective is a lens, also called a refractor. It needs little maintenance, no collimation, and gives contrasty images. Apochromatic refractors correct the colored fringes around bright objects."
+    },
+    "telescope": {
+      "term": "Telescope",
+      "short": "An instrument that uses mirrors.",
+      "full": "Instrument whose objective is a mirror, also called a reflector. For the same aperture, it's much cheaper than a refractor, allowing more light to be gathered for the deep sky. It needs occasional collimation."
+    },
+    "newton": {
+      "term": "Newtonian",
+      "short": "A telescope with a primary mirror and small flat mirror.",
+      "full": "Most common telescope design: a concave mirror at the bottom of the tube reflects light toward a small, angled flat mirror, which directs it to the side of the tube, toward the eyepiece. Mounted on a Dobsonian base, it offers the largest aperture for a given budget."
+    },
+    "schmidtCassegrain": {
+      "term": "Schmidt-Cassegrain",
+      "short": "A compact, long-focal-length telescope.",
+      "full": "Telescope where light travels back and forth within the tube via two mirrors, closed at the front by a corrector plate. It achieves a long focal length in a short tube, ideal for the Moon, planets and small objects."
+    },
+    "focale": {
+      "term": "Focal length",
+      "short": "The distance at which the instrument forms an image.",
+      "full": "Distance between the objective and the point where the image forms. With an eyepiece, it sets the magnification; in photography, it sets the field covered. A long focal length suits planets, a short one suits wide fields."
+    },
+    "rapportFD": {
+      "term": "Focal ratio (F/D)",
+      "short": "Focal length divided by aperture.",
+      "full": "Ratio between an instrument's focal length and its aperture, like a camera lens's aperture setting. A low F/D (F/4, F/5) is \"fast\": it gives a wide field and shorter exposures. A high F/D (F/10 and above) suits planets."
+    },
+    "diametre": {
+      "term": "Aperture",
+      "short": "The size of the objective, the main specification.",
+      "full": "Diameter of the main lens or mirror, also called aperture. The larger it is, the more light the instrument gathers (to see faint objects) and the finer the detail it can show, turbulence permitting."
+    },
+    "grossissement": {
+      "term": "Magnification",
+      "short": "The instrument's focal length divided by the eyepiece's.",
+      "full": "A telescope with a 1,000 mm focal length and a 10 mm eyepiece magnifies 100 times. More magnification isn't always better: beyond about twice the aperture in millimeters, or when turbulence is strong, the image becomes blurry and dim."
+    },
+    "champ": {
+      "term": "Apparent and true field",
+      "short": "Width of sky visible through the eyepiece.",
+      "full": "The apparent field is the angle you see when looking through the eyepiece (often 50° to 82°). The true field is the portion of sky actually covered: it's roughly the apparent field divided by the magnification. The Full Moon spans about 0.5° of true field."
+    },
+    "pupilleSortie": {
+      "term": "Exit pupil",
+      "short": "The diameter of the light beam leaving the eyepiece.",
+      "full": "Calculated by dividing the instrument's aperture by the magnification. If it exceeds the eye's pupil (5 to 7 mm in the dark, less with age), some light is wasted. An exit pupil around 2 to 4 mm suits the deep sky well."
+    },
+    "barlow": {
+      "term": "Barlow lens",
+      "short": "Accessory that multiplies the focal length.",
+      "full": "Lens placed before the eyepiece that multiplies the instrument's focal length, often by 2 or 3. It effectively doubles the number of magnifications possible with the same set of eyepieces."
+    },
+    "chercheur": {
+      "term": "Finderscope",
+      "short": "Small sight used to aim the instrument.",
+      "full": "Small low-power scope, or red-dot sight, mounted on the main instrument. Its wide field helps locate an object before observing it at high magnification. It should be aligned with the instrument, preferably in daylight on a distant object."
+    },
+    "montureAzimutale": {
+      "term": "Alt-azimuth mount",
+      "short": "A mount that moves up/down and left/right.",
+      "full": "Mount that rotates around a vertical axis and a horizontal axis, like a camera on a tripod. It's simple and intuitive. In return, you need to correct on both axes to track a body, and the field rotates during long-exposure photography. The Dobsonian mount is a version of it."
+    },
+    "montureEquatoriale": {
+      "term": "Equatorial mount",
+      "short": "A mount with one axis parallel to Earth's axis.",
+      "full": "Mount whose main axis points toward the celestial pole. Once polar-aligned, turning just that axis is enough to track a body, which makes it essential for long-exposure astrophotography."
+    },
+    "miseEnStation": {
+      "term": "Polar alignment",
+      "short": "Aligning an equatorial mount with the pole.",
+      "full": "Adjustment that points an equatorial mount's axis toward the celestial pole. The more precise it is, the better the mount tracks celestial bodies. For astrophotography, an error of just a few arcminutes is enough to distort stars during long exposures."
+    },
+    "viseurPolaire": {
+      "term": "Polar scope",
+      "short": "A small scope for aligning the mount with the pole.",
+      "full": "Small scope built into the axis of an equatorial mount, with a reticle. Polaris is placed at its current position, which depends on the time and location. Astroshare's polar scope tool calculates this position for you."
+    },
+    "goto": {
+      "term": "GoTo",
+      "short": "A mount that points at objects automatically.",
+      "full": "Motorized, computerized mount that, after a short alignment procedure on a few stars, points itself at the chosen object from its database, then tracks it."
+    },
+    "filtreSolaire": {
+      "term": "Solar filter",
+      "short": "Essential protection for looking at the Sun.",
+      "full": "Filter placed in front of the instrument, never at the eyepiece, that blocks almost all the Sun's light and heat. For naked-eye viewing, use ISO 12312-2 certified glasses. Without proper protection, looking at the Sun, even briefly, can cause permanent eye damage."
+    },
+    "filtreInterferentiel": {
+      "term": "Narrowband filter",
+      "short": "A filter that only lets certain colors through.",
+      "full": "Filter that only lets through light emitted by certain gases: UHC, OIII or H-alpha. It boosts the contrast of emission nebulae and cuts light pollution, but doesn't help with galaxies or clusters. These filters don't protect against the Sun."
+    },
+    "renvoiCoude": {
+      "term": "Star diagonal",
+      "short": "An accessory that deflects light by 90°.",
+      "full": "Mirror or prism placed before the eyepiece on a refractor or Schmidt-Cassegrain, to observe in a comfortable position when the object is high up. Also called a diagonal. The image is then flipped left to right."
+    },
+    "astrophotographie": {
+      "term": "Astrophotography",
+      "short": "Photographing celestial objects.",
+      "full": "Ranges from photographing the Milky Way with a simple camera on a tripod to long deep-sky exposures behind a motorized telescope. The sensor gathers light for minutes or hours and reveals details and colors invisible to the eye."
+    },
+    "empilement": {
+      "term": "Stacking",
+      "short": "Combining many photos into one.",
+      "full": "Technique that aligns and adds up dozens or hundreds of photos of the same object. The signal strengthens while the noise averages out, giving a cleaner, more detailed image than a single exposure."
+    },
+    "plateSolving": {
+      "term": "Plate solving",
+      "short": "Finding a photo's exact position in the sky.",
+      "full": "Automatic analysis that compares the stars in a photo against a catalog to precisely determine which part of the sky it shows, its scale and its orientation. Astroshare uses it to place community images correctly in the planetarium."
+    },
+    "tempsPose": {
+      "term": "Exposure time",
+      "short": "How long the sensor receives light.",
+      "full": "The longer the exposure, the more light the sensor gathers and the fainter the objects it reveals. Without motorized tracking, Earth's rotation quickly turns stars into trails: with a wide-angle lens, you rarely exceed about twenty seconds."
+    },
+    "lanceur": {
+      "term": "Launcher",
+      "short": "A rocket designed to send a payload into space.",
+      "full": "Vehicle propelled by rocket engines, able to carry a satellite, probe or crew into orbit or beyond. Also called a rocket. Ariane 6, Falcon 9 and Long March are launchers."
+    },
+    "etage": {
+      "term": "Stage",
+      "short": "Part of a launcher with its own engines and tanks.",
+      "full": "A launcher is made of several stacked stages. Each fires in turn and then detaches once empty: the rocket sheds weight as it climbs, which lets it reach the speed needed to stay in orbit."
+    },
+    "booster": {
+      "term": "Booster",
+      "short": "Thruster that adds thrust at liftoff.",
+      "full": "Additional thruster attached to the sides of a launcher, often solid-fueled, which adds thrust during the first minutes before being jettisoned. Ariane 6 uses two or four. The word also refers to the first stage of some launchers, such as Falcon 9 or Starship."
+    },
+    "lanceurReutilisable": {
+      "term": "Reusable launcher",
+      "short": "A launcher part of which is recovered and reflown.",
+      "full": "Launcher whose elements return to Earth in good condition to be reused, instead of falling into the ocean. Falcon 9's first stage lands back after each flight and can fly dozens of times. Reusability lowers the cost of a launch."
+    },
+    "atterrissagePropulsif": {
+      "term": "Propulsive landing",
+      "short": "Returning to the ground by braking with engines.",
+      "full": "Technique where a rocket stage reignites its engines to slow its fall and land upright, on a landing pad or a drone ship at sea. It's what makes today's reusable launchers possible."
+    },
+    "coiffe": {
+      "term": "Payload fairing",
+      "short": "Protective shell placed atop the launcher.",
+      "full": "Streamlined shell that protects the payload from air friction and heat while crossing the atmosphere. It opens in two and separates once the air is thin enough, usually a few minutes after liftoff."
+    },
+    "chargeUtile": {
+      "term": "Payload",
+      "short": "What the launcher carries into space.",
+      "full": "Satellite, probe, capsule or cargo carried by the launcher: the whole reason for the launch. The payload mass a launcher can carry depends heavily on the target orbit — much more to low orbit than to geostationary orbit."
+    },
+    "moteurFusee": {
+      "term": "Rocket engine",
+      "short": "An engine that also works in a vacuum.",
+      "full": "Engine that ejects gas at high speed to move forward. Unlike a jet engine, it carries its own oxidizer and doesn't need air's oxygen: it therefore works in space. Vulcain, Merlin and Raptor are rocket engines."
+    },
+    "ergols": {
+      "term": "Propellants",
+      "short": "A rocket's fuel and oxidizer.",
+      "full": "Substances that burn together in the engine: a fuel (kerosene, hydrogen, methane) and an oxidizer, most often liquid oxygen. Propellants can also be solid, mixed into a block of \"powder\", as in boosters."
+    },
+    "poussee": {
+      "term": "Thrust",
+      "short": "The force produced by the engines.",
+      "full": "Force that propels the launcher, expressed in newtons or tons-force. At liftoff, it must exceed the rocket's weight for it to rise: the larger the margin, the faster the climb."
+    },
+    "lanceurLourd": {
+      "term": "Heavy-lift launcher",
+      "short": "A launcher able to carry very large payloads.",
+      "full": "Launcher able to place several dozen tons into low orbit. Beyond about 50 tons, it's called a super-heavy launcher, such as Saturn V, SLS or Starship: these are what make crewed Moon missions possible."
+    },
+    "microlanceur": {
+      "term": "Small launcher",
+      "short": "A launcher dedicated to small satellites.",
+      "full": "Small-sized launcher designed to place satellites of at most a few hundred kilograms into orbit. Also called a microlauncher. It lets a small satellite launch when and where it wants, instead of sharing a large launcher."
+    },
+    "fenetreTir": {
+      "term": "Launch window",
+      "short": "Period during which a launch is possible.",
+      "full": "Time span, sometimes narrowed to a precise instant, during which a launcher can lift off to reach the right orbit or target. To reach the ISS, it often lasts only a few seconds. If missed, the launch is postponed."
+    },
+    "compteRebours": {
+      "term": "Countdown",
+      "short": "Count down to the moment of liftoff.",
+      "full": "Sequence of checks and operations carried out up to liftoff, marked T-0. Hours before T-0 are written T-minus (e.g. T-10 min), those after as T-plus. The countdown can be held to fix a problem."
+    },
+    "decollage": {
+      "term": "Liftoff",
+      "short": "The moment the launcher leaves the pad.",
+      "full": "Moment when engine thrust exceeds the launcher's weight and it leaves the ground. The times shown in a launch calendar correspond to this instant, called T-0."
+    },
+    "maxQ": {
+      "term": "Max Q",
+      "short": "The moment a launcher faces the most stress.",
+      "full": "Point during ascent when air pressure on the launcher is strongest, usually a little over a minute after liftoff. Engines are often throttled down just before to spare the structure. Commentators announce it as a milestone reached."
+    },
+    "separationEtages": {
+      "term": "Stage separation",
+      "short": "The moment an empty stage detaches.",
+      "full": "Step where a stage that has used up its propellants detaches, before the next stage ignites its engine. On a reusable launcher, it's the moment the first stage begins its return to Earth."
+    },
+    "miseEnOrbite": {
+      "term": "Orbital insertion",
+      "short": "Placing the payload into its orbit.",
+      "full": "Final step where the payload reaches its orbit and separates from the last stage. In low orbit, it must reach about 28,000 km/h: the challenge of a launch owes far more to this speed than to altitude. Also called injection."
+    },
+    "report": {
+      "term": "Launch scrub",
+      "short": "A canceled launch rescheduled.",
+      "full": "Decision to stop the countdown and postpone liftoff, due to weather, a technical issue, or a boat in the safety zone. It's very common: a launch date stays uncertain until the last moment. Also called a \"scrub\"."
+    },
+    "pasTir": {
+      "term": "Launch pad",
+      "short": "The platform from which a launcher lifts off.",
+      "full": "Facility that hosts the launcher before liftoff: the launch table, access tower, propellant lines and devices that absorb the engines' blast. A launch site can have several pads."
+    },
+    "baseLancement": {
+      "term": "Launch site",
+      "short": "Site from which rockets take off.",
+      "full": "Site equipped with launch pads and preparation facilities. The main ones are Kourou in French Guiana (Europe), Cape Canaveral and Kennedy Space Center in Florida (United States), Baikonur in Kazakhstan (Russia), and Jiuquan or Wenchang (China). Sites near the equator benefit more from Earth's rotation."
+    },
+    "rentreeAtmospherique": {
+      "term": "Atmospheric reentry",
+      "short": "A craft's return into the atmosphere.",
+      "full": "Phase where a craft returning from space crosses the atmosphere at very high speed. Air friction slows it down but heats it to several thousand degrees: a heat shield protects crewed capsules."
+    },
+    "amerrissage": {
+      "term": "Splashdown",
+      "short": "A capsule's return to the sea.",
+      "full": "End of mission where a capsule, slowed by its parachutes, lands in the ocean before being recovered by a ship. This is the case for Crew Dragon and Orion capsules. Soyuz capsules, by contrast, land on solid ground in Kazakhstan."
+    },
+    "astronaute": {
+      "term": "Astronaut",
+      "short": "A person trained to travel in space.",
+      "full": "A crew member of a spaceflight. The term is used by the United States, Europe and most countries. Russians speak of cosmonauts, the Chinese of taikonauts. Several French astronauts have stayed on the ISS, including Thomas Pesquet."
+    },
+    "cosmonaute": {
+      "term": "Cosmonaut",
+      "short": "A Russian or Soviet astronaut.",
+      "full": "Name given to astronauts from the Soviet Union and then Russia. Yuri Gagarin, the first human in space in 1961, was a cosmonaut."
+    },
+    "taikonaute": {
+      "term": "Taikonaut",
+      "short": "A Chinese astronaut.",
+      "full": "Common name for Chinese astronauts, derived from the Chinese word \"taikong\", meaning space. China sent its first taikonaut in 2003 and now operates its own space station."
+    },
+    "volHabite": {
+      "term": "Crewed flight",
+      "short": "A space mission with a crew aboard.",
+      "full": "Mission that carries humans, which requires a life-support system, a capsule able to return to Earth, and rescue systems in case of a problem at liftoff. Only a handful of countries and companies are capable of this."
+    },
+    "capsule": {
+      "term": "Capsule",
+      "short": "Vehicle that carries the crew.",
+      "full": "Small spacecraft in which the crew travels, mounted atop the launcher and able to return to Earth thanks to a heat shield and parachutes. Soyuz, Crew Dragon, Shenzhou and Orion are capsules."
+    },
+    "equipage": {
+      "term": "Crew",
+      "short": "People aboard a crewed flight.",
+      "full": "All the astronauts of a mission, with a commander and specialists. Aboard the ISS, crews rotate, usually for stays of about six months."
+    },
+    "eva": {
+      "term": "Extravehicular activity (EVA)",
+      "short": "An astronaut's excursion into the vacuum of space.",
+      "full": "Activity carried out outside a spacecraft or station, in a spacesuit, to repair, install equipment or run experiments. Also called a spacewalk. A spacewalk often lasts six to seven hours."
+    },
+    "amarrage": {
+      "term": "Docking",
+      "short": "Joining a spacecraft to a station.",
+      "full": "Maneuver by which a spacecraft attaches itself to a space station. It either approaches slowly and docks on its own, or is captured by the station's robotic arm and then berthed."
+    },
+    "tourismeSpatial": {
+      "term": "Space tourism",
+      "short": "Spaceflights for private individuals.",
+      "full": "Flights offered to private passengers, often at very high prices. Some are suborbital: a few minutes of weightlessness above 80 to 100 km, without going around Earth. Others carry passengers into orbit for several days."
+    },
+    "iss": {
+      "term": "ISS",
+      "short": "The International Space Station.",
+      "full": "Laboratory in orbit at about 400 km altitude, continuously occupied since November 2000. It's operated by the United States, Russia, Europe, Japan and Canada. It's often the brightest object in the sky after the Moon and Venus: it can be seen passing overhead with the naked eye in a few minutes."
+    },
+    "css": {
+      "term": "CSS (Tiangong)",
+      "short": "The Chinese space station.",
+      "full": "China's space station, called Tiangong (\"heavenly palace\"), completed in 2022. Smaller than the ISS, it usually hosts three taikonauts and orbits at about 400 km altitude. It can also be seen passing overhead with the naked eye."
+    },
+    "stationSpatiale": {
+      "term": "Space station",
+      "short": "An orbiting habitat where crews live.",
+      "full": "Structure placed in orbit for the long term, where astronauts live and work for months. It's used to run experiments in weightlessness and prepare for more distant missions. Several commercial stations are planned to succeed the ISS."
+    },
+    "module": {
+      "term": "Module",
+      "short": "An element assembled to form a station.",
+      "full": "Part of a space station launched separately and then assembled in orbit: lab, habitat, airlock, connecting node. The ISS has several dozen such elements, including the European Columbus laboratory."
+    },
+    "cargo": {
+      "term": "Resupply cargo ship",
+      "short": "An uncrewed ship that delivers supplies to a station.",
+      "full": "Automatic spacecraft that brings food, water, fuel and experiments to a space station. Progress, Cargo Dragon, Cygnus and Tianzhou are examples. Some burn up in the atmosphere at the end of their mission, loaded with the station's waste."
+    },
+    "sonde": {
+      "term": "Space probe",
+      "short": "A robotic craft sent to explore the Solar System.",
+      "full": "Uncrewed craft that leaves Earth orbit to study other bodies: by flyby, orbit insertion, or landing. Voyager 1, launched in 1977, is the most distant human-made object."
+    },
+    "rover": {
+      "term": "Rover",
+      "short": "A robot that moves across the surface of a body.",
+      "full": "Robotic vehicle that drives across a planet or the Moon to explore it. On Mars, Curiosity and Perseverance have been roaming the surface for years."
+    },
+    "artemis": {
+      "term": "Artemis program",
+      "short": "Program to return humans to the Moon.",
+      "full": "Program led by NASA with its partners, including ESA, to bring astronauts back to the Moon and then set up a lasting presence there. It relies on the SLS launcher and the Orion capsule, whose service module is supplied by Europe."
+    },
+    "survol": {
+      "term": "Flyby",
+      "short": "A probe passing near a body without stopping.",
+      "full": "Maneuver where a probe passes close to a body to study it for a few hours, then continues on its way. Also called a \"flyby\". It's the simplest mission to explore a distant body."
+    },
+    "assistanceGravitationnelle": {
+      "term": "Gravity assist",
+      "short": "Using a planet to change speed.",
+      "full": "Maneuver where a probe flies close to a planet and uses its gravity to accelerate, slow down or change direction, without spending fuel. Probes headed to distant planets often chain several of these flybys."
+    },
+    "satellite": {
+      "term": "Satellite",
+      "short": "An object orbiting a celestial body.",
+      "full": "A natural satellite, like the Moon, orbits a planet. An artificial satellite is a craft placed in orbit to observe Earth, communicate, navigate or do science. Those in low orbit can be seen with the naked eye after sunset."
+    },
+    "constellationSatellites": {
+      "term": "Satellite constellation",
+      "short": "A group of satellites working together.",
+      "full": "Group of satellites spread across several orbits to cover the whole Earth. The Galileo and GPS constellations are used for navigation; Starlink, with several thousand satellites, provides internet. Not to be confused with star constellations."
+    },
+    "orbiteGeostationnaire": {
+      "term": "Geostationary orbit",
+      "short": "An orbit where a satellite appears motionless.",
+      "full": "Circular orbit located about 35,800 km above the equator. A satellite there circles Earth in one day, matching Earth's own rotation: it appears fixed in the sky. It's the orbit used by TV satellites, toward which satellite dishes point."
+    },
+    "orbiteHeliosynchrone": {
+      "term": "Sun-synchronous orbit",
+      "short": "An orbit that passes over each place at the same time.",
+      "full": "Near-polar orbit tuned so the satellite flies over each region at the same local solar time. Lighting is therefore always the same, which is ideal for Earth-observation satellites."
+    },
+    "orbiteTransfert": {
+      "term": "Transfer orbit",
+      "short": "An intermediate orbit before the final one.",
+      "full": "Elliptical orbit on which a launcher releases a satellite, which then reaches its final orbit under its own power. The geostationary transfer orbit (GTO) thus carries telecommunications satellites toward 35,800 km."
+    },
+    "pointLagrange": {
+      "term": "Lagrange point",
+      "short": "A point of balance between two bodies.",
+      "full": "There are five points where a spacecraft can hold position relative to the Sun and Earth, balanced between their pulls. The James Webb Space Telescope sits near the L2 point, about 1.5 million km from Earth, on the side away from the Sun."
+    },
+    "debrisSpatiaux": {
+      "term": "Space debris",
+      "short": "Defunct objects that remain in orbit.",
+      "full": "Dead satellites, rocket stages, collision fragments: tens of thousands of objects are tracked, and far more are too small to be. At these speeds, even a small fragment is dangerous. Stations sometimes have to maneuver to avoid them."
+    },
+    "desorbitation": {
+      "term": "Deorbiting",
+      "short": "Making an end-of-life craft leave its orbit.",
+      "full": "Maneuver that brings a satellite or stage back down so it burns up in the atmosphere or falls into an uninhabited ocean area. It prevents adding more debris to orbit."
+    },
+    "satelliteObservation": {
+      "term": "Earth observation satellite",
+      "short": "A satellite that photographs and measures Earth.",
+      "full": "Satellite that monitors the surface, oceans and atmosphere: weather, climate, agriculture, mapping, natural disasters. Europe's Sentinel satellites, part of the Copernicus program, are an example."
+    },
+    "satelliteTelecom": {
+      "term": "Telecommunications satellite",
+      "short": "A satellite that relays communications.",
+      "full": "Satellite that transmits TV, phone or internet between distant points. Long placed in geostationary orbit, they're increasingly grouped into constellations in low orbit, closer and faster to reach."
+    },
+    "satelliteNavigation": {
+      "term": "Navigation satellite",
+      "short": "A satellite that lets you locate yourself.",
+      "full": "Satellite that emits very precise timing signals. By comparing signals from several satellites, a receiver calculates its position. The main systems are GPS (United States), Galileo (Europe), GLONASS (Russia) and BeiDou (China)."
+    },
+    "agenceSpatiale": {
+      "term": "Space agency",
+      "short": "Public body that runs a space program.",
+      "full": "Organization in charge of a country's (or group of countries') space policy: it funds and leads missions, often entrusting the construction of launchers and satellites to industry."
+    },
+    "nasa": {
+      "term": "NASA",
+      "short": "The United States' space agency.",
+      "full": "Agency founded in 1958, known for the Apollo missions, the Space Shuttle, Mars rovers, and the Hubble and James Webb telescopes. It now buys part of its launches and crewed flights from private companies."
+    },
+    "esa": {
+      "term": "ESA",
+      "short": "The European Space Agency.",
+      "full": "Agency founded in 1975, bringing together more than twenty European countries, including France, headquartered in Paris. It runs scientific missions, takes part in the ISS, and develops the Ariane and Vega launchers with industry, launched from Kourou."
+    },
+    "cnes": {
+      "term": "CNES",
+      "short": "The French space agency.",
+      "full": "Centre national d'études spatiales, founded in 1961. It runs France's space policy, manages the Guiana Space Centre in Kourou, and contributes to many missions, such as the French instruments aboard Mars rovers."
+    },
+    "roscosmos": {
+      "term": "Roscosmos",
+      "short": "The Russian space agency.",
+      "full": "Agency that inherited the Soviet space program: first satellite (Sputnik, 1957), first human in space (1961). It operates the Soyuz launchers and capsules and the Russian segment of the ISS."
+    },
+    "cnsa": {
+      "term": "CNSA",
+      "short": "The Chinese space agency.",
+      "full": "China National Space Administration. China's program has achieved Moon landings, including the first on the far side, returned lunar samples, and landed a rover on Mars. Crewed flights and the Tiangong station are run by a dedicated program."
+    },
+    "jaxa": {
+      "term": "JAXA",
+      "short": "The Japanese space agency.",
+      "full": "Japan Aerospace Exploration Agency. Known for its Hayabusa missions, which brought back asteroid samples, and it supplies the ISS with the Kibo laboratory module."
+    },
+    "isro": {
+      "term": "ISRO",
+      "short": "The Indian space agency.",
+      "full": "Indian Space Research Organisation. In 2023, its Chandrayaan-3 mission made India the first country to land near the Moon's south pole. It's also developing its own crewed spaceflight program."
+    },
+    "newSpace": {
+      "term": "New Space",
+      "short": "A new generation of private space companies.",
+      "full": "Refers to the rise of private companies developing their own launchers, satellites or spacecraft, with faster methods and lower costs. SpaceX, Blue Origin and Rocket Lab are examples. They often work for agencies, which buy their services."
+    },
+    "operateurLancement": {
+      "term": "Launch operator",
+      "short": "A company that sells and carries out launches.",
+      "full": "Company that markets launches and carries them out for its customers, agencies or businesses. Arianespace thus operates Ariane 6 for Europe. At SpaceX or Rocket Lab, the same company both builds and operates the launcher."
     }
   }
 }

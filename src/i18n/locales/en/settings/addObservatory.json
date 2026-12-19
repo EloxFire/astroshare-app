@@ -1,27 +1,159 @@
 {
   "stepOne": {
+    "form": {
+      "name": {
+        "label": "Observatory name",
+        "placeholder": "E.g: My observatory"
+      },
+      "location": {
+        "latitude": {
+          "label": "Latitude",
+          "placeholder": "E.g: 43.5297"
+        },
+        "longitude": {
+          "label": "Longitude",
+          "placeholder": "E.g: 5.4474"
+        },
+        "altitude": {
+          "label": "Altitude",
+          "placeholder": "E.g: 150 m"
+        },
+        "search": {
+          "label": "Search for a location",
+          "placeholder": "E.g: Aix-en-Provence"
+        },
+        "buttons": {
+          "search": "Search"
+        }
+      },
+      "type": {
+        "label": "Location type & access",
+        "placeholder": "Select a location type",
+        "options": {
+          "foot": "On foot",
+          "car": "By car"
+        }
+      },
+      "access": {
+        "label": "Access"
+      },
+      "equipments": {
+        "label": "Available equipment"
+      },
+      "tags": {
+        "label": "Tags",
+        "placeholder": "E.g: mountain, lake, club..."
+      },
+      "notes": {
+        "label": "Notes",
+        "placeholder": "E.g: Ideal spot for viewing the Milky Way"
+      },
+      "image": {
+        "label": "Observatory image",
+        "placeholder": "Tap to add a photo of your observatory",
+        "editButton": "Edit image"
+      }
+    },
     "screenTitle": "New location",
+    "editScreenTitle": "Edit location",
     "screenSubtitle": "Step 1/2 - Location",
     "searchPrompt": "Search or tap on the map",
+    "searchCoordsPrompt": "Enter the GPS coordinates",
     "searchPlaceholder": "Aix-en-Provence",
+    "searchCoordsLatitudePlaceholder": "Latitude (e.g: 43.5297)",
+    "searchCoordsLongitudePlaceholder": "Longitude (e.g: 5.4474)",
+    "searchCoords": "Search",
     "selectedLocationMarker": "Selected location",
     "latitude": "Latitude",
     "longitude": "Longitude",
     "altitude": "Altitude",
+    "noAltitude": "Not set",
+    "name": "Location",
     "lightPollution": {
       "title": "Estimated Bortle <0>{{bortle}}</0> at this location <1>{{sqm}}mag/arcsec²</1>",
       "description": "According to {{source}} and light pollution data, your observation location is classified as <0>{{indicator}}</0>.",
       "indicators": {
-        "1": "Excellent dark-sky site",
-        "2": "Typical truly dark site",
+        "1": "Excellent dark sky",
+        "2": "Typical dark sky",
         "3": "Rural sky",
         "4": "Rural/suburban transition",
         "5": "Suburban sky",
         "6": "Bright suburban sky",
         "7": "Suburban/urban transition",
-        "8": "City sky",
+        "8": "Urban sky",
         "9": "Inner-city sky"
       }
-    }
+    },
+    "noSource": "no source available"
+  },
+  "stepTwo": {
+    "screenTitle": "New location",
+    "screenSubtitle": "Step 2/2 - Details",
+    "stepOneSummary": {
+      "edit": "Edit"
+    },
+    "displayNameLabel": "Observatory name (optional)",
+    "displayNamePlaceholder": "E.g: My observatory",
+    "elevationLabel": "Altitude (optional)",
+    "elevationPlaceholder": "E.g: 150 m",
+    "tagsLabel": "Tags (optional)",
+    "tagsPlaceholder": "E.g: mountain, lake, club...",
+    "skyQuality": {
+      "title": "Sky quality (automatically estimated)",
+      "scaleExtremes": {
+        "low": "Desert",
+        "high": "City center"
+      },
+      "sqm": {
+        "label": "SQM measurement",
+        "value": "{{sqm}} mag/arcsec²"
+      }
+    },
+    "observatoryImage": {
+      "title": "Observatory image (optional)",
+      "placeholder": "Tap to add a photo of your observatory",
+      "selectButton": "Select an image",
+      "removeButton": "Remove image",
+      "editButton": "Edit image"
+    },
+    "observatoryAccess": {
+      "title": "Access to the observatory",
+      "types": {
+        "car": "By car",
+        "foot": "On foot"
+      }
+    },
+    "observatoryType": {
+      "title": "Location type",
+      "types": {
+        "home": "Home",
+        "public": "Public place",
+        "private": "Private place",
+        "observatory": "Observatory"
+      }
+    },
+    "equipments": {
+      "title": "Available equipment",
+      "types": {
+        "electricity": "Electricity",
+        "internet": "Internet",
+        "parking": "Parking",
+        "shelter": "Shelter",
+        "bathroom": "Bathroom",
+        "kitchen": "Kitchen"
+      }
+    },
+    "notesLabel": "Description (optional)",
+    "saveButton": "Save observatory"
+  },
+  "nextButton": "Add observatory",
+  "backButton": "Back",
+  "cancelButton": "Cancel",
+  "saveButton": "Save observatory",
+  "confirmCancel": {
+    "title": "Cancel adding the observatory?",
+    "description": "All entered information will be lost.",
+    "confirmButton": "Yes, cancel",
+    "cancelButton": "No, continue"
   }
 }

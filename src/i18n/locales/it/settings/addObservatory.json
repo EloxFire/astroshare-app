@@ -1,27 +1,159 @@
 {
   "stepOne": {
+    "form": {
+      "name": {
+        "label": "Nome dell'osservatorio",
+        "placeholder": "Es: Il mio osservatorio"
+      },
+      "location": {
+        "latitude": {
+          "label": "Latitudine",
+          "placeholder": "Es: 43.5297"
+        },
+        "longitude": {
+          "label": "Longitudine",
+          "placeholder": "Es: 5.4474"
+        },
+        "altitude": {
+          "label": "Altitudine",
+          "placeholder": "Es: 150 m"
+        },
+        "search": {
+          "label": "Cerca un luogo",
+          "placeholder": "Es: Aix-en-Provence"
+        },
+        "buttons": {
+          "search": "Cerca"
+        }
+      },
+      "type": {
+        "label": "Tipo di luogo & accesso",
+        "placeholder": "Seleziona un tipo di luogo",
+        "options": {
+          "foot": "A piedi",
+          "car": "In auto"
+        }
+      },
+      "access": {
+        "label": "Accesso"
+      },
+      "equipments": {
+        "label": "Attrezzature disponibili"
+      },
+      "tags": {
+        "label": "Tag",
+        "placeholder": "Es: montagna, lago, club..."
+      },
+      "notes": {
+        "label": "Note",
+        "placeholder": "Es: Luogo ideale per osservare la Via Lattea"
+      },
+      "image": {
+        "label": "Immagine dell'osservatorio",
+        "placeholder": "Tocca per aggiungere una foto del tuo osservatorio",
+        "editButton": "Modifica immagine"
+      }
+    },
     "screenTitle": "Nuovo luogo",
+    "editScreenTitle": "Modifica il luogo",
     "screenSubtitle": "Passo 1/2 - Posizione",
     "searchPrompt": "Cerca o tocca sulla mappa",
+    "searchCoordsPrompt": "Inserisci le coordinate GPS",
     "searchPlaceholder": "Aix-en-Provence",
-    "selectedLocationMarker": "Posizione selezionata",
+    "searchCoordsLatitudePlaceholder": "Latitudine (es: 43.5297)",
+    "searchCoordsLongitudePlaceholder": "Longitudine (es: 5.4474)",
+    "searchCoords": "Cerca",
+    "selectedLocationMarker": "Luogo selezionato",
     "latitude": "Latitudine",
     "longitude": "Longitudine",
     "altitude": "Altitudine",
+    "noAltitude": "Da definire",
+    "name": "Luogo",
     "lightPollution": {
       "title": "Bortle <0>{{bortle}}</0> stimato in questo luogo <1>{{sqm}}mag/arcsec²</1>",
       "description": "Secondo {{source}} e i dati sull'inquinamento luminoso, il tuo luogo di osservazione è classificato come <0>{{indicator}}</0>.",
       "indicators": {
         "1": "Cielo nero eccellente",
         "2": "Cielo nero tipico",
-        "3": "Cielo rurale",
+        "3": "Cielo «rurale»",
         "4": "Transizione rurale/periurbana",
-        "5": "Cielo suburbano",
-        "6": "Cielo suburbano illuminato",
+        "5": "Cielo di periferia",
+        "6": "Cielo di periferia illuminata",
         "7": "Transizione periferia/città",
         "8": "Cielo urbano",
         "9": "Cielo di centro città"
       }
-    }
+    },
+    "noSource": "nessuna fonte disponibile"
+  },
+  "stepTwo": {
+    "screenTitle": "Nuovo luogo",
+    "screenSubtitle": "Passo 2/2 - Caratteristiche",
+    "stepOneSummary": {
+      "edit": "Modifica"
+    },
+    "displayNameLabel": "Nome dell'osservatorio (facoltativo)",
+    "displayNamePlaceholder": "Es: Il mio osservatorio",
+    "elevationLabel": "Altitudine (facoltativo)",
+    "elevationPlaceholder": "Es: 150 m",
+    "tagsLabel": "Tag (facoltativo)",
+    "tagsPlaceholder": "Es: montagna, lago, club...",
+    "skyQuality": {
+      "title": "Qualità del cielo (stimata automaticamente)",
+      "scaleExtremes": {
+        "low": "Deserto",
+        "high": "Centro città"
+      },
+      "sqm": {
+        "label": "Misurazione SQM",
+        "value": "{{sqm}} mag/arcsec²"
+      }
+    },
+    "observatoryImage": {
+      "title": "Immagine dell'osservatorio (facoltativo)",
+      "placeholder": "Tocca per aggiungere una foto del tuo osservatorio",
+      "selectButton": "Seleziona un'immagine",
+      "removeButton": "Rimuovi immagine",
+      "editButton": "Modifica immagine"
+    },
+    "observatoryAccess": {
+      "title": "Accesso all'osservatorio",
+      "types": {
+        "car": "In auto",
+        "foot": "A piedi"
+      }
+    },
+    "observatoryType": {
+      "title": "Tipo di luogo",
+      "types": {
+        "home": "Domicilio",
+        "public": "Luogo pubblico",
+        "private": "Luogo privato",
+        "observatory": "Osservatorio"
+      }
+    },
+    "equipments": {
+      "title": "Attrezzature disponibili",
+      "types": {
+        "electricity": "Elettricità",
+        "internet": "Internet",
+        "parking": "Parcheggio",
+        "shelter": "Dormitorio",
+        "bathroom": "Bagno",
+        "kitchen": "Cucina"
+      }
+    },
+    "notesLabel": "Descrizione (facoltativo)",
+    "saveButton": "Salva l'osservatorio"
+  },
+  "nextButton": "Aggiungi l'osservatorio",
+  "backButton": "Indietro",
+  "cancelButton": "Annulla",
+  "saveButton": "Salva l'osservatorio",
+  "confirmCancel": {
+    "title": "Annullare l'aggiunta dell'osservatorio?",
+    "description": "Tutte le informazioni inserite andranno perse.",
+    "confirmButton": "Sì, annulla",
+    "cancelButton": "No, continua"
   }
 }

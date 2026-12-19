@@ -6,10 +6,22 @@
     "noResults": "No tool found"
   },
   "categories": {
+    "all": "All",
     "prepare": "Prepare",
     "observe": "Observe",
     "follow-up": "Follow-up",
-    "learn": "Learn"
+    "learn": "Learn",
+    "decorative": {
+      "toolNumber_one": "{{count}} tool",
+      "toolNumber_other": "{{count}} tools"
+    },
+    "withCount": {
+      "all": "All ({{count}})",
+      "prepare": "Prepare ({{count}})",
+      "observe": "Observe ({{count}})",
+      "follow-up": "Follow-up ({{count}})",
+      "learn": "Learn ({{count}})"
+    }
   },
   "names": {
     "moon-phases-calendar": "Moon",
@@ -32,6 +44,7 @@
     "checklists": "Checklists",
     "field-simulator": "Field Simulator",
     "night-planner": "Night Planner",
-    "memo-sheets": "Detail Sheets"
+    "memo-sheets": "Detail Sheets",
+    "gear-manager": "Gear Manager"
   }
 }

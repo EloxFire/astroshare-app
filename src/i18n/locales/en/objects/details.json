@@ -21,6 +21,10 @@
     "notesLabel": "Personal notes",
     "notesPlaceholder": "Your observations, impressions..."
   },
+  "infoCard": {
+    "title": "Information",
+    "noDescription": "No description available for this object."
+  },
   "stats": {
     "magnitude": "Magnitude",
     "apparentSize": "Apparent size",

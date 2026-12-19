@@ -35,6 +35,10 @@
         "done": "Done"
       }
     },
+    "results": {
+      "title": "Results",
+      "subtitle": "Conjunctions found"
+    },
     "maxSeparationLabel": "Maximum angular separation (°)",
     "maxSeparationPlaceholder": "E.g. 5",
     "search": "Search conjunctions",

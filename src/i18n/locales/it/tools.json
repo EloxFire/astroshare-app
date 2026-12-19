@@ -6,10 +6,22 @@
     "noResults": "Nessuno strumento trovato"
   },
   "categories": {
+    "all": "Tutti",
     "prepare": "Preparare",
     "observe": "Osservare",
     "follow-up": "Monitoraggio",
-    "learn": "Imparare"
+    "learn": "Imparare",
+    "decorative": {
+      "toolNumber_one": "{{count}} strumento",
+      "toolNumber_other": "{{count}} strumenti"
+    },
+    "withCount": {
+      "all": "Tutti ({{count}})",
+      "prepare": "Preparare ({{count}})",
+      "observe": "Osservare ({{count}})",
+      "follow-up": "Monitoraggio ({{count}})",
+      "learn": "Imparare ({{count}})"
+    }
   },
   "names": {
     "moon-phases-calendar": "Luna",
@@ -32,6 +44,7 @@
     "checklists": "Checklist",
     "field-simulator": "Simulatore di campo",
     "night-planner": "Pianificatore notturno",
-    "memo-sheets": "Schede dettagliate"
+    "memo-sheets": "Schede dettagliate",
+    "gear-manager": "Gestione attrezzatura"
   }
 }

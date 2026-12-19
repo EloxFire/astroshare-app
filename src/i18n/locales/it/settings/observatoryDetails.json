@@ -1,1 +1,16 @@
-{}
+{
+  "screenTitle": "Dettagli dell'osservatorio",
+  "editButton": "Modifica osservatorio",
+  "equipments": {
+    "title": "Attrezzature disponibili",
+    "noEquipments": "Nessuna attrezzatura disponibile per questo osservatorio."
+  },
+  "notes": {
+    "title": "Note",
+    "noNotes": "Nessuna nota disponibile per questo osservatorio."
+  },
+  "metadata": {
+    "createdAt": "Creato il",
+    "updatedAt": "Aggiornato il"
+  }
+}

@@ -48,16 +48,16 @@
   },
   "shortcuts": {
     "statistics": {
-      "title": "Statistiques",
+      "title": "Statistiques"
     },
     "gear": {
-      "title": "Gestion matériel",
+      "title": "Gestion matériel"
     },
     "favorites": {
-      "title": "Favoris",
+      "title": "Favoris"
     },
     "messier": {
-      "title": "Catalogue Messier",
+      "title": "Catalogue Messier"
     }
   }
 }

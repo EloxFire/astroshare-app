@@ -46,7 +46,8 @@
   "errors": {
     "locationPermissionDenied": "Permesso di localizzazione negato",
     "locationError": "Errore di localizzazione",
-    "apiError": "Si è verificato un errore, riprova"
+    "apiError": "Si è verificato un errore, riprova",
+    "unknown": "Sconosciuto"
   },
   "home": {
     "greeting": {
@@ -95,6 +96,14 @@
   "infoTooltip": {
     "glossaryLink": "Vedi nel glossario"
   },
+  "usefulNightCard": {
+    "title": {
+      "upcoming": "Notte utile stasera",
+      "inProgress": "Notte utile questa notte"
+    },
+    "duration": "{{hours}}h {{minutes}}",
+    "unavailable": "Nessuna notte astronomica oggi"
+  },
   "altitudeChart": {
     "rise": "Levata",
     "set": "Tramonto",
@@ -106,5 +115,53 @@
     "title": "Posizione",
     "center": "Centro",
     "field": "Campo"
+  },
+  "lightPollution": {
+    "indicators": {
+      "1": "Cielo nero eccellente",
+      "2": "Cielo nero tipico",
+      "3": "Cielo «rurale»",
+      "4": "Transizione rurale/periurbana",
+      "5": "Cielo di periferia",
+      "6": "Cielo di periferia illuminata",
+      "7": "Transizione periferia/città",
+      "8": "Cielo urbano",
+      "9": "Cielo di centro città"
+    },
+    "indicatorDescriptions": {
+      "1": "M33 chiaramente visibile a occhio nudo, Via Lattea spettacolare.",
+      "2": "Cielo nero. M33 è facilmente visibile a occhio nudo, Via Lattea ben strutturata.",
+      "3": "Via Lattea percettibile, M15, M4, M22 visibili a occhio nudo.",
+      "4": "Aloni luminosi visibili, Via Lattea distinguibile solo allo zenit.",
+      "5": "Via Lattea appena visibile, attrezzature a terra ben visibili.",
+      "6": "Il cielo è inquinato dalla luce urbana, poche stelle visibili.",
+      "7": "Via Lattea invisibile, cielo molto inquinato dalla luce urbana.",
+      "8": "Via Lattea invisibile, oggetti del cielo profondo difficili da osservare.",
+      "9": "Quasi nessuna stella visibile, a parte la Luna e i pianeti."
+    },
+    "sqm": {
+      "numeric": {
+        "1": "21.99+",
+        "2": "21.89 - 21.99",
+        "3": "21.69 - 21.89",
+        "4": "21.29 - 21.69",
+        "5": "20.49 - 21.29",
+        "6": "19.09 - 20.49",
+        "7": "17.69 - 19.09",
+        "8": "16.09 - 17.69",
+        "9": "<16.09"
+      }
+    },
+    "limitingMagnitude": {
+      "1": "8,0",
+      "2": "7,5",
+      "3": "7,0",
+      "4": "6,5",
+      "5": "6,0",
+      "6": "5,5",
+      "7": "5,0",
+      "8": "4,5",
+      "9": "< 4,0"
+    }
   }
 }

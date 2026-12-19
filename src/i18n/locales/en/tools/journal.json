@@ -48,24 +48,16 @@
   },
   "shortcuts": {
     "statistics": {
-      "title": "Statistics",
-      "subtitle": "Months, places, sky"
+      "title": "Statistics"
     },
     "gear": {
-      "title": "Gear",
-      "sheets_one": "{{count}} item",
-      "sheets_other": "{{count}} items",
-      "setups_one": "{{count}} setup",
-      "setups_other": "{{count}} setups"
+      "title": "Gear"
     },
     "favorites": {
-      "title": "Favorites",
-      "objects_one": "{{count}} object",
-      "objects_other": "{{count}} objects"
+      "title": "Favorites"
     },
     "messier": {
-      "title": "Messier catalog",
-      "subtitle": "110 objects to explore"
+      "title": "Messier catalog"
     }
   }
 }

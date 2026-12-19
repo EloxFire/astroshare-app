@@ -3,10 +3,40 @@
     "title": "Il mio profilo"
   },
   "recap": {
-    "sessions": "Sessioni"
+    "sessions": "Sessioni",
+    "hoursObserved": "osservate",
+    "objectsObserved": "oggetti osservati"
+  },
+  "bio": {
+    "title": "Bio",
+    "noBio": "Nessuna bio disponibile"
+  },
+  "journal": {
+    "title": "Diario di osservazione",
+    "description": "Statistiche e sessioni"
+  },
+  "observations": {
+    "title": "Gestione attrezzatura",
+    "description": "Aggiungi, modifica la tua attrezzatura"
   },
   "infos": {
+    "title": "Le tue informazioni",
+    "username": "Nome utente",
+    "email": "Email",
+    "password": "Password",
+    "changePassword": "Modifica",
+    "accountType": "Tipo di account",
+    "noPseudonym": "Nessuno pseudonimo",
+    "firstname": "Nome",
+    "lastname": "Cognome",
+    "noFirstname": "Nessun nome impostato",
+    "noLastname": "Nessun cognome impostato",
     "role": "Tipo",
+    "timestamps": {
+      "title": "Account",
+      "createdAt": "Account creato il",
+      "updatedAt": "Ultimo aggiornamento il"
+    },
     "subscription": {
       "title": "Il tuo abbonamento",
       "type": "Tipo di abbonamento",
@@ -28,5 +58,7 @@
         "cta": "Scopri Astroshare PRO"
       }
     }
-  }
+  },
+  "edit": "Modifica il mio profilo",
+  "logout": "Disconnettersi"
 }

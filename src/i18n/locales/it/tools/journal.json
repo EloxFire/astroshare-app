@@ -48,24 +48,16 @@
   },
   "shortcuts": {
     "statistics": {
-      "title": "Statistiche",
-      "subtitle": "Mesi, luoghi, cielo"
+      "title": "Statistiche"
     },
     "gear": {
-      "title": "Attrezzatura",
-      "sheets_one": "{{count}} scheda",
-      "sheets_other": "{{count}} schede",
-      "setups_one": "{{count}} setup",
-      "setups_other": "{{count}} setup"
+      "title": "Attrezzatura"
     },
     "favorites": {
-      "title": "Preferiti",
-      "objects_one": "{{count}} oggetto",
-      "objects_other": "{{count}} oggetti"
+      "title": "Preferiti"
     },
     "messier": {
-      "title": "Catalogo Messier",
-      "subtitle": "110 oggetti da esplorare"
+      "title": "Catalogo Messier"
     }
   }
 }

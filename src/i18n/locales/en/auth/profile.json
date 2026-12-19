@@ -15,6 +15,10 @@
     "title": "Open my journal",
     "description": "Statistics and sessions"
   },
+  "observations": {
+    "title": "Equipment manager",
+    "description": "Add, edit your equipment"
+  },
   "infos": {
     "title": "Your information",
     "username": "Username",

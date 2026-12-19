@@ -4,15 +4,33 @@
   "modelCount_other": "{{count}} modelli",
   "modelCategories": {
     "solarsystem": "Sistema solare",
+    "space-probes": "Sonde spaziali",
+    "launchers": "Lanciatori spaziali",
     "satellites": "Satelliti"
   },
   "modelNames": {
     "moon": "Luna",
-    "iss": "ISS"
+    "sun": "Il Sole",
+    "mars": "Marte",
+    "ariane-6": "Ariane 6",
+    "voyager-1": "Voyager 1",
+    "earth": "La Terra",
+    "starlink": "Starlink",
+    "hubble": "Hubble",
+    "iss": "ISS",
+    "tiangong": "Tiangong"
   },
   "modelDescriptions": {
     "moon": "Il nostro satellite naturale, in 3D.",
-    "iss": "La Stazione Spaziale Internazionale."
+    "sun": "La nostra stella, come non l'avete mai vista!",
+    "mars": "Il famoso pianeta rosso.",
+    "ariane-6": "Il nuovo lanciatore europeo.",
+    "voyager-1": "L'oggetto artificiale più lontano dalla Terra.",
+    "earth": "Il pianeta blu, la nostra casa.",
+    "starlink": "Il satellite internet di SpaceX.",
+    "hubble": "Il celebre telescopio spaziale.",
+    "iss": "La Stazione Spaziale Internazionale.",
+    "tiangong": "La stazione spaziale cinese."
   },
   "tags": {
     "solarSystem": "Sistema solare",
@@ -22,15 +40,12 @@
   },
   "stats": {
     "diameter": "Diametro",
-    "diameterComparison": "⅓ della Terra",
     "distance": "Distanza media",
     "rotation": "Giro attorno alla Terra",
     "gravity": "Gravità",
-    "gravityComparison": "⅙ della Terra",
     "length": "Lunghezza",
     "altitude": "Altitudine orbitale",
     "speed": "Velocità orbitale",
-    "speedComparison": "Parigi-New York in 13 min",
     "orbitalPeriod": "Durata di un'orbita"
   },
   "longDescriptions": {
@@ -67,5 +82,9 @@
     "viewReady": "Vedi in 3D"
   },
   "source": "Modello 3D: {{name}}",
-  "shareMessage": "Scopri {{name}} in 3D su Astroshare!"
+  "shareMessage": "Scopri {{name}} in 3D su Astroshare!",
+  "featured": {
+    "headline": "In primo piano",
+    "view3d": "Apri in 3D"
+  }
 }

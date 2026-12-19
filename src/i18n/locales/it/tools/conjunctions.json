@@ -35,6 +35,10 @@
         "done": "Conferma"
       }
     },
+    "results": {
+      "title": "Risultati",
+      "subtitle": "Congiunzioni trovate"
+    },
     "maxSeparationLabel": "Separazione angolare massima (°)",
     "maxSeparationPlaceholder": "Es: 5",
     "search": "Cerca le congiunzioni",

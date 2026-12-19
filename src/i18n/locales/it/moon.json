@@ -42,17 +42,21 @@
     "illumination": "Illuminazione",
     "age": "età",
     "ageValue": "{{value}} g",
-    "diameter": "Diametro"
+    "diameter": "Diametro",
+    "altitude": "Altitudine"
   },
   "ephemeris": {
     "rise": "Sorge",
-    "culmination": "Culminazione",
     "set": "Tramonta",
+    "nextRise": "Prossima levata",
+    "nextSet": "Prossimo tramonto",
+    "culmination": "Culminazione",
     "distance": "Distanza",
     "distanceValue": "{{value}} km",
     "altitude": "Altitudine",
     "altitudeValue": "{{value}}°",
-    "altitudeCurve": "Percorso di stanotte"
+    "altitudeCurve": "Percorso di stanotte",
+    "diameter": "Diametro angolare"
   },
   "phasesOverview": {
     "title": "Prossime fasi"
@@ -82,5 +86,11 @@
   "monthlyChart": {
     "title": "Illuminazione del mese",
     "bestWindow": "Le notti migliori intorno al"
+  },
+  "suggestions": {
+    "formation": {
+      "title": "Come si è formata la Luna?",
+      "description": "Scopri come si è formata la Luna e come influenza il nostro pianeta."
+    }
   }
 }

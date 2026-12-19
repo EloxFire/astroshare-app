@@ -42,17 +42,21 @@
     "illumination": "Illumination",
     "age": "age",
     "ageValue": "{{value}} d",
-    "diameter": "Diameter"
+    "diameter": "Diameter",
+    "altitude": "Altitude"
   },
   "ephemeris": {
     "rise": "Rise",
-    "culmination": "Culmination",
     "set": "Set",
+    "nextRise": "Next rise",
+    "nextSet": "Next set",
+    "culmination": "Culmination",
     "distance": "Distance",
     "distanceValue": "{{value}} km",
     "altitude": "Altitude",
     "altitudeValue": "{{value}}°",
-    "altitudeCurve": "Tonight's path"
+    "altitudeCurve": "Tonight's path",
+    "diameter": "Angular diameter"
   },
   "phasesOverview": {
     "title": "Upcoming phases"
@@ -82,5 +86,11 @@
   "monthlyChart": {
     "title": "Illumination this month",
     "bestWindow": "Best viewing nights around"
+  },
+  "suggestions": {
+    "formation": {
+      "title": "How was the Moon formed?",
+      "description": "Discover how the Moon was formed and how it influences our planet."
+    }
   }
 }

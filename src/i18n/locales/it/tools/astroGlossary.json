@@ -101,6 +101,811 @@
       "term": "Zenit",
       "short": "Il punto del cielo esattamente sopra la testa.",
       "full": "Punto della sfera celeste situato esattamente in verticale sopra un osservatore, a 90° di altezza. Il suo opposto, in verticale sotto i piedi, è il nadir."
+    },
+    "equateurCeleste": {
+      "term": "Equatore celeste",
+      "short": "Proiezione dell'equatore terrestre sul cielo.",
+      "full": "Grande cerchio immaginario che divide il cielo in due emisferi, nord e sud, nel prolungamento dell'equatore terrestre. È il riferimento della declinazione: una stella posta su di esso ha una declinazione di 0°."
+    },
+    "poleCeleste": {
+      "term": "Polo celeste",
+      "short": "Punto del cielo attorno al quale tutto sembra ruotare.",
+      "full": "Prolungamento dell'asse di rotazione della Terra sul cielo. Ce ne sono due, nord e sud. Nel corso della notte, le stelle descrivono cerchi attorno ad esso. La sua altezza sopra l'orizzonte è uguale alla latitudine del luogo di osservazione."
+    },
+    "etoilePolaire": {
+      "term": "Stella Polare",
+      "short": "Stella vicina al polo celeste nord.",
+      "full": "Stella più luminosa dell'Orsa Minore, situata a meno di un grado dal polo celeste nord. Sembra quasi immobile durante la notte e indica il nord. Serve da riferimento per la messa in stazione delle montature equatoriali. Non esiste un equivalente altrettanto pratico nell'emisfero sud."
+    },
+    "coordonneesEquatoriales": {
+      "term": "Coordinate equatoriali",
+      "short": "Indirizzo fisso di un astro sulla sfera celeste.",
+      "full": "Sistema di coordinate legato alle stelle, composto da ascensione retta e declinazione. Non dipende né dal luogo né dall'ora: è quello dei cataloghi e delle mappe del cielo, come una latitudine e longitudine riportate sul cielo."
+    },
+    "coordonneesHorizontales": {
+      "term": "Coordinate orizzontali",
+      "short": "Posizione di un astro vista dal tuo luogo.",
+      "full": "Sistema di coordinate legato all'osservatore, composto dall'azimut (la direzione) e dall'altezza sopra l'orizzonte. Indica dove guardare, ma cambia continuamente con la rotazione della Terra e da un luogo all'altro. Si parla anche di coordinate altazimutali."
+    },
+    "hauteur": {
+      "term": "Altezza",
+      "short": "Angolo tra un astro e l'orizzonte.",
+      "full": "Angolo che separa un astro dall'orizzonte, da 0° (sull'orizzonte) a 90° (allo zenit). Si parla anche di elevazione. Più un astro è alto, meno atmosfera attraversa la sua luce, e migliore è l'immagine."
+    },
+    "horizon": {
+      "term": "Orizzonte",
+      "short": "Limite tra il cielo e il suolo.",
+      "full": "L'orizzonte astronomico è il cerchio situato a 90° dallo zenit, il riferimento delle altezze. L'orizzonte reale, invece, è spesso più alto a causa del rilievo, degli alberi o degli edifici, e può nascondere un astro pur essendo \"sorto\"."
+    },
+    "nadir": {
+      "term": "Nadir",
+      "short": "Punto situato esattamente sotto i tuoi piedi.",
+      "full": "Punto della sfera celeste opposto allo zenit, verticalmente sotto l'osservatore. È sempre nascosto dalla Terra."
+    },
+    "culmination": {
+      "term": "Culminazione",
+      "short": "Momento in cui un astro è al punto più alto.",
+      "full": "Istante in cui un astro passa al meridiano e raggiunge la sua massima altezza nel cielo. È spesso il momento migliore per osservarlo, perché la sua luce attraversa allora meno atmosfera possibile."
+    },
+    "leverCoucher": {
+      "term": "Levata e tramonto",
+      "short": "Passaggio di un astro sopra o sotto l'orizzonte.",
+      "full": "Momenti in cui un astro attraversa l'orizzonte. Gli orari calcolati tengono conto della rifrazione atmosferica, che fa apparire un astro un po' prima che sia realmente sorto. Le stelle vicine al polo, dette circumpolari, non tramontano mai."
+    },
+    "angleHoraire": {
+      "term": "Angolo orario",
+      "short": "Tempo trascorso dal passaggio al meridiano.",
+      "full": "Angolo, misurato in ore, tra il meridiano del luogo e un astro. Vale 0h quando l'astro culmina, poi aumenta di un'ora ogni ora siderale. Il cercatore polare lo usa per posizionare la Stella Polare nel punto giusto del reticolo."
+    },
+    "tempsSideral": {
+      "term": "Tempo siderale",
+      "short": "Ora misurata rispetto alle stelle.",
+      "full": "Ora che segue la rotazione della Terra rispetto alle stelle e non rispetto al Sole. Un giorno siderale dura 23h 56min 4s: le stelle sorgono quindi circa 4 minuti prima ogni giorno. Il tempo siderale locale è uguale all'ascensione retta degli astri che passano al meridiano."
+    },
+    "constellation": {
+      "term": "Costellazione",
+      "short": "Regione del cielo con confini ufficiali.",
+      "full": "L'Unione Astronomica Internazionale suddivide il cielo in 88 costellazioni con confini precisi, come paesi su una mappa. Le stelle di una costellazione sembrano vicine, ma spesso si trovano a distanze molto diverse da noi."
+    },
+    "asterisme": {
+      "term": "Asterismo",
+      "short": "Disegno di stelle noto, senza essere una costellazione.",
+      "full": "Gruppo di stelle facile da riconoscere che non è una costellazione ufficiale. Il Grande Carro fa parte dell'Orsa Maggiore; il Triangolo Estivo collega tre stelle di tre costellazioni diverse."
+    },
+    "epoque": {
+      "term": "Epoca (J2000)",
+      "short": "Data di riferimento delle coordinate di un catalogo.",
+      "full": "Le coordinate degli astri cambiano lentamente a causa della precessione. Un catalogo le fornisce quindi per una data di riferimento, chiamata epoca. La più usata è J2000, il 1° gennaio 2000 a mezzogiorno. I software le ricalcolano poi per la data di osservazione."
+    },
+    "precession": {
+      "term": "Precessione",
+      "short": "Lento cambiamento di direzione dell'asse terrestre.",
+      "full": "L'asse di rotazione della Terra descrive un cono, come una trottola, in circa 26.000 anni. Il polo celeste si sposta quindi tra le stelle: la Stella Polare non è sempre stata la polare, e Vega lo sarà tra circa 12.000 anni."
+    },
+    "minuteArc": {
+      "term": "Primo e secondo d'arco",
+      "short": "Unità per misurare piccoli angoli.",
+      "full": "Un grado si divide in 60 primi d'arco (′), e un primo in 60 secondi d'arco (″). La Luna piena misura circa 30′; Giove, tra 30″ e 50″ secondo la distanza. La turbolenza limita spesso i dettagli visibili a 1″ o 2″."
+    },
+    "phaseLunaire": {
+      "term": "Fase lunare",
+      "short": "Parte illuminata della Luna vista dalla Terra.",
+      "full": "La Luna è sempre illuminata per metà dal Sole, ma vediamo quella metà da un'angolazione che cambia nel corso del mese: luna nuova, primo quarto, gibbosa, luna piena, poi l'inverso. I quarti sono spesso più interessanti al telescopio della luna piena, grazie alle ombre lungo il terminatore."
+    },
+    "lunaison": {
+      "term": "Lunazione",
+      "short": "Durata di un ciclo completo di fasi.",
+      "full": "Tempo che separa due lune nuove, circa 29,5 giorni. È più lungo del giro completo della Luna attorno alla Terra (27,3 giorni), perché anche la Terra avanza attorno al Sole in quel periodo."
+    },
+    "lumiereCendree": {
+      "term": "Luce cinerea",
+      "short": "Debole bagliore sulla parte scura della Luna.",
+      "full": "Luce del Sole riflessa dalla Terra, che illumina debolmente la parte notturna della Luna. Si vede bene quando la Luna è un sottile falcetto, la sera dopo la luna nuova o il mattino prima."
+    },
+    "libration": {
+      "term": "Librazione",
+      "short": "Leggera oscillazione apparente della Luna.",
+      "full": "La Luna ci mostra sempre la stessa faccia, ma sembra oscillare leggermente nel corso del mese a causa della sua orbita ellittica e inclinata. Grazie a questa oscillazione, si può vedere circa il 59% della sua superficie dalla Terra, e non il 50%."
+    },
+    "crepuscule": {
+      "term": "Crepuscolo",
+      "short": "Transizione tra il giorno e la notte.",
+      "full": "Periodo in cui il Sole è tramontato ma illumina ancora il cielo. Si distinguono il crepuscolo civile (Sole fino a 6° sotto l'orizzonte), nautico (fino a 12°) e astronomico (fino a 18°). Le stesse fasi esistono al mattino, in ordine inverso."
+    },
+    "nuitAstronomique": {
+      "term": "Notte astronomica",
+      "short": "Periodo in cui il cielo è veramente nero.",
+      "full": "Periodo in cui il Sole è a più di 18° sotto l'orizzonte e non illumina più affatto il cielo. È il momento migliore per gli oggetti deboli del cielo profondo. In Italia, attorno al solstizio d'estate, è molto breve, soprattutto al nord."
+    },
+    "pollutionLumineuse": {
+      "term": "Inquinamento luminoso",
+      "short": "Illuminazione artificiale che schiarisce il cielo.",
+      "full": "Luce delle città diffusa dall'atmosfera, che fa scomparire le stelle deboli e la Via Lattea. Si misura con la scala di Bortle. Allontanarsi di qualche decina di chilometri dalle grandi città cambia già molto il cielo."
+    },
+    "transparence": {
+      "term": "Trasparenza",
+      "short": "Chiarezza dell'atmosfera.",
+      "full": "Capacità dell'atmosfera di lasciar passare la luce, ridotta dall'umidità, dalle polveri o dai veli nuvolosi. Conta soprattutto per gli oggetti deboli. Da non confondere con il seeing: un cielo può essere molto trasparente e molto turbolento allo stesso tempo."
+    },
+    "adaptationObscurite": {
+      "term": "Adattamento all'oscurità",
+      "short": "Tempo necessario all'occhio per vedere al buio.",
+      "full": "Servono 20-30 minuti al buio perché l'occhio raggiunga la piena sensibilità. Basta una sola luce bianca per dover ricominciare. Per questo si usa una lampada rossa e la modalità notturna delle app."
+    },
+    "visionDecalee": {
+      "term": "Visione distolta",
+      "short": "Guardare accanto a un oggetto per vederlo meglio.",
+      "full": "Il centro dell'occhio è poco sensibile alle luci deboli. Guardando leggermente a lato di una galassia o di una nebulosa, si usa la periferia della retina, più sensibile, e l'oggetto appare meglio."
+    },
+    "opposition": {
+      "term": "Opposizione",
+      "short": "Pianeta opposto al Sole nel cielo.",
+      "full": "Un pianeta più lontano dal Sole della Terra (Marte, Giove, Saturno…) è in opposizione quando la Terra passa tra esso e il Sole. Sorge al tramonto del Sole, resta visibile tutta la notte, ed è al più vicino e al più luminoso: è il periodo migliore per osservarlo."
+    },
+    "conjonction": {
+      "term": "Congiunzione",
+      "short": "Avvicinamento apparente di due astri.",
+      "full": "Due astri sono in congiunzione quando appaiono vicini nel cielo, ad esempio la Luna e un pianeta. È un effetto prospettico: restano separati da milioni di chilometri. Questi avvicinamenti sono facili da vedere a occhio nudo."
+    },
+    "elongation": {
+      "term": "Elongazione",
+      "short": "Scarto apparente tra un pianeta e il Sole.",
+      "full": "Angolo che separa un pianeta dal Sole visto dalla Terra. Mercurio e Venere restano sempre vicini al Sole: la loro massima elongazione (circa 28° per Mercurio, 47° per Venere) è il momento migliore per osservarli, la sera o al mattino."
+    },
+    "occultation": {
+      "term": "Occultazione",
+      "short": "Un astro ne nasconde un altro.",
+      "full": "Passaggio di un astro davanti a un altro, che lo nasconde completamente. La Luna occulta regolarmente stelle e a volte pianeti: la stella scompare di colpo dietro il suo bordo."
+    },
+    "transit": {
+      "term": "Transito",
+      "short": "Passaggio di un piccolo astro davanti a uno più grande.",
+      "full": "Passaggio di un astro davanti a un altro, più grande, senza nasconderlo del tutto. Ad esempio, Mercurio davanti al Sole, o la ISS davanti alla Luna per qualche frazione di secondo. Per un transito davanti al Sole, un filtro solare adeguato è indispensabile."
+    },
+    "eclipseSolaire": {
+      "term": "Eclissi solare",
+      "short": "La Luna passa davanti al Sole.",
+      "full": "La Luna si interpone tra il Sole e la Terra e nasconde tutto o parte del Sole. Può essere parziale, anulare (resta visibile un anello di Sole) o totale. Non va mai osservata senza protezione adeguata, salvo durante la breve fase di totalità."
+    },
+    "eclipseLunaire": {
+      "term": "Eclissi lunare",
+      "short": "La Luna passa nell'ombra della Terra.",
+      "full": "La Terra si interpone tra il Sole e la Luna. Durante un'eclissi totale, la Luna assume una tinta rosso rame, dovuta alla luce del Sole deviata dall'atmosfera terrestre. Si osserva senza alcun pericolo, da tutta la metà di Terra dove è notte."
+    },
+    "totalite": {
+      "term": "Totalità",
+      "short": "Fase in cui l'eclissi è completa.",
+      "full": "Durante un'eclissi solare totale, è il breve momento, da pochi secondi a qualche minuto, in cui la Luna nasconde interamente il Sole. Il cielo si oscura, appare la corona solare, ed è l'unico momento in cui si può guardare senza filtro. È visibile solo da una stretta fascia sulla Terra."
+    },
+    "penombre": {
+      "term": "Ombra e penombra",
+      "short": "Zone d'ombra totale e parziale.",
+      "full": "L'ombra è la zona in cui la sorgente di luce è interamente nascosta; la penombra, quella in cui lo è solo in parte. Durante un'eclissi di Luna solo penombrale, l'oscuramento è così lieve che si nota a malapena."
+    },
+    "saros": {
+      "term": "Saros",
+      "short": "Ciclo di ripetizione delle eclissi.",
+      "full": "Periodo di circa 18 anni e 11 giorni al termine del quale il Sole, la Terra e la Luna tornano quasi nella stessa configurazione. Un'eclissi è quindi seguita da un'eclissi molto simile, spostata di un terzo di giro di Terra verso ovest."
+    },
+    "essaimMeteores": {
+      "term": "Pioggia di stelle cadenti",
+      "short": "Periodo in cui le stelle cadenti sono numerose.",
+      "full": "Ogni anno, alle stesse date, la Terra attraversa le polveri lasciate da una cometa. Bruciano nell'atmosfera e danno origine a stelle cadenti. Le più note sono le Perseidi in agosto e le Geminidi in dicembre. Si osservano a occhio nudo, sdraiati, lontano dalle luci."
+    },
+    "radiant": {
+      "term": "Radiante",
+      "short": "Punto da cui sembrano provenire le stelle cadenti.",
+      "full": "Punto del cielo da cui sembrano partire le stelle cadenti di uno stesso sciame, per effetto prospettico. Dà il nome allo sciame: le Perseidi sembrano venire da Perseo. Più il radiante è alto nel cielo, più stelle cadenti si vedono."
+    },
+    "thz": {
+      "term": "Tasso orario zenitale (ZHR)",
+      "short": "Numero di stelle cadenti all'ora, in condizioni ideali.",
+      "full": "Numero di stelle cadenti che un osservatore vedrebbe in un'ora con il radiante allo zenit e un cielo perfettamente nero. In pratica, se ne vedono quasi sempre meno. Le Perseidi raggiungono circa 100 all'ora, le Geminidi un po' di più."
+    },
+    "flare": {
+      "term": "Flare",
+      "short": "Breve bagliore di un satellite.",
+      "full": "Riflesso del Sole sui pannelli o sulle antenne di un satellite, che lo rende brevemente molto luminoso per qualche secondo. I satelliti si vedono solo dopo il tramonto o prima dell'alba, quando sono ancora illuminati mentre il suolo è già nella notte."
+    },
+    "anneeLumiere": {
+      "term": "Anno luce",
+      "short": "Distanza percorsa dalla luce in un anno.",
+      "full": "Circa 9.460 miliardi di chilometri. È una distanza, non una durata. Guardando una stella a 500 anni luce, la si vede com'era 500 anni fa."
+    },
+    "uniteAstronomique": {
+      "term": "Unità astronomica (UA)",
+      "short": "Distanza media tra la Terra e il Sole.",
+      "full": "Circa 150 milioni di chilometri. Serve a misurare le distanze nel Sistema Solare: Giove è a circa 5,2 UA dal Sole, Nettuno a 30 UA."
+    },
+    "parsec": {
+      "term": "Parsec",
+      "short": "Unità di distanza degli astronomi, circa 3,26 anni luce.",
+      "full": "Distanza alla quale una stella avrebbe una parallasse di un secondo d'arco. Un parsec vale circa 3,26 anni luce. Gli astronomi lo usano molto, con i suoi multipli: kiloparsec (kpc) e megaparsec (Mpc)."
+    },
+    "magnitudeAbsolue": {
+      "term": "Magnitudine assoluta",
+      "short": "Luminosità reale di un astro, indipendente dalla distanza.",
+      "full": "Magnitudine che avrebbe una stella se fosse posta a 10 parsec da noi. Permette di confrontare la potenza reale degli astri. Il Sole, accecante nel nostro cielo, avrebbe una magnitudine assoluta di circa 4,8: una stella appena visibile dalla campagna."
+    },
+    "typeSpectral": {
+      "term": "Tipo spettrale",
+      "short": "Classificazione delle stelle secondo la loro temperatura.",
+      "full": "Le stelle sono classificate con lettere, dalle più calde alle più fredde: O, B, A, F, G, K, M. Le stelle O e B sono blu, le M rosse. Il Sole è di tipo G2."
+    },
+    "indiceCouleur": {
+      "term": "Indice di colore",
+      "short": "Misura del colore di una stella.",
+      "full": "Differenza tra la magnitudine di una stella misurata nel blu e nel giallo-verde (indice B−V). Un valore negativo indica una stella blu e calda; un valore elevato, una stella arancione o rossa, più fredda. Il Sole ha un indice di circa 0,65."
+    },
+    "luminosite": {
+      "term": "Luminosità",
+      "short": "Energia totale emessa da una stella.",
+      "full": "Potenza totale irradiata da un astro, spesso espressa come multiplo di quella del Sole. Da non confondere con lo splendore apparente: una stella molto luminosa ma lontana può apparire debole nel nostro cielo."
+    },
+    "redshift": {
+      "term": "Redshift (spostamento verso il rosso)",
+      "short": "Allungamento della luce degli oggetti che si allontanano.",
+      "full": "La luce di un oggetto che si allontana viene spostata verso il rosso. Per le galassie lontane, questo spostamento deriva dall'espansione dell'Universo e aumenta con la distanza. Serve quindi a stimarne la lontananza. Si indica con z, e si parla anche di redshift."
+    },
+    "nebuleuse": {
+      "term": "Nebulosa",
+      "short": "Nube di gas e polveri.",
+      "full": "Nube interstellare di diversi tipi: nebulosa a emissione (il gas brilla, come M42 in Orione), a riflessione (la polvere rinvia la luce di stelle vicine), oscura (nasconde lo sfondo) o planetaria (involucro espulso da una stella a fine vita)."
+    },
+    "galaxie": {
+      "term": "Galassia",
+      "short": "Immenso insieme di stelle, gas e polveri.",
+      "full": "Sistema di miliardi di stelle legate dalla gravità. La nostra galassia è la Via Lattea. La Galassia di Andromeda (M31), a circa 2,5 milioni di anni luce, è l'oggetto più lontano visibile a occhio nudo sotto un cielo nero."
+    },
+    "amasOuvert": {
+      "term": "Ammasso aperto",
+      "short": "Gruppo di stelle giovani nate insieme.",
+      "full": "Gruppo di qualche decina a qualche migliaio di stelle nate dalla stessa nube, poco legate tra loro, che si disperdono col tempo. Le Pleiadi (M45) ne sono l'esempio più noto. Si trovano nel disco della Via Lattea."
+    },
+    "amasGlobulaire": {
+      "term": "Ammasso globulare",
+      "short": "Sfera molto densa di stelle antiche.",
+      "full": "Ammasso sferico di centinaia di migliaia di stelle molto antiche, spesso con oltre 10 miliardi di anni. Ruotano attorno alla Via Lattea, nel suo alone. Al telescopio, M13 in Ercole si risolve in una moltitudine di puntini."
+    },
+    "etoileDouble": {
+      "term": "Stella doppia",
+      "short": "Due stelle che appaiono molto vicine.",
+      "full": "Coppia di stelle vicine nel cielo. Alcune sono legate dalla gravità e ruotano l'una attorno all'altra (stelle binarie); altre sono semplicemente allineate per caso. I loro colori contrastanti, come Albireo nel Cigno, ne fanno bersagli apprezzati."
+    },
+    "etoileVariable": {
+      "term": "Stella variabile",
+      "short": "Stella la cui luminosità cambia.",
+      "full": "Stella la cui magnitudine varia, in modo regolare o meno. Alcune pulsano (le cefeidi, usate per misurare le distanze), altre sono eclissate da una compagna, come Algol in Perseo."
+    },
+    "supernova": {
+      "term": "Supernova",
+      "short": "Esplosione di una stella a fine vita.",
+      "full": "Esplosione che può brillare quanto un'intera galassia per qualche settimana. Disperde gli elementi chimici che formeranno nuove stelle e pianeti. La Nebulosa del Granchio (M1) è il resto di una supernova osservata nel 1054."
+    },
+    "exoplanete": {
+      "term": "Esopianeta",
+      "short": "Pianeta in orbita attorno a un'altra stella.",
+      "full": "Pianeta situato al di fuori del Sistema Solare. Ne sono stati confermati più di 6.000. La maggior parte viene rilevata indirettamente, tramite il lieve calo di luminosità della loro stella quando vi passano davanti (metodo dei transiti)."
+    },
+    "catalogueMessier": {
+      "term": "Catalogo Messier",
+      "short": "Elenco di 110 oggetti luminosi del cielo profondo.",
+      "full": "Elenco redatto nel XVIII secolo da Charles Messier, cacciatore di comete, per non confondere questi oggetti sfocati con le comete. Contiene 110 oggetti numerati da M1 a M110, tra i più belli da osservare dall'emisfero nord."
+    },
+    "ngcIc": {
+      "term": "NGC e IC",
+      "short": "Grandi cataloghi di oggetti del cielo profondo.",
+      "full": "Il New General Catalogue (NGC), pubblicato nel 1888, elenca quasi 7.840 oggetti. È stato completato dall'Index Catalogue (IC), che ne aggiunge oltre 5.000. Molti oggetti Messier hanno anche un numero NGC: M31 è NGC 224."
+    },
+    "cielProfond": {
+      "term": "Cielo profondo",
+      "short": "Oggetti al di là del Sistema Solare, escluse le stelle isolate.",
+      "full": "Indica nebulose, galassie e ammassi stellari, in contrapposizione a pianeti, Luna e Sole. Questi oggetti sono spesso deboli ed estesi: richiedono un cielo nero e un buon adattamento all'oscurità."
+    },
+    "ventSolaire": {
+      "term": "Vento solare",
+      "short": "Flusso di particelle emesso continuamente dal Sole.",
+      "full": "Flusso continuo di particelle cariche che fuoriesce dal Sole a una velocità di circa 300-800 km/s. Interagendo con il campo magnetico terrestre, può provocare aurore e perturbazioni geomagnetiche."
+    },
+    "eruptionSolaire": {
+      "term": "Eruzione solare",
+      "short": "Brusca liberazione di energia sulla superficie del Sole.",
+      "full": "Lampo di radiazione che dura da pochi minuti a qualche ora, spesso vicino alle macchie solari. Le eruzioni sono classificate per potenza crescente: A, B, C, M e X. Le più forti possono disturbare le comunicazioni radio sulla faccia illuminata della Terra."
+    },
+    "cme": {
+      "term": "Espulsione di massa coronale (CME)",
+      "short": "Nube di materia espulsa dal Sole.",
+      "full": "Enorme bolla di plasma espulsa nello spazio dal Sole. Quando è diretta verso la Terra, la raggiunge in circa 1-3 giorni e può scatenare una tempesta geomagnetica, con aurore visibili più a sud del solito."
+    },
+    "tacheSolaire": {
+      "term": "Macchia solare",
+      "short": "Zona più scura sulla superficie del Sole.",
+      "full": "Regione in cui un campo magnetico intenso frena la risalita del calore: è più fredda, quindi più scura, del suo intorno. Una macchia può essere più grande della Terra. Il loro numero segue il ciclo solare. Si osservano solo con un filtro solare adeguato."
+    },
+    "cycleSolaire": {
+      "term": "Ciclo solare",
+      "short": "Variazione dell'attività del Sole in circa 11 anni.",
+      "full": "L'attività del Sole (macchie, eruzioni, espulsioni) sale e scende secondo un ciclo di circa 11 anni. I periodi di massimo sono i più favorevoli alle aurore. I cicli sono numerati dalla metà del XVIII secolo."
+    },
+    "indiceKp": {
+      "term": "Indice Kp",
+      "short": "Misura dell'agitazione del campo magnetico terrestre.",
+      "full": "Indice da 0 (calmo) a 9 (tempesta estrema) che riassume le perturbazioni geomagnetiche su tre ore. Più è elevato, più le aurore scendono verso sud. In Italia serve in genere un Kp di almeno 7 per sperare di vederne una."
+    },
+    "aurore": {
+      "term": "Aurora polare",
+      "short": "Luci colorate nel cielo delle regioni polari.",
+      "full": "Bagliori verdi, rossi o viola prodotti quando le particelle del vento solare eccitano i gas dell'alta atmosfera. Sono frequenti vicino ai poli. Durante le forti tempeste geomagnetiche, possono essere visibili fino in Francia, soprattutto in foto."
+    },
+    "orbite": {
+      "term": "Orbita",
+      "short": "Traiettoria di un astro attorno a un altro.",
+      "full": "Percorso seguito da un oggetto attorno a un altro sotto l'effetto della gravità: un pianeta attorno al Sole, la Luna o un satellite attorno alla Terra. Le orbite sono ellissi, più o meno vicine a un cerchio."
+    },
+    "perigeeApogee": {
+      "term": "Perigeo e apogeo",
+      "short": "Punti più vicino e più lontano dalla Terra.",
+      "full": "Su un'orbita attorno alla Terra, il perigeo è il punto più vicino e l'apogeo il più lontano. La distanza della Luna varia così da circa 356.000 a 407.000 km: una luna piena vicina al perigeo è talvolta chiamata \"superluna\"."
+    },
+    "perihelieAphelie": {
+      "term": "Perielio e afelio",
+      "short": "Punti più vicino e più lontano dal Sole.",
+      "full": "Su un'orbita attorno al Sole, il perielio è il punto più vicino e l'afelio il più lontano. La Terra passa al perielio all'inizio di gennaio e all'afelio all'inizio di luglio: le stagioni non derivano da questa distanza, ma dall'inclinazione dell'asse terrestre."
+    },
+    "orbiteBasse": {
+      "term": "Orbita bassa",
+      "short": "Orbita vicina alla Terra, sotto i 2.000 km.",
+      "full": "Zona in cui operano la ISS e i satelliti Starlink. A circa 400 km di altitudine, la ISS fa il giro della Terra in circa 90 minuti. Questi satelliti attraversano il cielo in pochi minuti e si vedono soprattutto poco dopo il tramonto o prima dell'alba."
+    },
+    "inclinaison": {
+      "term": "Inclinazione orbitale",
+      "short": "Angolo tra un'orbita e un piano di riferimento.",
+      "full": "Angolo tra il piano di un'orbita e l'equatore (per un satellite) o l'eclittica (per un pianeta). L'orbita della ISS è inclinata di 51,6°: sorvola quindi regioni fino a questa latitudine, il che include tutta la Francia e l'Italia."
+    },
+    "tle": {
+      "term": "TLE",
+      "short": "Dati che descrivono l'orbita di un satellite.",
+      "full": "I \"Two-Line Elements\" sono due righe di numeri che descrivono l'orbita di un satellite in un dato istante. Permettono di calcolarne i passaggi. Si degradano in pochi giorni a causa della resistenza atmosferica e devono essere aggiornati regolarmente."
+    },
+    "revolutionRotation": {
+      "term": "Rivoluzione e rotazione",
+      "short": "Girare attorno a un astro o su se stessi.",
+      "full": "La rivoluzione è il giro di un astro attorno a un altro; la rotazione, il giro di un astro su se stesso. La Luna impiega lo stesso tempo per entrambe (rotazione sincrona): per questo ci mostra sempre la stessa faccia."
+    },
+    "lunette": {
+      "term": "Rifrattore",
+      "short": "Strumento che usa lenti.",
+      "full": "Strumento il cui obiettivo è una lente, chiamato anche rifrattore. Richiede poca manutenzione, nessuna collimazione, e offre immagini contrastate. I rifrattori apocromatici correggono le frange colorate attorno agli oggetti luminosi."
+    },
+    "telescope": {
+      "term": "Telescopio",
+      "short": "Strumento che usa specchi.",
+      "full": "Strumento il cui obiettivo è uno specchio, chiamato anche riflettore. A parità di diametro, è molto più economico di un rifrattore, il che permette di raccogliere più luce per il cielo profondo. Richiede una collimazione di tanto in tanto."
+    },
+    "newton": {
+      "term": "Newton",
+      "short": "Telescopio con specchio principale e piccolo specchio piano.",
+      "full": "Formula di telescopio più diffusa: uno specchio concavo in fondo al tubo rinvia la luce verso un piccolo specchio piano inclinato, che la indirizza verso il lato del tubo, verso l'oculare. Montato su una base Dobson, è lo strumento che offre il maggior diametro per un dato budget."
+    },
+    "schmidtCassegrain": {
+      "term": "Schmidt-Cassegrain",
+      "short": "Telescopio compatto a lunga focale.",
+      "full": "Telescopio in cui la luce fa un andata e ritorno nel tubo grazie a due specchi, ed è chiuso davanti da una lastra correttrice. Si ottiene una lunga focale in un tubo corto, ideale per la Luna, i pianeti e i piccoli oggetti."
+    },
+    "focale": {
+      "term": "Focale",
+      "short": "Distanza a cui lo strumento forma l'immagine.",
+      "full": "Distanza tra l'obiettivo e il punto in cui si forma l'immagine. Con l'oculare, fissa l'ingrandimento; in fotografia, fissa il campo coperto. Una focale lunga si adatta ai pianeti, una corta ai grandi campi."
+    },
+    "rapportFD": {
+      "term": "Rapporto F/D",
+      "short": "Focale divisa per il diametro.",
+      "full": "Rapporto tra la focale e il diametro dello strumento, come l'apertura di un obiettivo fotografico. Un F/D basso (F/4, F/5) è \"veloce\": offre un ampio campo e pose più brevi. Un F/D elevato (F/10 e oltre) è adatto ai pianeti."
+    },
+    "diametre": {
+      "term": "Diametro",
+      "short": "Dimensione dell'obiettivo, la caratteristica principale.",
+      "full": "Diametro della lente o dello specchio principale, chiamato anche apertura. Più è grande, più lo strumento raccoglie luce (per vedere oggetti deboli) e più può mostrare dettagli fini, se la turbolenza lo permette."
+    },
+    "grossissement": {
+      "term": "Ingrandimento",
+      "short": "Focale dello strumento divisa per quella dell'oculare.",
+      "full": "Un telescopio con 1.000 mm di focale e un oculare da 10 mm ingrandisce 100 volte. Ingrandire di più non è sempre meglio: oltre circa il doppio del diametro in millimetri, o quando la turbolenza è forte, l'immagine diventa sfocata e scura."
+    },
+    "champ": {
+      "term": "Campo apparente e campo reale",
+      "short": "Ampiezza del cielo visibile nell'oculare.",
+      "full": "Il campo apparente è l'angolo che si vede guardando nell'oculare (spesso 50°-82°). Il campo reale è la porzione di cielo effettivamente coperta: corrisponde circa al campo apparente diviso per l'ingrandimento. La Luna piena misura circa 0,5° di campo reale."
+    },
+    "pupilleSortie": {
+      "term": "Pupilla d'uscita",
+      "short": "Diametro del fascio di luce in uscita dall'oculare.",
+      "full": "Si calcola dividendo il diametro dello strumento per l'ingrandimento. Se supera la pupilla dell'occhio (5-7 mm al buio, meno con l'età), parte della luce viene persa. Una pupilla d'uscita tra 2 e 4 mm va bene per il cielo profondo."
+    },
+    "barlow": {
+      "term": "Lente di Barlow",
+      "short": "Accessorio che moltiplica la focale.",
+      "full": "Lente posta prima dell'oculare, che moltiplica la focale dello strumento, spesso per 2 o 3. Raddoppia così il numero di ingrandimenti possibili con la stessa serie di oculari."
+    },
+    "chercheur": {
+      "term": "Cercatore",
+      "short": "Piccolo mirino per puntare lo strumento.",
+      "full": "Piccolo cannocchiale a basso ingrandimento, o mirino a punto rosso, fissato sullo strumento principale. Il suo ampio campo aiuta a trovare un oggetto prima di osservarlo a forte ingrandimento. Deve essere allineato con lo strumento, preferibilmente di giorno su un oggetto lontano."
+    },
+    "montureAzimutale": {
+      "term": "Montatura altazimutale",
+      "short": "Montatura che si muove su e giù e a destra e sinistra.",
+      "full": "Montatura che ruota attorno a un asse verticale e a un asse orizzontale, come una fotocamera su un treppiede. È semplice e intuitiva. In cambio, bisogna correggere su entrambi gli assi per seguire un astro, e il campo ruota nella fotografia a lunga posa. La montatura Dobson ne è una versione."
+    },
+    "montureEquatoriale": {
+      "term": "Montatura equatoriale",
+      "short": "Montatura con un asse parallelo all'asse terrestre.",
+      "full": "Montatura il cui asse principale punta verso il polo celeste. Una volta messa in stazione, basta ruotare questo asse per seguire un astro, il che la rende indispensabile per l'astrofotografia a lunga posa."
+    },
+    "miseEnStation": {
+      "term": "Messa in stazione",
+      "short": "Allineamento di una montatura equatoriale sul polo.",
+      "full": "Regolazione che orienta l'asse di una montatura equatoriale verso il polo celeste. Più è precisa, meglio la montatura segue gli astri. Per l'astrofotografia, un errore di pochi primi d'arco basta a deformare le stelle durante le pose lunghe."
+    },
+    "viseurPolaire": {
+      "term": "Cercatore polare",
+      "short": "Piccolo cannocchiale per allineare la montatura sul polo.",
+      "full": "Piccolo cannocchiale integrato nell'asse di una montatura equatoriale, con un reticolo. Vi si colloca la Stella Polare nella posizione del momento, che dipende dall'ora e dal luogo. Lo strumento cercatore polare di Astroshare calcola questa posizione per te."
+    },
+    "goto": {
+      "term": "GoTo",
+      "short": "Montatura che punta gli oggetti automaticamente.",
+      "full": "Montatura motorizzata e informatizzata che, dopo una breve procedura di allineamento su poche stelle, punta da sola l'oggetto scelto nel suo database, poi lo segue."
+    },
+    "filtreSolaire": {
+      "term": "Filtro solare",
+      "short": "Protezione indispensabile per guardare il Sole.",
+      "full": "Filtro posto davanti allo strumento, mai all'oculare, che blocca quasi tutta la luce e il calore del Sole. A occhio nudo si usano occhiali certificati ISO 12312-2. Senza protezione adeguata, guardare il Sole, anche brevemente, può causare lesioni permanenti agli occhi."
+    },
+    "filtreInterferentiel": {
+      "term": "Filtro a banda stretta",
+      "short": "Filtro che lascia passare solo certi colori.",
+      "full": "Filtro che lascia passare solo la luce emessa da certi gas: UHC, OIII o H-alpha. Rafforza il contrasto delle nebulose a emissione e attenua l'inquinamento luminoso, ma non aiuta per galassie o ammassi. Questi filtri non proteggono dal Sole."
+    },
+    "renvoiCoude": {
+      "term": "Diagonale a specchio",
+      "short": "Accessorio che devia la luce di 90°.",
+      "full": "Specchio o prisma posto prima dell'oculare su un rifrattore o uno Schmidt-Cassegrain, per osservare in una posizione comoda quando l'oggetto è alto. Si chiama anche diagonale. L'immagine risulta allora invertita da sinistra a destra."
+    },
+    "astrophotographie": {
+      "term": "Astrofotografia",
+      "short": "Fotografia degli astri.",
+      "full": "Va dalla foto della Via Lattea con una semplice fotocamera su treppiede alle lunghe pose del cielo profondo dietro un telescopio motorizzato. Il sensore accumula luce per minuti o ore e rivela dettagli e colori invisibili all'occhio."
+    },
+    "empilement": {
+      "term": "Stacking",
+      "short": "Combinazione di molte foto in una sola.",
+      "full": "Tecnica che allinea e somma decine o centinaia di foto dello stesso oggetto. Il segnale si rafforza mentre il rumore si media, ottenendo un'immagine più pulita e dettagliata di una singola posa."
+    },
+    "plateSolving": {
+      "term": "Plate solving",
+      "short": "Ritrovare la posizione esatta di una foto nel cielo.",
+      "full": "Analisi automatica che confronta le stelle di una foto con un catalogo per determinare con precisione quale zona del cielo mostra, la sua scala e il suo orientamento. Astroshare lo usa per posizionare le immagini della comunità nel punto giusto del planetario."
+    },
+    "tempsPose": {
+      "term": "Tempo di posa",
+      "short": "Durata durante la quale il sensore riceve luce.",
+      "full": "Più la posa è lunga, più il sensore accumula luce e rivela oggetti deboli. Senza inseguimento motorizzato, la rotazione della Terra trasforma rapidamente le stelle in tratti: con un obiettivo grandangolare, raramente si superano una ventina di secondi."
+    },
+    "lanceur": {
+      "term": "Lanciatore",
+      "short": "Razzo progettato per inviare un carico nello spazio.",
+      "full": "Veicolo propulso da motori a razzo, capace di portare un satellite, una sonda o un equipaggio fino in orbita o oltre. Si parla anche di razzo. Ariane 6, Falcon 9 o Lunga Marcia sono lanciatori."
+    },
+    "etage": {
+      "term": "Stadio",
+      "short": "Parte di un lanciatore con propri motori e serbatoi.",
+      "full": "Un lanciatore è formato da più stadi impilati. Ciascuno funziona a sua volta, poi si stacca una volta vuoto: il razzo si alleggerisce man mano, il che gli permette di raggiungere la velocità necessaria per restare in orbita."
+    },
+    "booster": {
+      "term": "Booster",
+      "short": "Propulsore che dà spinta al decollo.",
+      "full": "Propulsore ausiliario fissato ai lati di un lanciatore, spesso a propellente solido, che aggiunge spinta nei primi minuti prima di essere sganciato. Ariane 6 ne usa due o quattro. Il termine indica anche il primo stadio di alcuni lanciatori, come quello di Falcon 9 o di Starship."
+    },
+    "lanceurReutilisable": {
+      "term": "Lanciatore riutilizzabile",
+      "short": "Lanciatore di cui una parte viene recuperata e riutilizzata.",
+      "full": "Lanciatore i cui elementi tornano sulla Terra in buone condizioni per essere riutilizzati, invece di cadere nell'oceano. Il primo stadio del Falcon 9 torna a posarsi dopo ogni volo e può volare decine di volte. Il riutilizzo abbassa il costo di un lancio."
+    },
+    "atterrissagePropulsif": {
+      "term": "Atterraggio propulsivo",
+      "short": "Rientro a terra frenando con i motori.",
+      "full": "Tecnica in cui uno stadio del razzo riaccende i motori per frenare la caduta e posarsi in verticale, su un'area a terra o su una chiatta in mare. È ciò che rende possibili gli attuali lanciatori riutilizzabili."
+    },
+    "coiffe": {
+      "term": "Ogiva",
+      "short": "Protezione posta in cima al lanciatore.",
+      "full": "Involucro profilato che protegge il carico utile dall'aria e dal calore durante l'attraversamento dell'atmosfera. Si apre in due e si stacca una volta che l'aria è abbastanza rarefatta, in genere pochi minuti dopo il decollo."
+    },
+    "chargeUtile": {
+      "term": "Carico utile",
+      "short": "Ciò che il lanciatore porta nello spazio.",
+      "full": "Satellite, sonda, capsula o cargo trasportato dal lanciatore: è la ragione stessa del lancio. La massa di carico utile che un lanciatore può portare dipende fortemente dall'orbita obiettivo: molto di più in orbita bassa che in orbita geostazionaria."
+    },
+    "moteurFusee": {
+      "term": "Motore a razzo",
+      "short": "Motore che funziona anche nel vuoto.",
+      "full": "Motore che espelle gas ad alta velocità per avanzare. A differenza di un motore d'aereo, porta con sé il proprio comburente e non ha bisogno dell'ossigeno dell'aria: funziona quindi nello spazio. Vulcain, Merlin o Raptor sono motori a razzo."
+    },
+    "ergols": {
+      "term": "Propellenti",
+      "short": "Carburante e comburente di un razzo.",
+      "full": "Sostanze che bruciano insieme nel motore: un carburante (cherosene, idrogeno, metano) e un comburente, il più delle volte ossigeno liquido. I propellenti possono anche essere solidi, mescolati in un blocco di \"polvere\", come nei booster."
+    },
+    "poussee": {
+      "term": "Spinta",
+      "short": "Forza prodotta dai motori.",
+      "full": "Forza che propulsiona il lanciatore, espressa in newton o tonnellate-forza. Al decollo, deve superare il peso del razzo perché questo si sollevi: più il margine è grande, più la partenza è rapida."
+    },
+    "lanceurLourd": {
+      "term": "Lanciatore pesante",
+      "short": "Lanciatore capace di portare carichi molto grandi.",
+      "full": "Lanciatore capace di porre decine di tonnellate in orbita bassa. Oltre circa 50 tonnellate, si parla di lanciatore super pesante, come Saturn V, SLS o Starship: sono questi a rendere possibili le missioni abitate verso la Luna."
+    },
+    "microlanceur": {
+      "term": "Piccolo lanciatore",
+      "short": "Lanciatore dedicato ai piccoli satelliti.",
+      "full": "Lanciatore di piccole dimensioni, progettato per mettere in orbita satelliti di al massimo qualche centinaio di chili. Si parla anche di microlanciatore. Permette a un piccolo satellite di partire quando e dove vuole, invece di condividere un grande lanciatore."
+    },
+    "fenetreTir": {
+      "term": "Finestra di lancio",
+      "short": "Periodo durante il quale il lancio è possibile.",
+      "full": "Intervallo orario, a volte ridotto a un istante preciso, durante il quale il lanciatore può partire per raggiungere l'orbita giusta o la sua destinazione. Per raggiungere la ISS, dura spesso pochi secondi. Se mancata, il lancio viene rinviato."
+    },
+    "compteRebours": {
+      "term": "Conto alla rovescia",
+      "short": "Conteggio fino all'istante del decollo.",
+      "full": "Sequenza di verifiche e operazioni condotta fino al decollo, indicato T-0. Le ore prima di T-0 si scrivono T-meno (ad esempio T-10 min), quelle dopo T-più. Il conto alla rovescia può essere sospeso per risolvere un problema."
+    },
+    "decollage": {
+      "term": "Decollo",
+      "short": "Istante in cui il lanciatore lascia la rampa.",
+      "full": "Momento in cui la spinta dei motori supera il peso del lanciatore ed esso lascia il suolo. Gli orari mostrati in un calendario di lancio corrispondono a questo istante, chiamato T-0."
+    },
+    "maxQ": {
+      "term": "Max Q",
+      "short": "Momento in cui il lanciatore subisce il massimo stress.",
+      "full": "Istante della salita in cui la pressione dell'aria sul lanciatore è più forte, generalmente poco più di un minuto dopo il decollo. I motori vengono spesso ridotti poco prima per preservare la struttura. I commentatori lo annunciano come una tappa superata."
+    },
+    "separationEtages": {
+      "term": "Separazione degli stadi",
+      "short": "Momento in cui uno stadio vuoto si stacca.",
+      "full": "Fase in cui uno stadio che ha esaurito i propellenti si stacca, prima che lo stadio successivo accenda il motore. Su un lanciatore riutilizzabile, è il momento in cui il primo stadio inizia il suo ritorno verso la Terra."
+    },
+    "miseEnOrbite": {
+      "term": "Immissione in orbita",
+      "short": "Posizionamento del carico utile sulla sua orbita.",
+      "full": "Fase finale in cui il carico utile raggiunge la sua orbita e si separa dall'ultimo stadio. In orbita bassa, bisogna raggiungere circa 28.000 km/h: la difficoltà di un lancio dipende molto più da questa velocità che dall'altitudine. Si parla anche di iniezione."
+    },
+    "report": {
+      "term": "Rinvio del lancio",
+      "short": "Lancio annullato e riprogrammato.",
+      "full": "Decisione di interrompere il conto alla rovescia e rinviare il decollo, a causa del meteo, di un problema tecnico o di una nave nella zona di sicurezza. È molto comune: la data di un lancio resta incerta fino all'ultimo momento. Si parla anche di \"scrub\"."
+    },
+    "pasTir": {
+      "term": "Rampa di lancio",
+      "short": "Piattaforma da cui decolla il lanciatore.",
+      "full": "Impianto che accoglie il lanciatore prima del decollo: la tavola di lancio, la torre di accesso, gli arrivi di propellenti e i dispositivi che assorbono il soffio dei motori. Una base di lancio può contare più rampe."
+    },
+    "baseLancement": {
+      "term": "Base di lancio",
+      "short": "Sito da cui partono i razzi.",
+      "full": "Sito dotato di rampe di lancio e impianti di preparazione. Le principali sono Kourou nella Guyana francese (Europa), Cape Canaveral e il Kennedy Space Center in Florida (Stati Uniti), Baikonur in Kazakistan (Russia) e Jiuquan o Wenchang (Cina). Le basi vicine all'equatore sfruttano meglio la rotazione terrestre."
+    },
+    "rentreeAtmospherique": {
+      "term": "Rientro atmosferico",
+      "short": "Ritorno di un veicolo nell'atmosfera.",
+      "full": "Fase in cui un veicolo di ritorno dallo spazio attraversa l'atmosfera ad altissima velocità. L'attrito dell'aria lo frena ma lo riscalda a diverse migliaia di gradi: uno scudo termico protegge le capsule abitate."
+    },
+    "amerrissage": {
+      "term": "Ammarraggio",
+      "short": "Rientro di una capsula in mare.",
+      "full": "Fine missione in cui una capsula, frenata dai suoi paracadute, si posa nell'oceano prima di essere recuperata da una nave. È il caso delle capsule Crew Dragon e Orion. Le capsule Soyuz, invece, atterrano sulla terraferma in Kazakistan."
+    },
+    "astronaute": {
+      "term": "Astronauta",
+      "short": "Persona addestrata per viaggiare nello spazio.",
+      "full": "Membro dell'equipaggio di un volo spaziale. Il termine è usato dagli Stati Uniti, dall'Europa e dalla maggior parte dei paesi. I russi parlano di cosmonauti, i cinesi di taikonauti. Diversi astronauti francesi hanno soggiornato sulla ISS, tra cui Thomas Pesquet."
+    },
+    "cosmonaute": {
+      "term": "Cosmonauta",
+      "short": "Astronauta russo o sovietico.",
+      "full": "Nome dato agli astronauti dell'Unione Sovietica e poi della Russia. Yuri Gagarin, primo uomo nello spazio nel 1961, era un cosmonauta."
+    },
+    "taikonaute": {
+      "term": "Taikonauta",
+      "short": "Astronauta cinese.",
+      "full": "Nome comune degli astronauti cinesi, formato dalla parola cinese \"taikong\", lo spazio. La Cina ha inviato il suo primo taikonauta nel 2003 e ora gestisce la propria stazione spaziale."
+    },
+    "volHabite": {
+      "term": "Volo abitato",
+      "short": "Missione spaziale con un equipaggio a bordo.",
+      "full": "Missione che porta esseri umani, il che richiede un sistema di supporto vitale, una capsula capace di tornare sulla Terra e sistemi di salvataggio in caso di problema al decollo. Solo pochi paesi e aziende ne sono capaci."
+    },
+    "capsule": {
+      "term": "Capsula",
+      "short": "Veicolo che trasporta l'equipaggio.",
+      "full": "Piccolo veicolo in cui viaggia l'equipaggio, posto in cima al lanciatore e in grado di tornare sulla Terra grazie a uno scudo termico e a paracadute. Soyuz, Crew Dragon, Shenzhou e Orion sono capsule."
+    },
+    "equipage": {
+      "term": "Equipaggio",
+      "short": "Persone a bordo di un volo abitato.",
+      "full": "Insieme degli astronauti di una missione, con un comandante e degli specialisti. A bordo della ISS, gli equipaggi si alternano, generalmente per soggiorni di circa sei mesi."
+    },
+    "eva": {
+      "term": "Attività extraveicolare (EVA)",
+      "short": "Uscita di un astronauta nel vuoto spaziale.",
+      "full": "Attività condotta all'esterno di un veicolo o di una stazione, in tuta spaziale, per riparare, installare attrezzature o condurre esperimenti. Si parla anche di passeggiata spaziale. Un'uscita dura spesso sei-sette ore."
+    },
+    "amarrage": {
+      "term": "Aggancio (docking)",
+      "short": "Unione di un veicolo a una stazione.",
+      "full": "Manovra con cui un veicolo si fissa a una stazione spaziale. Si avvicina lentamente e si aggancia da solo, oppure viene afferrato dal braccio robotico della stazione e poi fissato."
+    },
+    "tourismeSpatial": {
+      "term": "Turismo spaziale",
+      "short": "Voli spaziali per privati.",
+      "full": "Voli offerti a passeggeri privati, spesso a prezzi molto elevati. Alcuni sono suborbitali: qualche minuto di assenza di peso sopra gli 80-100 km, senza fare il giro della Terra. Altri portano passeggeri in orbita per diversi giorni."
+    },
+    "iss": {
+      "term": "ISS",
+      "short": "Stazione spaziale internazionale.",
+      "full": "Laboratorio in orbita a circa 400 km di altitudine, occupato ininterrottamente dal novembre 2000. È gestita da Stati Uniti, Russia, Europa, Giappone e Canada. È spesso l'oggetto più luminoso del cielo dopo la Luna e Venere: la si vede passare a occhio nudo in pochi minuti."
+    },
+    "css": {
+      "term": "CSS (Tiangong)",
+      "short": "Stazione spaziale cinese.",
+      "full": "Stazione spaziale della Cina, chiamata Tiangong (\"palazzo celeste\"), completata nel 2022. Più piccola della ISS, ospita generalmente tre taikonauti e orbita a circa 400 km di altitudine. La si può vedere passare anche a occhio nudo."
+    },
+    "stationSpatiale": {
+      "term": "Stazione spaziale",
+      "short": "Habitat in orbita dove vivono gli equipaggi.",
+      "full": "Struttura posta stabilmente in orbita, dove gli astronauti vivono e lavorano per mesi. Serve a condurre esperimenti in assenza di gravità e a preparare le missioni più lontane. Diverse stazioni commerciali sono in progetto per succedere alla ISS."
+    },
+    "module": {
+      "term": "Modulo",
+      "short": "Elemento assemblato per formare una stazione.",
+      "full": "Parte di una stazione spaziale lanciata separatamente e poi assemblata in orbita: laboratorio, habitat, portello, nodo di giunzione. La ISS conta diverse decine di elementi, tra cui il laboratorio europeo Columbus."
+    },
+    "cargo": {
+      "term": "Cargo di rifornimento",
+      "short": "Veicolo senza equipaggio che rifornisce una stazione.",
+      "full": "Veicolo automatico che porta viveri, acqua, carburante ed esperimenti a una stazione spaziale. Progress, Cargo Dragon, Cygnus e Tianzhou ne sono esempi. Alcuni bruciano nell'atmosfera alla fine della missione, carichi dei rifiuti della stazione."
+    },
+    "sonde": {
+      "term": "Sonda spaziale",
+      "short": "Veicolo robotico inviato a esplorare il Sistema Solare.",
+      "full": "Veicolo senza equipaggio che lascia l'orbita terrestre per studiare altri astri: sorvolo, immissione in orbita o atterraggio. Voyager 1, lanciata nel 1977, è l'oggetto umano più lontano."
+    },
+    "rover": {
+      "term": "Rover",
+      "short": "Robot che si sposta sulla superficie di un astro.",
+      "full": "Veicolo robotizzato che si muove su un pianeta o sulla Luna per esplorarlo. Su Marte, Curiosity e Perseverance percorrono la superficie da anni."
+    },
+    "artemis": {
+      "term": "Programma Artemis",
+      "short": "Programma per il ritorno dell'uomo sulla Luna.",
+      "full": "Programma guidato dalla NASA con i suoi partner, tra cui l'ESA, per riportare astronauti sulla Luna e poi stabilirvi una presenza duratura. Si basa sul lanciatore SLS e sulla capsula Orion, il cui modulo di servizio è fornito dall'Europa."
+    },
+    "survol": {
+      "term": "Sorvolo (flyby)",
+      "short": "Passaggio di una sonda vicino a un astro senza fermarsi.",
+      "full": "Manovra in cui una sonda passa vicino a un astro per studiarlo per qualche ora, poi prosegue il suo cammino. Si parla anche di \"flyby\". È la missione più semplice per scoprire un astro lontano."
+    },
+    "assistanceGravitationnelle": {
+      "term": "Fionda gravitazionale",
+      "short": "Usare un pianeta per cambiare velocità.",
+      "full": "Manovra in cui una sonda sfiora un pianeta e usa la sua gravità per accelerare, rallentare o cambiare direzione, senza consumare carburante. Le sonde dirette verso i pianeti lontani concatenano spesso più di questi passaggi."
+    },
+    "satellite": {
+      "term": "Satellite",
+      "short": "Oggetto in orbita attorno a un astro.",
+      "full": "Un satellite naturale, come la Luna, ruota attorno a un pianeta. Un satellite artificiale è un veicolo posto in orbita per osservare la Terra, comunicare, navigare o fare scienza. Quelli in orbita bassa si vedono a occhio nudo dopo il tramonto del Sole."
+    },
+    "constellationSatellites": {
+      "term": "Costellazione di satelliti",
+      "short": "Gruppo di satelliti che lavorano insieme.",
+      "full": "Gruppo di satelliti distribuiti su più orbite per coprire l'intera Terra. Le costellazioni Galileo e GPS servono alla navigazione; Starlink, che conta diverse migliaia di satelliti, fornisce Internet. Niente a che vedere con le costellazioni di stelle."
+    },
+    "orbiteGeostationnaire": {
+      "term": "Orbita geostazionaria",
+      "short": "Orbita in cui un satellite appare immobile.",
+      "full": "Orbita circolare situata a circa 35.800 km sopra l'equatore. Un satellite qui fa il giro della Terra in un giorno, allo stesso ritmo della sua rotazione: sembra fisso nel cielo. È l'orbita dei satelliti televisivi, verso cui puntano le parabole."
+    },
+    "orbiteHeliosynchrone": {
+      "term": "Orbita eliosincrona",
+      "short": "Orbita che sorvola ogni luogo alla stessa ora.",
+      "full": "Orbita quasi polare, regolata affinché il satellite sorvoli ogni regione alla stessa ora solare locale. L'illuminazione è quindi sempre la stessa, il che è ideale per i satelliti di osservazione della Terra."
+    },
+    "orbiteTransfert": {
+      "term": "Orbita di trasferimento",
+      "short": "Orbita intermedia prima dell'orbita finale.",
+      "full": "Orbita ellittica sulla quale un lanciatore rilascia un satellite, che raggiunge poi la sua orbita definitiva con mezzi propri. L'orbita di trasferimento geostazionaria (GTO) porta così i satelliti per telecomunicazioni verso i 35.800 km."
+    },
+    "pointLagrange": {
+      "term": "Punto di Lagrange",
+      "short": "Posizione di equilibrio tra due astri.",
+      "full": "Esistono cinque punti in cui un veicolo può restare in posizione rispetto al Sole e alla Terra, in equilibrio tra le loro attrazioni. Il telescopio spaziale James Webb è posizionato vicino al punto L2, a circa 1,5 milioni di km dalla Terra, dal lato opposto al Sole."
+    },
+    "debrisSpatiaux": {
+      "term": "Detriti spaziali",
+      "short": "Oggetti fuori uso che restano in orbita.",
+      "full": "Satelliti morti, stadi di razzo, frammenti da collisioni: decine di migliaia di oggetti sono tracciati, e molti di più sono troppo piccoli per esserlo. A queste velocità, anche un piccolo frammento è pericoloso. Le stazioni devono talvolta manovrare per evitarli."
+    },
+    "desorbitation": {
+      "term": "Deorbitazione",
+      "short": "Far uscire dall'orbita un veicolo a fine vita.",
+      "full": "Manovra che fa scendere un satellite o uno stadio perché bruci nell'atmosfera o cada in una zona disabitata dell'oceano. Evita di aggiungere detriti in orbita."
+    },
+    "satelliteObservation": {
+      "term": "Satellite di osservazione della Terra",
+      "short": "Satellite che fotografa e misura la Terra.",
+      "full": "Satellite che osserva la superficie, gli oceani e l'atmosfera: meteo, clima, agricoltura, cartografia, catastrofi naturali. I satelliti europei Sentinel del programma Copernicus ne sono un esempio."
+    },
+    "satelliteTelecom": {
+      "term": "Satellite per telecomunicazioni",
+      "short": "Satellite che inoltra le comunicazioni.",
+      "full": "Satellite che trasmette televisione, telefono o Internet tra punti lontani. A lungo posti in orbita geostazionaria, sono sempre più spesso raggruppati in costellazioni in orbita bassa, più vicine e più rapide da raggiungere."
+    },
+    "satelliteNavigation": {
+      "term": "Satellite di navigazione",
+      "short": "Satellite che permette di localizzarsi.",
+      "full": "Satellite che emette segnali orari molto precisi. Confrontando i segnali di più satelliti, un ricevitore calcola la sua posizione. I principali sistemi sono GPS (Stati Uniti), Galileo (Europa), GLONASS (Russia) e BeiDou (Cina)."
+    },
+    "agenceSpatiale": {
+      "term": "Agenzia spaziale",
+      "short": "Ente pubblico che gestisce un programma spaziale.",
+      "full": "Ente incaricato della politica spaziale di un paese o di un gruppo di paesi: finanzia e dirige le missioni, spesso affidando la costruzione di lanciatori e satelliti a imprese industriali."
+    },
+    "nasa": {
+      "term": "NASA",
+      "short": "Agenzia spaziale degli Stati Uniti.",
+      "full": "Agenzia creata nel 1958, nota per le missioni Apollo, lo Space Shuttle, i rover marziani e i telescopi Hubble e James Webb. Oggi acquista parte dei suoi lanci e voli abitati da aziende private."
+    },
+    "esa": {
+      "term": "ESA",
+      "short": "Agenzia spaziale europea.",
+      "full": "Agenzia creata nel 1975, che riunisce più di venti paesi europei, tra cui la Francia, con sede a Parigi. Conduce missioni scientifiche, partecipa alla ISS e sviluppa con l'industria i lanciatori Ariane e Vega, lanciati da Kourou."
+    },
+    "cnes": {
+      "term": "CNES",
+      "short": "Agenzia spaziale francese.",
+      "full": "Centre national d'études spatiales, creato nel 1961. Dirige la politica spaziale della Francia, gestisce il Centro Spaziale Guyanese a Kourou e contribuisce a numerose missioni, come gli strumenti francesi dei rover marziani."
+    },
+    "roscosmos": {
+      "term": "Roscosmos",
+      "short": "Agenzia spaziale russa.",
+      "full": "Agenzia che ha ereditato il programma spaziale sovietico: primo satellite (Sputnik, 1957), primo uomo nello spazio (1961). Gestisce i lanciatori e le capsule Soyuz e il segmento russo della ISS."
+    },
+    "cnsa": {
+      "term": "CNSA",
+      "short": "Agenzia spaziale cinese.",
+      "full": "Amministrazione spaziale nazionale cinese. Il programma cinese ha realizzato allunaggi, incluso il primo sulla faccia nascosta della Luna, riportato campioni lunari e posato un rover su Marte. I voli abitati e la stazione Tiangong sono gestiti da un programma dedicato."
+    },
+    "jaxa": {
+      "term": "JAXA",
+      "short": "Agenzia spaziale giapponese.",
+      "full": "Agenzia giapponese di esplorazione aerospaziale. Nota per le sue missioni Hayabusa, che hanno riportato campioni di asteroidi, e fornisce alla ISS il modulo laboratorio Kibo."
+    },
+    "isro": {
+      "term": "ISRO",
+      "short": "Agenzia spaziale indiana.",
+      "full": "Organizzazione indiana di ricerca spaziale. Nel 2023, la missione Chandrayaan-3 ha reso l'India il primo paese a posarsi vicino al polo sud della Luna. Sta sviluppando anche un proprio programma di voli abitati."
+    },
+    "newSpace": {
+      "term": "New Space",
+      "short": "Nuova generazione di aziende spaziali private.",
+      "full": "Indica l'arrivo di aziende private che sviluppano i propri lanciatori, satelliti o veicoli, con metodi più rapidi e costi ridotti. SpaceX, Blue Origin o Rocket Lab ne sono esempi. Spesso lavorano per le agenzie, che acquistano i loro servizi."
+    },
+    "operateurLancement": {
+      "term": "Operatore di lancio",
+      "short": "Azienda che vende e realizza lanci.",
+      "full": "Società che commercializza i lanci e li realizza per i suoi clienti, agenzie o aziende. Arianespace gestisce così Ariane 6 per l'Europa. In SpaceX o Rocket Lab, è la stessa azienda a costruire e gestire il lanciatore."
     }
   }
 }

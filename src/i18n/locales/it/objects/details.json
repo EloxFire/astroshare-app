@@ -21,6 +21,10 @@
     "notesLabel": "Note personali",
     "notesPlaceholder": "Le tue osservazioni, impressioni..."
   },
+  "infoCard": {
+    "title": "Informazioni",
+    "noDescription": "Nessuna descrizione disponibile per questo oggetto."
+  },
   "stats": {
     "magnitude": "Magnitudine",
     "apparentSize": "Dimensione apparente",

@@ -20,6 +20,9 @@
     "createAccountCard": {
       "title": "No account yet?",
       "subtitle": "Personalize your experience and save your preferences!"
+    },
+    "accountCard": {
+      "subtitle": "Observer since {{accountCreationDate}}"
     }
   },
   "categories": {
@@ -48,6 +51,10 @@
     "notifications": {
       "name": "Notifications",
       "description": "Manage Astroshare notifications"
+    },
+    "data-sources": {
+      "name": "Sources & data",
+      "description": "Where does Astroshare's data come from?"
     }
   },
   "observatories": {
@@ -58,11 +65,24 @@
       "subtitle": "Takes priority over all other locations"
     },
     "listTitle": "Your observatories",
+    "listSubtitle_one": "{{count}} registered",
+    "listSubtitle_other": "{{count}} registered",
+    "observatoryCard": {
+      "activeBadge": "Active",
+      "bortle": "Bortle",
+      "altitudeAbbreviated": "{{value}} m",
+      "sharedBadge": "Shared"
+    },
     "emptyList": "You haven't added an observatory yet.",
     "addButton": "Add an observatory",
     "activeBadge": "Active",
     "bortleLabel": "Bortle {{value}}",
-    "altitudeAbbreviated": "alt. {{value}} m"
+    "altitudeAbbreviated": "alt. {{value}} m",
+    "mpsasLabel": "{{value}} mag/arcsec²",
+    "observatoryAccess": {
+      "car": "Car access",
+      "foot": "Foot access"
+    }
   },
   "units": {
     "title": "Units & formats",
@@ -73,7 +93,11 @@
     "timezone": {
       "title": "Time zone",
       "automatic": "Automatic (device time zone)",
-      "searchPlaceholder": "Search a time zone (e.g. Paris, Tokyo...)"
+      "searchPlaceholder": "Search a time zone (e.g. Paris, Tokyo...)",
+      "infoCard": {
+        "title": "Current time zone",
+        "description": "{{timezone}} ({{offset}})."
+      }
     },
     "distance": {
       "title": "Miles",

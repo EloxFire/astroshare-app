@@ -9,13 +9,20 @@
       "title": "Lingua automatica",
       "description": "Usa la lingua del tuo dispositivo (attualmente: {{deviceLanguage}})"
     },
-    "noInProgress": "Nessuna traduzione in corso"
+    "noInProgress": "Nessuna traduzione in corso",
+    "infoCard": {
+      "title": "Aiutaci a tradurre Astroshare",
+      "description": "Unisciti alla nostra comunità di traduttori e aiutaci a rendere Astroshare accessibile a tutti!"
+    }
   },
   "screen": {
     "title": "Impostazioni",
     "createAccountCard": {
       "title": "Non hai ancora un account?",
       "subtitle": "Personalizza la tua esperienza e salva le tue preferenze!"
+    },
+    "accountCard": {
+      "subtitle": "Osservatore dal {{accountCreationDate}}"
     }
   },
   "categories": {
@@ -44,6 +51,10 @@
     "notifications": {
       "name": "Notifiche",
       "description": "Gestisci le notifiche di Astroshare"
+    },
+    "data-sources": {
+      "name": "Fonti e dati",
+      "description": "Da dove provengono i dati di Astroshare?"
     }
   },
   "observatories": {
@@ -54,11 +65,24 @@
       "subtitle": "Priorità su tutti gli altri luoghi"
     },
     "listTitle": "I tuoi osservatori",
+    "listSubtitle_one": "{{count}} registrato",
+    "listSubtitle_other": "{{count}} registrati",
+    "observatoryCard": {
+      "activeBadge": "Attivo",
+      "bortle": "Bortle",
+      "altitudeAbbreviated": "{{value}} m",
+      "sharedBadge": "Condiviso"
+    },
     "emptyList": "Non hai ancora aggiunto un osservatorio.",
     "addButton": "Aggiungi un osservatorio",
     "activeBadge": "Attivo",
     "bortleLabel": "Bortle {{value}}",
-    "altitudeAbbreviated": "alt. {{value}} m"
+    "altitudeAbbreviated": "alt. {{value}} m",
+    "mpsasLabel": "{{value}} mag/arcsec²",
+    "observatoryAccess": {
+      "car": "Accesso auto",
+      "foot": "Accesso pedonale"
+    }
   },
   "units": {
     "title": "Unità e formati",
@@ -69,7 +93,11 @@
     "timezone": {
       "title": "Fuso orario",
       "automatic": "Automatico (fuso orario del dispositivo)",
-      "searchPlaceholder": "Cerca un fuso orario (es: Parigi, Tokyo...)"
+      "searchPlaceholder": "Cerca un fuso orario (es: Parigi, Tokyo...)",
+      "infoCard": {
+        "title": "Fuso orario attuale",
+        "description": "{{timezone}} ({{offset}})."
+      }
     },
     "distance": {
       "title": "Miglia",

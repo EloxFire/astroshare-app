@@ -46,7 +46,8 @@
   "errors": {
     "locationPermissionDenied": "Location permission denied",
     "locationError": "Location error",
-    "apiError": "Something went wrong, please try again"
+    "apiError": "Something went wrong, please try again",
+    "unknown": "Unknown"
   },
   "home": {
     "greeting": {
@@ -95,6 +96,14 @@
   "infoTooltip": {
     "glossaryLink": "View in glossary"
   },
+  "usefulNightCard": {
+    "title": {
+      "upcoming": "Useful night tonight",
+      "inProgress": "Useful night this evening"
+    },
+    "duration": "{{hours}}h {{minutes}}",
+    "unavailable": "No astronomical night today"
+  },
   "altitudeChart": {
     "rise": "Rise",
     "set": "Set",
@@ -106,5 +115,53 @@
     "title": "Position",
     "center": "Center",
     "field": "Field"
+  },
+  "lightPollution": {
+    "indicators": {
+      "1": "Excellent dark sky",
+      "2": "Typical dark sky",
+      "3": "Rural sky",
+      "4": "Rural/suburban transition",
+      "5": "Suburban sky",
+      "6": "Bright suburban sky",
+      "7": "Suburban/urban transition",
+      "8": "Urban sky",
+      "9": "Inner-city sky"
+    },
+    "indicatorDescriptions": {
+      "1": "M33 clearly visible to the naked eye, spectacular Milky Way.",
+      "2": "Dark sky. M33 is easily visible to the naked eye, well-structured Milky Way.",
+      "3": "Milky Way noticeable, M15, M4, M22 visible to the naked eye.",
+      "4": "Light domes visible, Milky Way only discernible at the zenith.",
+      "5": "Milky Way barely visible, ground equipment clearly visible.",
+      "6": "The sky is polluted by city light, few stars visible.",
+      "7": "Milky Way invisible, sky heavily polluted by city light.",
+      "8": "Milky Way invisible, deep-sky objects hard to observe.",
+      "9": "Almost no stars visible, except the Moon and planets."
+    },
+    "sqm": {
+      "numeric": {
+        "1": "21.99+",
+        "2": "21.89 - 21.99",
+        "3": "21.69 - 21.89",
+        "4": "21.29 - 21.69",
+        "5": "20.49 - 21.29",
+        "6": "19.09 - 20.49",
+        "7": "17.69 - 19.09",
+        "8": "16.09 - 17.69",
+        "9": "<16.09"
+      }
+    },
+    "limitingMagnitude": {
+      "1": "8.0",
+      "2": "7.5",
+      "3": "7.0",
+      "4": "6.5",
+      "5": "6.0",
+      "6": "5.5",
+      "7": "5.0",
+      "8": "4.5",
+      "9": "< 4.0"
+    }
   }
 }

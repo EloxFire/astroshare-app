@@ -39,7 +39,10 @@
     "title": "Included with PRO",
     "satellites": { "title": "Satellites by NORAD ID", "description": "Live position and passes over your location" },
     "models3d": { "title": "Every 3D model", "description": "The full collection, to explore" },
-    "photoTools": { "title": "Photo tools", "description": "Exposure time, sampling, framing" }
+    "photoTools": { "title": "Photo tools", "description": "Exposure time, sampling, framing" },
+    "sunTools": { "title": "Advanced space weather", "description": "Detailed solar forecasts and alerts" },
+    "transits": { "title": "Satellite transits", "description": "Passages in front of the Moon or the Sun" },
+    "eclipse": { "title": "Eclipse calculator", "description": "Solar and lunar eclipses" }
   },
   "comparison": {
     "title": "Free or PRO",

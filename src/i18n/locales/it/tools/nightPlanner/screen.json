@@ -46,6 +46,7 @@
   },
   "gear": {
     "title": "Attrezzatura",
+    "button": "Aggiungi un setup",
     "noGear": "Senza attrezzatura",
     "stats": {
       "limitingMagnitude": "Mag. limite",
@@ -66,6 +67,7 @@
     "minAltitudeDeg": "Altezza minima",
     "maxMagnitude": "Magnitudine max",
     "objectTypes": {
+      "title": "Tipi di oggetti da osservare",
       "galaxies": "Galassie",
       "nebulae": "Nebulose",
       "openClusters": "Ammassi aperti",
