@@ -20,7 +20,12 @@
       "countdown_one": "J-{{count}}",
       "countdown_other": "J-{{count}}"
     },
-    "empty": "Aucune éclipse trouvée pour cette période."
+    "empty": "Aucune éclipse trouvée pour cette période.",
+    "locked": {
+      "title": "Calculateur d'éclipses",
+      "description": "Circonstances locales, visibilité et carte de la bande de totalité pour toutes les éclipses solaires et lunaires.",
+      "cta": "Découvrir Astroshare PRO"
+    }
   },
   "list": {
     "notVisible": "Non visible",
@@ -47,7 +52,19 @@
     "belowHorizon": "sous l'horizon",
     "unnamedLocation": "Lieu sans nom",
     "notifyMe": "M'alerter le jour J",
+    "notifyMeScheduled": "Rappel programmé",
     "notifyMoonrise": "M'alerter au lever de la Lune",
+    "notifyMoonriseScheduled": "Rappel programmé",
+    "notification": {
+      "lunar": {
+        "title": "Éclipse lunaire en cours",
+        "body": "C'est le moment ! Magnitude {{percent}} % — va jeter un œil dehors."
+      },
+      "solar": {
+        "title": "Éclipse solaire en cours",
+        "body": "C'est le moment ! {{percent}} % du Soleil obscurci — pense à tes lunettes certifiées ISO 12312-2."
+      }
+    },
     "eyeSafety": "Ne regardez jamais le Soleil sans filtre solaire ou lunettes d'éclipse certifiées ISO 12312-2, même pendant une éclipse partielle. Des conséquences graves et irréversibles peuvent survenir en quelques secondes seulement !",
     "distanceCompass": "{{distance}} km {{compass}}",
     "header": {

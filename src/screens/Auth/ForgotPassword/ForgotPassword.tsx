@@ -10,25 +10,37 @@ import { router } from "expo-router"
 import { app_colors } from "../../../helpers/variables"
 import InfoCard from "../../../components/cards/InfoCard/InfoCard"
 import Button from "../../../components/buttons/Button/Button"
+import { useAuth } from "../../../context/AuthContext"
 
 const ForgotPasswordScreen = () => {
 
   const { t } = useTranslation("auth/forgotPassword");
+  const { resetPassword, authLoading } = useAuth();
 
   const [email, setEmail] = useState("");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // Confirmation affichée seulement après un envoi réussi, pas en permanence : avant ça, l'écran
+  // ne doit pas laisser croire qu'un email est déjà parti.
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     StatusBar.setStyle("dark")
   }, [])
 
-  const handleSubmit = () => {
-    if(email.trim() === "") {
-      // TODO: Show error message for empty email
+  const handleSubmit = async () => {
+    if (email.trim() === "") {
+      setErrorMessage(t("validation.email.required"));
       return;
     }
 
-    // TODO: Implement forgot password logic here (e.g., send a request to the backend)
-
+    setErrorMessage(null);
+    try {
+      await resetPassword(email);
+      setSubmitted(true);
+    } catch (error) {
+      console.error("[ForgotPasswordScreen] Error requesting password reset:", error);
+      setErrorMessage(t("errors.unknown"));
+    }
   }
 
   return (
@@ -50,23 +62,26 @@ const ForgotPasswordScreen = () => {
           label={t("form.email.label")}
           placeholder={t("form.email.placeholder")}
           value={email}
-          onChangeText={setEmail}
-          action={() => console.log("Email submitted")}
+          onChangeText={(text) => { setEmail(text); setErrorMessage(null); }}
+          action={handleSubmit}
           additionnalInputStyles={{paddingVertical: 5}}
         />
+        {errorMessage && <Text style={forgotPasswordScreenStyles.screen.errorText}>{errorMessage}</Text>}
       </View>
 
-      <Button label={t("submitButton")} style={{ marginTop: 20 }} />
+      <Button label={t("submitButton")} onPress={handleSubmit} loading={authLoading} style={{ marginTop: 20 }} />
 
-      <View style={{marginTop: 20}}>
-        <InfoCard
-          title={t("confirmation.title")}
-          description={t("confirmation.description", {email: email || "your email"})}
-          icon={MailCheck}
-          variant="light"
-          additionnalDescriptionStyle={{fontFamily: "DMMonoRegular"}}
-        />
-      </View>
+      {submitted && (
+        <View style={{marginTop: 20}}>
+          <InfoCard
+            title={t("confirmation.title")}
+            description={t("confirmation.description", {email})}
+            icon={MailCheck}
+            variant="light"
+            additionnalDescriptionStyle={{fontFamily: "DMMonoRegular"}}
+          />
+        </View>
+      )}
 
 
       <View style={forgotPasswordScreenStyles.screen.bottomContainer}>

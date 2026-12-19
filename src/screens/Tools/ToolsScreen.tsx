@@ -16,6 +16,10 @@ import { app_colors } from "../../helpers/variables";
 import PinnedToolsSection from "./components/PinnedToolsSection/PinnedToolsSection";
 import ToolsSection from "./components/ToolsSection/ToolsSection";
 
+// Même normalisation que SelectInput/glossaire (search.ts) : enlève les accents pour que "meteo"
+// retrouve "météo" sans que l'utilisateur ait à taper l'accent.
+const normalizeForSearch = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+
 const ToolsScreen = () => {
   const { t } = useTranslation("tools");
 
@@ -37,7 +41,7 @@ const ToolsScreen = () => {
   // l'autre. Le nom affiché (et donc cherché) dépend de la langue (`t()`), pas de l'id brut.
   const filteredTools = toolsList.filter((tool) => {
     const matchesCategory = activeFilter === null || tool.category === activeFilter;
-    const matchesSearch = t(`names.${tool.id}`).toLowerCase().includes(debouncedSearchQuery.toLowerCase());
+    const matchesSearch = normalizeForSearch(t(`names.${tool.id}`)).includes(normalizeForSearch(debouncedSearchQuery));
     return matchesCategory && matchesSearch;
   });
 
@@ -47,7 +51,6 @@ const ToolsScreen = () => {
       <ScreenHeader title={t("screen.title")} main={false} disableBackButton />
       <View style={toolsScreenStyles.content}>
         <View style={{display: "flex", flexDirection: "row", alignItems: "center"}}>
-          {/* TODO : Ne pas tenir compte des accents pour la recherche. "meteo" soit pouvoir retourner les outils météo sans avoir a taper "météo" avec l'accent*/}
           <InputWithIcon
             icon={Search}
             placeholder={t("screen.searchPlaceholder")}

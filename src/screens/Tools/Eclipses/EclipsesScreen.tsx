@@ -6,7 +6,10 @@ import { EclipseIcon } from "lucide-react-native";
 import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors } from "../../../helpers/variables";
 import { useLocation } from "../../../context/LocationContext";
+import { useAuth } from "../../../context/AuthContext";
+import { isProUser } from "../../../helpers/auth/subscription";
 import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHeader";
+import LockedFeatureScreen from "../../../components/layout/LockedFeatureScreen/LockedFeatureScreen";
 import SectionHeader from "../../../components/layout/SectionHeader/SectionHeader";
 import TabSwitch from "../../../components/inputs/TabSwitch/TabSwitch";
 import SwitchInfoCard from "../../../components/cards/SwitchInfoCard/SwitchInfoCard";
@@ -28,6 +31,8 @@ const EclipsesScreen = () => {
   const { t } = useTranslation("tools/eclipses");
   const { location } = useLocation();
   const { nextEclipse } = useNextEclipse();
+  const { authUser } = useAuth();
+  const userIsPro = isProUser(authUser);
 
   const currentYear = new Date().getFullYear();
   const yearOptions = useMemo(() => Array.from({ length: YEAR_COUNT }, (_, index) => currentYear + index), [currentYear]);
@@ -97,6 +102,18 @@ const EclipsesScreen = () => {
   });
 
   const handleItemPress = (item: EclipseListItem) => router.push(`/tools/eclipses/${item.key}`);
+
+  if (!userIsPro) {
+    return (
+      <LockedFeatureScreen
+        screenTitle={t("screen.title")}
+        icon={EclipseIcon}
+        title={t("screen.locked.title")}
+        description={t("screen.locked.description")}
+        ctaLabel={t("screen.locked.cta")}
+      />
+    );
+  }
 
   return (
     <View style={globalStyles.screen}>

@@ -115,5 +115,22 @@ export const launchWindowChartStyles = {
       color: app_colors.primary.medium,
       lineHeight: 17,
     },
+
+    // Avertissement "date/fenêtre approximatives" : ton ambre (information, pas danger — contraste
+    // avec warningCard rouge de TransitDetailsScreen, réservé à un vrai risque pour les yeux).
+    precisionWarning: {
+      display: "flex" as const,
+      flexDirection: "row" as const,
+      alignItems: "flex-start" as const,
+      gap: 6,
+
+      text: {
+        flex: 1,
+        fontSize: 12,
+        fontFamily: "ZTNatureRegular" as const,
+        color: app_colors.ambre.main,
+        lineHeight: 17,
+      },
+    },
   },
 };

@@ -15,6 +15,24 @@ export const apodScreenStyles = {
       borderRadius: radius.heroCard,
     },
 
+    imageWrapper: {
+      position: "relative" as const,
+    },
+
+    // Même gabarit que SunImageryCard.imageryContainer.imageActions.button (bouton zoom flottant).
+    zoomButton: {
+      position: "absolute" as const,
+      bottom: 10,
+      right: 10,
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      display: "flex" as const,
+      alignItems: "center" as const,
+      justifyContent: "center" as const,
+      backgroundColor: withOpacity(app_colors.black, 0.55),
+    },
+
     // Visuel de chargement uniquement (pas de vraie photo à ce stade) : taille fixe et compacte,
     // volontairement indépendante du style `image` ci-dessus (lui pensé pour le ratio réel d'une
     // vraie photo APOD) pour ne jamais hériter d'un calcul de ratio/hauteur qui lui est étranger.

@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Rocket } from "lucide-react-native";
+import { Rocket, TriangleAlert } from "lucide-react-native";
 import { app_colors } from "../../../helpers/variables";
 import { useAppUnits } from "../../../hooks/useAppUnits";
 import Badge from "../../Badges/Badge/Badge";
@@ -46,8 +46,6 @@ const LaunchWindowChart = ({ net, windowStart, windowEnd, precisionName }: Launc
     ? t("details.launchWindow.durationLong", { hours: Math.floor(durationMinutes / 60), minutes: durationMinutes % 60 })
     : t("details.launchWindow.durationShort", { minutes: durationMinutes });
 
-
-  // TODO : Si la fenetre n'est pas présice a la seconde, afficher un avertissement indiquant que la date et la fenetre sont approximatives et estimées seulement
 
   return (
     <View style={launchWindowChartStyles.card}>
@@ -116,6 +114,18 @@ const LaunchWindowChart = ({ net, windowStart, windowEnd, precisionName }: Launc
           ? t("details.launchWindow.note", { closeTime: formatDate(windowEndDate).format("HH:mm") })
           : t("details.launchWindow.noWindowNote")}
       </Text>
+
+      {/* precisionName présent = l'API n'a aucune précision "à la seconde" dans son énumération
+          (Minute/Hour/Day/Month/Quarter/Half Year/Year, voir LaunchDatePrecision) : sa présence
+          signifie déjà que la date et la fenêtre affichées sont des estimations. */}
+      {precisionName && (
+        <View style={launchWindowChartStyles.card.precisionWarning}>
+          <TriangleAlert size={14} color={app_colors.ambre.main} />
+          <Text style={launchWindowChartStyles.card.precisionWarning.text}>
+            {t("details.launchWindow.approximateWarning")}
+          </Text>
+        </View>
+      )}
     </View>
   );
 }

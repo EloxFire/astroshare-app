@@ -40,5 +40,20 @@ export const infoTooltipStyles = {
       lineHeight: 18,
       color: app_colors.primary.medium,
     },
+
+    glossaryLink: {
+      display: "flex" as const,
+      flexDirection: "row" as const,
+      alignItems: "center" as const,
+      gap: 6,
+      alignSelf: "flex-start" as const,
+      marginTop: 2,
+
+      text: {
+        fontFamily: "ZTNatureBold",
+        fontSize: 13,
+        color: app_colors.accent.main,
+      },
+    },
   },
 }

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import { Plus, Satellite } from "lucide-react-native";
 import { globalStyles } from "../../../helpers/globalStyles";
-import { app_colors } from "../../../helpers/variables";
+import { app_colors, satelliteIllustrations } from "../../../helpers/variables";
 import { useAuth } from "../../../context/AuthContext";
 import { useLocation } from "../../../context/LocationContext";
 import { useAppUnits } from "../../../hooks/useAppUnits";
@@ -114,14 +114,13 @@ const SatellitesScreen = () => {
 
       <ScrollView>
         <View style={globalStyles.content}>
-          <LocationBanner />
 
           {!stations && (
             <ActivityIndicator size="large" color={app_colors.accent.main} style={satellitesScreenStyles.loader} />
           )}
 
           {stations && (
-            <View style={{display: "flex", flexDirection: "column", gap: 10, marginTop: 20}}>
+            <View style={{display: "flex", flexDirection: "column", gap: 10}}>
               <SectionHeader title={t("screen.stations")} />
               <View style={satellitesScreenStyles.stationsList}>
                 {stations.map((station) => (
@@ -131,6 +130,7 @@ const SatellitesScreen = () => {
                     subtitle={station.catalog ? `NORAD ${station.catalog.norad_id}` : "--"}
                     altitudeLabel={station.altitudeLabel}
                     liveLabel={t("screen.live")}
+                    illustration={station.catalog?.norad_id ? satelliteIllustrations[station.catalog.norad_id] ?? null : null}
                     nextPassLabel={station.nextPassLabel ?? t("screen.noPass")}
                     onPress={station.catalog ? () => router.push(`/tools/satellite-tracker/${station.catalog!.norad_id}`) : undefined}
                   />
@@ -169,8 +169,7 @@ const SatellitesScreen = () => {
               <Badge text="PRO" backgroundColor={app_colors.yellow.main} foregroundColor={app_colors.primary.main} />
             </View>
 
-            {/* TODO : Handle pro feature display and management */}
-            {userIsPro ? (
+            {!userIsPro ? (
               <LockedFeatureCard
                 title={t("screen.locked.title")}
                 description={t("screen.locked.description")}

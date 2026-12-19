@@ -20,7 +20,12 @@
       "countdown_one": "G-{{count}}",
       "countdown_other": "G-{{count}}"
     },
-    "empty": "Nessuna eclisse trovata per questo periodo."
+    "empty": "Nessuna eclisse trovata per questo periodo.",
+    "locked": {
+      "title": "Calcolatore di eclissi",
+      "description": "Circostanze locali, visibilità e mappa della fascia di totalità per ogni eclissi solare e lunare.",
+      "cta": "Scopri Astroshare PRO"
+    }
   },
   "list": {
     "notVisible": "Non visibile",
@@ -47,7 +52,19 @@
     "belowHorizon": "sotto l'orizzonte",
     "unnamedLocation": "Luogo senza nome",
     "notifyMe": "Avvisami il giorno stesso",
+    "notifyMeScheduled": "Promemoria impostato",
     "notifyMoonrise": "Avvisami al sorgere della Luna",
+    "notifyMoonriseScheduled": "Promemoria impostato",
+    "notification": {
+      "lunar": {
+        "title": "Eclissi lunare in corso",
+        "body": "È il momento! Magnitudine {{percent}}% — vai a dare un'occhiata fuori."
+      },
+      "solar": {
+        "title": "Eclissi solare in corso",
+        "body": "È il momento! {{percent}}% del Sole oscurato — ricordati gli occhiali certificati ISO 12312-2."
+      }
+    },
     "eyeSafety": "Non guardare mai il Sole senza un filtro solare certificato ISO 12312-2, anche durante un'eclisse parziale.",
     "distanceCompass": "{{distance}} km {{compass}}",
     "header": {

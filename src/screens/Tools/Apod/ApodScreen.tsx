@@ -11,12 +11,13 @@ import { getCurrentApod, getFutureApod } from "../../../helpers/api/apod/apod";
 import { Apod } from "../../../types/apod/Apod";
 import dayjs from "dayjs";
 import { app_colors, spacing, flattenOpacity } from "../../../helpers/variables";
-import { Bookmark, CalendarClockIcon, ChevronRightIcon, Download, ExternalLink, Languages } from "lucide-react-native";
+import { Bookmark, CalendarClockIcon, ChevronRightIcon, Download, ExternalLink, Languages, Maximize2 } from "lucide-react-native";
 import { FutureApod } from "../../../types/apod/FutureApod";
 import * as Linking from "expo-linking";
 import { MediaLibraryPermissionDeniedError, saveImageToGallery } from "../../../helpers/images/saveImageToGallery";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { WebView } from "react-native-webview";
+import FullscreenImageModal from "../../../components/overlays/FullscreenImageModal/FullscreenImageModal";
 
 // L'API APOD ne distingue pas un fichier vidéo direct (.mp4...) d'une page embarquable en iframe
 // (YouTube, Vimeo...) au-delà du media_type "video" — on se base donc sur l'extension de l'URL
@@ -60,6 +61,7 @@ const ApodScreen = () => {
   // ci-dessous — null tant qu'il n'est pas connu, l'affichage retombe alors sur le ratio 16:9 de
   // secours défini dans ApodScreen.styles.ts.
   const [imageAspectRatio, setImageAspectRatio] = useState<number | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Largeur dispo pour le HTML rendu : largeur d'écran moins le padding du screen (des deux
   // côtés) et celui du container description (lui aussi des deux côtés).
@@ -135,11 +137,19 @@ const ApodScreen = () => {
               <>
                 {
                   asset.media_type === "image" && (
-                    // TODO : implémenter le zoom sur l'image de la meme maniere que dans src/components/overlays/FullscreenImageModal/FullscreenImageModal.tsx
-                    <Image
-                      source={{ uri: asset.hdurl ?? asset.url }}
-                      style={[apodScreenStyles.screen.image, { height: imageHeight }]}
-                    />
+                    <View style={apodScreenStyles.screen.imageWrapper}>
+                      <Image
+                        source={{ uri: asset.hdurl ?? asset.url }}
+                        style={[apodScreenStyles.screen.image, { height: imageHeight }]}
+                      />
+                      <TouchableOpacity
+                        activeOpacity={0.8}
+                        style={apodScreenStyles.screen.zoomButton}
+                        onPress={() => setIsFullscreen(true)}
+                      >
+                        <Maximize2 color={app_colors.white} size={16} />
+                      </TouchableOpacity>
+                    </View>
                   )
                 }
                 {
@@ -229,6 +239,12 @@ const ApodScreen = () => {
           }
         </View>
       </ScrollView>
+
+      <FullscreenImageModal
+        visible={isFullscreen}
+        imageUrl={asset?.media_type === "image" ? (asset.hdurl ?? asset.url) : undefined}
+        onClose={() => setIsFullscreen(false)}
+      />
     </View>
   );
 };

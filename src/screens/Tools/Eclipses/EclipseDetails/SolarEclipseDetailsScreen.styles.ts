@@ -214,6 +214,8 @@ export const solarEclipseDetailsScreenStyles = {
 
     primary: {
       flex: 1,
+      flexDirection: "row" as const,
+      gap: 8,
       backgroundColor: app_colors.accent.main,
       borderRadius: radius.pill,
       alignItems: "center" as const,
@@ -224,6 +226,18 @@ export const solarEclipseDetailsScreenStyles = {
         fontFamily: "ZTNatureBold",
         fontSize: 14,
         color: app_colors.white,
+      },
+
+      // Rappel déjà programmé : même forme, inversée (contour) pour signaler l'état actif sans
+      // dupliquer tout le style — un nouvel appui annule le rappel.
+      scheduled: {
+        backgroundColor: app_colors.white,
+        borderWidth: 1,
+        borderColor: app_colors.accent.main,
+
+        text: {
+          color: app_colors.accent.main,
+        },
       },
     },
 

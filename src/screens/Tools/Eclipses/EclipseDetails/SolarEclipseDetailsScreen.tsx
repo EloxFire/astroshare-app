@@ -4,11 +4,13 @@ import { useTranslation } from "react-i18next";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type MapView from "react-native-maps";
-import { Bookmark, ChevronLeft, Eye, Search } from "lucide-react-native";
+import { Bell, BellOff, Bookmark, ChevronLeft, Eye, Search } from "lucide-react-native";
 import { app_colors } from "../../../../helpers/variables";
 import { formatLatLon, formatLocaleNumber, formatUtcOffsetLabel } from "../../../../helpers/format";
 import { useAppUnits } from "../../../../hooks/useAppUnits";
 import { useLocation } from "../../../../context/LocationContext";
+import { useUserDataStore } from "../../../../store/userData.store";
+import { scheduleLocalNotification, cancelLocalNotification } from "../../../../helpers/notifications/localNotifications";
 import { InputWithIcon } from "../../../../components/inputs/InputWithIcon/InputWithIcon";
 import MapTargetMarker from "../../../../components/MapTargetMarker/MapTargetMarker";
 import { getLocalSolarEclipse, getSolarEclipses } from "../../../../helpers/api/eclipses/eclipses";
@@ -52,6 +54,9 @@ const SolarEclipseDetailsScreen = () => {
   const insets = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const { formatDate } = useAppUnits();
+  const scheduledNotifications = useUserDataStore((state) => state.scheduledNotifications);
+  const setScheduledNotification = useUserDataStore((state) => state.setScheduledNotification);
+  const clearScheduledNotification = useUserDataStore((state) => state.clearScheduledNotification);
 
   const [eclipse, setEclipse] = useState<SolarEclipse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -170,6 +175,32 @@ const SolarEclipseDetailsScreen = () => {
         localCircumstances.events.P4 && { key: "end", labelKey: "details.header.tile.end", event: localCircumstances.events.P4 },
       ].filter((tile): tile is NonNullable<typeof tile> => !!tile)
     : [];
+
+  // Même principe que le rappel APOD (voir FutureApodScreen) : un seul bouton, pas de choix de
+  // délai — notifié pile à l'instant déjà mis en avant par l'écran (referenceEvent, celui du
+  // metaRow ci-dessous), pas X minutes avant.
+  const reminderKey = `eclipse:${id}`;
+  const reminderEntry = scheduledNotifications[reminderKey];
+  const isReminderSet = !!reminderEntry;
+
+  const handleToggleNotify = async () => {
+    if (reminderEntry) {
+      await cancelLocalNotification(reminderEntry.notificationId);
+      clearScheduledNotification(reminderKey);
+      return;
+    }
+    if (!referenceEvent) return;
+
+    const notificationId = await scheduleLocalNotification({
+      title: t("details.notification.solar.title"),
+      body: t("details.notification.solar.body", { percent: headerPercent ?? 0 }),
+      date: new Date(`${referenceEvent.date}Z`),
+      data: { eclipseId: id },
+    });
+    if (notificationId) {
+      setScheduledNotification(reminderKey, { notificationId });
+    }
+  };
 
   const headerContent = localCircumstances && selectedLocation ? (
     <View style={styles.header}>
@@ -319,8 +350,17 @@ const SolarEclipseDetailsScreen = () => {
               <MoonPathDiagram eclipse={localCircumstances} />
 
               <View style={styles.ctaRow}>
-                <TouchableOpacity style={styles.ctaRow.primary} onPress={() => {}}>
-                  <Text style={styles.ctaRow.primary.text}>{t("details.notifyMe")}</Text>
+                <TouchableOpacity
+                  style={[styles.ctaRow.primary, isReminderSet && styles.ctaRow.primary.scheduled]}
+                  onPress={handleToggleNotify}
+                >
+                  {isReminderSet
+                    ? <BellOff size={16} color={app_colors.accent.main} />
+                    : <Bell size={16} color={app_colors.white} />
+                  }
+                  <Text style={[styles.ctaRow.primary.text, isReminderSet && styles.ctaRow.primary.scheduled.text]}>
+                    {t(isReminderSet ? "details.notifyMeScheduled" : "details.notifyMe")}
+                  </Text>
                 </TouchableOpacity>
                 {/* TODO : enregistrer ce lieu (favoris) — bouton de façade seulement pour l'instant. */}
                 <TouchableOpacity style={styles.ctaRow.secondary} onPress={() => {}}>

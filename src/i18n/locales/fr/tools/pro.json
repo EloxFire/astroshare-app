@@ -54,7 +54,7 @@
       "eclipses": { "free": "—", "pro": "Inclus" },
       "satellite-transits": { "free": "—", "pro": "Inclus" },
       "night-planner": { "free": "1 plan", "pro": "Illimité" },
-      "conjunctions-calculator": { "free": "Planètes", "pro": "Tous les astres" },
+      "conjunctions-calculator": { "free": "—", "pro": "Inclus" },
       "space-weather": { "free": "Basique", "pro": "Alertes avancées" }
     }
   },

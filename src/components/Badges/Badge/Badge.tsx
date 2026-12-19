@@ -10,17 +10,18 @@ interface BadgeProps {
   borderColor?: string
   action?: () => void
   active?: boolean
+  small?: boolean
 }
 
-const Badge = ({ text, icon: Icon, backgroundColor, foregroundColor, borderColor, action, active }: BadgeProps) => {
+const Badge = ({ text, icon: Icon, backgroundColor, foregroundColor, borderColor, action, active, small }: BadgeProps) => {
   return (
     <TouchableOpacity
       disabled={!action}
-      style={[badgeStyles.container, active && badgeStyles.container.active, backgroundColor && { backgroundColor }, borderColor && { borderColor, borderWidth: 1 }, action && { paddingVertical: 10, paddingHorizontal: 10 }]}
+      style={[badgeStyles.container, active && badgeStyles.container.active, backgroundColor && { backgroundColor }, borderColor && { borderColor, borderWidth: 1 }, action && { paddingVertical: 10, paddingHorizontal: 10 }, small && { paddingVertical: 2, paddingHorizontal: 4 }]}
       onPress={action}
     >
-      { Icon && <Icon size={16} color={foregroundColor || "white"} /> }
-      <Text style={[badgeStyles.container.text, active && badgeStyles.container.text.active, foregroundColor && { color: foregroundColor }]}>{text}</Text>
+      { Icon && <Icon size={small ? 10 : 16} color={foregroundColor || "white"} /> }
+      <Text style={[badgeStyles.container.text, active && badgeStyles.container.text.active, small && { fontSize: 8 }, foregroundColor && { color: foregroundColor }]}>{text}</Text>
     </TouchableOpacity>
   )
 }

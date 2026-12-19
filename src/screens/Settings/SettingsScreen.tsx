@@ -74,10 +74,14 @@ export const SettingsScreen = () => {
           )
         }
 
-        {/* TODO : TEMPORARY BUTTON */}
-        <TouchableOpacity onPress={() => useUserDataStore.getState().resetUserData()}>
-          <Text>Reset user data store</Text>
-        </TouchableOpacity>
+        {/* Outil de dev uniquement (jamais en build de prod, voir __DEV__ ailleurs dans le
+            projet) : vide tout le store utilisateur persistant pour retester un état "premier
+            lancement" sans désinstaller l'app. */}
+        {__DEV__ && (
+          <TouchableOpacity onPress={() => useUserDataStore.getState().resetUserData()}>
+            <Text>Reset user data store (dev only)</Text>
+          </TouchableOpacity>
+        )}
 
         <View style={settingsScreenStyles.settingsList}>
           {

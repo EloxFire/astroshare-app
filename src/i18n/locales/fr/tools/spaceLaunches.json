@@ -43,7 +43,15 @@
     "noSearchResults": "Aucun lancement ne correspond à ta recherche"
   },
   "calendar": {
-    "weekdays": ["L", "M", "M", "J", "V", "S", "D"],
+    "weekdays": [
+      "L",
+      "M",
+      "M",
+      "J",
+      "V",
+      "S",
+      "D"
+    ],
     "selectedDay": {
       "count_one": "{{count}} lancement",
       "count_other": "{{count}} lancements"
@@ -58,7 +66,8 @@
       "durationShort": "{{minutes}} min",
       "durationLong": "{{hours}}h{{minutes}}",
       "note": "Le décollage est visé à l'ouverture de la fenêtre. En cas de retard, il peut encore partir jusqu'à {{closeTime}} — au-delà, il sera reporté.",
-      "noWindowNote": "Heure de décollage précise, sans fenêtre de tir élargie."
+      "noWindowNote": "Heure de décollage précise, sans fenêtre de tir élargie.",
+      "approximateWarning": "Date et fenêtre estimées, pas confirmées à la seconde près."
     },
     "precision": {
       "Minute": "Exacte à la minute",

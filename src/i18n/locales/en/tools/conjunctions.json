@@ -2,6 +2,11 @@
   "screen": {
     "title": "Conjunctions",
     "subtitle": "Between two bodies",
+    "locked": {
+      "title": "Conjunction calculator",
+      "description": "Find close approaches between any two celestial bodies, with angular separation, position and exact time of the maximum.",
+      "cta": "Discover Astroshare PRO"
+    },
     "objects": {
       "title": "Objects to compare",
       "labelA": "First object",

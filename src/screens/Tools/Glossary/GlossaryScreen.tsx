@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Animated, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollView, Text, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react-native";
 import { app_colors } from "../../../helpers/variables";
@@ -19,6 +20,7 @@ import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHead
 
 const GlossaryScreen = () => {
   const { t } = useTranslation("tools/astroGlossary");
+  const { term } = useLocalSearchParams<{ term?: string }>();
   const scrollRef = useRef<ScrollView>(null);
   // Position Y (relative au contenu de la ScrollView) de chaque groupe de lettres déjà posé à
   // l'écran — alimenté par `onLayout`, lu seulement au moment de sauter à une lettre (pas de
@@ -122,6 +124,12 @@ const GlossaryScreen = () => {
     // en page de se faire avant de lire les nouveaux offsets mesurés par `onLayout`.
     setTimeout(() => scrollToLetter(letter), 80);
   }, [entryById, scrollToLetter]);
+
+  // Ouverture directe sur un terme précis (ex: lien "Voir dans le glossaire" depuis InfoTooltip),
+  // via ?term=<id> dans la route — même saut que celui utilisé pour un terme lié interne.
+  useEffect(() => {
+    if (term) jumpToEntry(term);
+  }, [term, jumpToEntry]);
 
   // Lettre de la section actuellement en haut de la liste visible — alimente le surlignage jaune
   // de l'index A-Z. Calculé dans le listener JS d'Animated.event (reçoit quand même les mises à

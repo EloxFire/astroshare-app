@@ -92,6 +92,9 @@
       }
     }
   },
+  "infoTooltip": {
+    "glossaryLink": "View in glossary"
+  },
   "altitudeChart": {
     "rise": "Rise",
     "set": "Set",

@@ -90,6 +90,9 @@ const FieldSimulatorScreen = () => {
   }, [combos]);
 
   const angularSize = useMemo(() => objectDetail ? getObjectAngularSize(objectDetail) : null, [objectDetail]);
+  // Image principale de la fiche (déjà triée côté serveur, voir CatalogObjectContent) : affichée à
+  // l'échelle dans l'aperçu de champ dès qu'elle existe (voir FieldOfViewPreview).
+  const objectImage = objectDetail?.content.images[0] ?? null;
 
   const comboRows = useMemo(() => combos.map((combo) => {
     const fieldOfView = getComboFieldOfView(combo);
@@ -233,6 +236,7 @@ const FieldSimulatorScreen = () => {
                           objectPrimary={objectDetail?.primary ?? ""}
                           fieldOfView={selectedRow.fieldOfView}
                           angularSize={angularSize}
+                          objectImage={objectImage}
                           fitResult={selectedRow.fitResult}
                           size={240}
                         />
@@ -252,6 +256,7 @@ const FieldSimulatorScreen = () => {
                               objectPrimary={objectDetail?.primary ?? ""}
                               fieldOfView={row.fieldOfView}
                               angularSize={angularSize}
+                              objectImage={objectImage}
                               fitResult={row.fitResult}
                               size={140}
                               compact

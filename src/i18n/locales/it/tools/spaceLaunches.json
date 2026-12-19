@@ -43,7 +43,15 @@
     "noSearchResults": "Nessun lancio corrisponde alla tua ricerca"
   },
   "calendar": {
-    "weekdays": ["L", "M", "M", "G", "V", "S", "D"],
+    "weekdays": [
+      "L",
+      "M",
+      "M",
+      "G",
+      "V",
+      "S",
+      "D"
+    ],
     "selectedDay": {
       "count_one": "{{count}} lancio",
       "count_other": "{{count}} lanci"
@@ -58,7 +66,8 @@
       "durationShort": "{{minutes}} min",
       "durationLong": "{{hours}}h{{minutes}}",
       "note": "Il decollo è previsto all'apertura della finestra. In caso di ritardo, può ancora partire fino alle {{closeTime}} — oltre, sarà rinviato.",
-      "noWindowNote": "Orario di decollo preciso, senza finestra di lancio estesa."
+      "noWindowNote": "Orario di decollo preciso, senza finestra di lancio estesa.",
+      "approximateWarning": "Data e finestra stimate, non confermate al secondo."
     },
     "precision": {
       "Minute": "Precisa al minuto",

@@ -128,9 +128,7 @@ export function LocationProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
-  // TODO : searchLocation a besoin de pouvoir prendre soit un nom de lieu,
-  // soit des coordonnées car il faut gérer le cas ou aucun nom n'est trouvé
-  // un seul parametre query, si xxx::yyy alors ce sont des coords latitide::longitude, sinon c'est un nom de lieu
+  // Un seul paramètre `query` : "lat::lon" (coordonnées) sinon un nom de lieu à géocoder.
   const fetchLocation = async (query: string): Promise<GpsLocation | null> => {
     setSearchLoading(true);
     const isCoordinateQuery = query.includes("::");

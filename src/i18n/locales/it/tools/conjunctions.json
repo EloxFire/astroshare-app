@@ -2,6 +2,11 @@
   "screen": {
     "title": "Congiunzioni",
     "subtitle": "Tra due astri",
+    "locked": {
+      "title": "Calcolatore di congiunzioni",
+      "description": "Trova gli avvicinamenti tra due corpi celesti, con separazione angolare, posizione e ora esatta del massimo.",
+      "cta": "Scopri Astroshare PRO"
+    },
     "objects": {
       "title": "Oggetti da confrontare",
       "labelA": "Primo oggetto",

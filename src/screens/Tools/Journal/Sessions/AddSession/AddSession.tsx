@@ -510,7 +510,7 @@ const AddSession = () => {
                           subtitle={getCatalogObjectSubtitle(entry.object, t)}
                           withBorder={index !== observedObjects.length - 1}
                           toggles={toggles}
-                          onPress={() => {/* TODO : navigation vers la fiche détaillée de l'objet, une fois l'écran construit */}}
+                          onPress={() => router.push(`/objects/${entry.object.id}`)}
                           onRemove={() => removeObservedObject(entry.object.id)}
                         />
                       )
@@ -587,7 +587,9 @@ const AddSession = () => {
               onChangeText={setSessionNotes}
               multiline
               fill
-              action={() => {/* TODO : ADD ACTION HERE*/}}
+              // Champ multiligne : submitBehavior="newline" dans InputWithIcon, onSubmitEditing
+              // (donc `action`) n'est jamais déclenché ici — rien à faire.
+              action={() => {}}
             />
           </View>
 

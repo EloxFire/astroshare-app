@@ -208,6 +208,13 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   branche `main`, body `{ profile: {...} }`) puis `refreshAuthUser()` — ne fait jamais confiance à la
   réponse du PATCH pour `authUser`, une seule source de vérité. Utilisé par
   `EditProfileScreen` (voir ci-dessous).
+- **`resetPassword(email)`** (nouveau) : POST `/auth/forgot-password` (`{email, locale}`, header
+  `Authorization: EXPO_PUBLIC_ADMIN_KEY`, même contrat que la branche `main` mais en `fetch`) —
+  `ForgotPassword.tsx` n'appelait jusqu'ici aucune logique (bouton non câblé, confirmation affichée
+  inconditionnellement) ; branché sur ce nouvel appel, avec état de chargement/erreur. L'écran
+  `SetNewPasswordScreen` (route `/auth/set-new-password`, censé finaliser la réinitialisation) a été
+  supprimé : vide (`{/* TODO */}`), sans équivalent sur `main`, et jamais atteint par aucune
+  navigation de l'app — à reconstruire plus tard avec le vrai contrat API du lien de réinitialisation.
 - **`firebaseConfig.ts` :** le `catch` autour d'`initializeAuth` ne doit traiter comme bénin que
   `error?.code === "auth/already-initialized"` (réutilisation de l'instance existante, cas normal en
   Fast Refresh) — toute autre erreur y tombait en silence, avec un repli sur `getAuth(app)` qui démarre
@@ -489,12 +496,19 @@ pas seulement les `+1` manuels de cette fiche.
   `embedded` : désactive le fond/arrondi/padding propres au composant quand il est posé dans un bloc
   déjà sombre (voir le header fusionné de `SatelliteDetailsScreen`, §4 `ScreenHeader`).
 - **Accès PRO :** `isProUser(authUser)` (`src/helpers/auth/subscription.ts`) teste `role` parmi
-  `SUBSCRIBER`/`PARTNER`/`ADMIN`. Premier usage de ce genre de garde dans l'app ; généralisé en
+  `SUBSCRIBER`/`PARTNER`. Premier usage de ce genre de garde dans l'app ; généralisé en
   `LockedFeatureCard` (§4) plutôt que construit en carte unique pour cet écran, puisqu'un même besoin
-  (TODO déjà présent dans `SpaceWeatherScreen`) existait déjà ailleurs.
+  existait déjà ailleurs (voir Météo spatiale, Éclipses, Conjonctions, Carte de pollution lumineuse).
+  Condition d'affichage de la section « Mes satellites » corrigée (était inversée : affichait la
+  carte verrouillée aux comptes PRO et la liste réelle aux comptes non-PRO).
 - **« Mes satellites » :** liste purement locale (`trackedSatellites: number[]` dans
   `userData.store.ts`), l'API n'a pas de liste de suivi côté serveur — même principe que
   `observatories`/`pinnedTools`.
+- **Illustrations des cartes station (ISS, CSS/Tiangong)** : `satelliteIllustrations`
+  (`src/helpers/variables.ts`), indexé par `norad_id`, typé `Record<number, ImageSourcePropType>` —
+  un littéral à clés fixes n'a pas de signature d'index, TS refuse sinon toute lecture avec une clé
+  non littérale comme `station.catalog.norad_id`. `SatelliteStationCard` passe directement ce
+  `require(...)` à `source` (pas `{ uri: ... }`, qui attend une URL et pas un id d'asset local).
 
 ### Transits de satellites devant le Soleil ou la Lune (`src/screens/Tools/SatelliteTransits/`, `src/helpers/satellites/transits.ts`, `transitGroundPath.ts`)
 
@@ -645,15 +659,20 @@ l'algorithme de recherche.
 - **Recherche de lieu par nom de ville** (`InputWithIcon`, `fetchLocation`), calquée exactement sur
   celle des transits de satellites (même `mapRef.animateToRegion` après une recherche réussie ou un
   retour à la position courante, même bouton `LocateFixed`) plutôt qu'un lien texte.
+- **Accès PRO : outil entièrement verrouillé** (`access: "premium"` dans `tools.ts`, `LockedFeatureScreen`
+  sinon, §4) — `tools/pro.json` annonçait jusqu'ici un accès partiel gratuit (« Planètes » vs « Tous les
+  astres », `access: "freemium"`), incohérent avec la demande explicite de verrou total ; mis à jour en
+  conséquence (`—` / `Inclus`, comme Éclipses) dans les 3 langues.
 
 ### Carte de pollution lumineuse (`src/screens/Tools/LightPollutionMap/`)
 
 Outil entièrement PRO (`access: "premium"` dans `tools.ts`, contrairement au suivi de satellites qui
-n'a qu'une section PRO) : `isProUser` gate l'écran entier, `LockedFeatureCard` sinon (même pattern que
-« Mes satellites », §4). Carte plein écran immersive : pas de `ScreenHeader` classique, un chevron
-retour flottant à la place (écran dédié, pas une modale par-dessus un autre écran) — format et langage
-visuel (boutons ronds translucides puis, après une retouche demandée par l'utilisateur, cartes
-blanches) inspirés de `WeatherRadarMap` en plein écran (§4).
+n'a qu'une section PRO) : `isProUser` gate l'écran entier, `LockedFeatureScreen` sinon (§4 — premier
+usage de ce composant, qui normalise ce bloc pour Éclipses et Conjonctions également). Carte plein
+écran immersive : pas de `ScreenHeader` classique, un chevron retour flottant à la place (écran dédié,
+pas une modale par-dessus un autre écran) — format et langage visuel (boutons ronds translucides puis,
+après une retouche demandée par l'utilisateur, cartes blanches) inspirés de `WeatherRadarMap` en plein
+écran (§4).
 
 - **Réutilise `LocationContext.fetchLocation` plutôt que d'appeler l'API directement** : cette
   fonction (déjà utilisée ailleurs dans l'app) géocode un nom de ville **et** interroge
@@ -715,6 +734,11 @@ blanches) inspirés de `WeatherRadarMap` en plein écran (§4).
     appel léger, préféré au fil de props entre deux cartes sœurs sans lien direct.
   `SpaceWeatherScreen.tsx` ne garde que `ScreenHeader`, l'effet `imf`/`solarWind` et la composition
   des cartes ; `SpaceWeatherScreen.styles.ts` a été supprimé (plus aucun style au niveau de l'écran).
+- **Accès PRO par carte, pas par écran** (demande explicite) : `KpCard`, `MagneticFieldCard`,
+  `SolarWindCard` et `EventsCard` sont remplacées par `LockedFeatureCard` (§4) pour un compte non-PRO ;
+  `NoaaScalesCard` et `AuroraForecastCard` restent gratuites. L'effet `imf`/`solarWind` de l'écran
+  parent est sauté pour un compte non-PRO (ces deux cartes sont alors de toute façon verrouillées,
+  pas la peine d'interroger les routes correspondantes).
 - **Bloc « chez vous » d'`AuroraForecastCard` :** remplace un badge peu lisible par un encart coloré
   (icône + titre + probabilité en grand) juste au-dessus de l'image sélectionnée. Le titre s'adapte à
   la position réellement utilisée par l'app (`useLocation().isUsingObservatory` /
@@ -750,10 +774,13 @@ d'un capteur (rectangle), pour un ou plusieurs « setups » enregistrés, en mod
   le libellé choisi comme texte réel et éditable (pas une valeur de repli recalculée depuis l'objet
   sélectionné) : un `value` qui retombe sur `searchQuery || <titre de l'objet>` semble à l'usage « se
   réafficher tout seul » dès qu'on vide le champ, impossible à effacer pour de bon.
-- **Aperçu du champ** (`FieldOfViewPreview`, SVG maison) : cercle ou rectangle pointillé, silhouette
-  de l'objet en ellipse à halo dégradé (`RadialGradient`) découpée au bord du champ (`ClipPath`) — pas
-  d'imagerie réelle par objet (`content.images` toujours vide côté API). Étoiles de fond fixes,
-  purement décoratives.
+- **Aperçu du champ** (`FieldOfViewPreview`, SVG maison) : cercle ou rectangle pointillé, découpé au
+  bord du champ (`ClipPath`). Utilise la photo réelle du catalogue (`content.images[0]`, via `Image`
+  de `react-native-svg`, `preserveAspectRatio="xMidYMid slice"`) quand elle existe, à l'échelle
+  calculée depuis `image.sky.fov` (calibration réelle de l'image) si disponible, sinon depuis la
+  taille angulaire de l'objet en supposant la photo cadrée serré autour (approximation documentée en
+  commentaire) — repli sur l'ancien rendu stylisé (ellipse à halo dégradé + étoiles de fond
+  décoratives) si aucune image.
 - **`CheckboxCard` + `trailing`** (§4) pour les lignes de sélection (valeur de champ alignée à droite).
 
 ### Éclipses (`src/screens/Tools/Eclipses/`, `src/helpers/eclipses/`, `app/tools/eclipses/`)
@@ -841,9 +868,16 @@ l'`id` de route `"solar-2027-08-02"`/`"lunar-2028-12-31"` vers l'un des deux éc
     n'a plus qu'une sélection courante (tap carte ou recherche), pas de liste persistée. Sa liste
     statique de villes (`eclipseCities.ts`) est restée orpheline jusqu'à être récupérée, renommée et
     déplacée en `src/data/worldCities.ts` pour l'outil Horloges (voir plus bas) — plus utilisée ici.
-- **Boutons « M'alerter » (jour J / lever de Lune) et le bouton secondaire (bookmark solaire,
-  calendrier+ lunaire) :** façade seulement (`onPress={() => {}}`), demande explicite de
-  l'utilisateur indépendante du reste du portage — pas de notification programmée branchée.
+- **Boutons « M'alerter » (jour J / lever de Lune) :** programment un rappel local (`scheduleLocalNotification`,
+  même helper que les rappels de lancement/APOD) pile à l'instant déjà mis en avant par l'écran
+  (`referenceContact`/`referenceEvent`, celui affiché dans le `metaRow`) — pas de choix de délai,
+  même principe que le rappel APOD. Bascule visuelle (bouton plein → contour) et annulation au second
+  appui ; clé de store `eclipse:<id>`. **Le bouton secondaire reste façade** (bookmark solaire =
+  favoris, calendrier+ lunaire = `expo-calendar`, nouvelle dépendance native) : pas implémenté, en
+  attente d'une décision produit (voir §6).
+- **Accès PRO : outil entièrement verrouillé** (`access: "premium"` dans `tools.ts`, `LockedFeatureScreen`
+  sinon, §4) sur `EclipsesScreen` — suffisant pour gater aussi les deux écrans de détail, qui ne sont
+  atteints que depuis cette liste (aucune autre navigation dans l'app n'y mène directement).
 - **Dépendance ajoutée : `astronomia`** (MIT) — réservée au calcul topocentrique continu d'un futur
   diagramme animé/comparatif (voir §6), pas utilisée par les diagrammes statiques actuels ni par les
   circonstances locales (qui viennent de l'API pour le solaire, de `celestialPosition.ts` pour le
@@ -926,6 +960,9 @@ pré-enregistrée dans `tools.ts` (`id: "astro-glossary"`).
 - **`fr` très en avance sur `en`/`it`** pour ce namespace (contenu ajouté en continu par
   l'utilisateur) : `en`/`it` retombent silencieusement sur le français pour les clés manquantes,
   trou connu et non comblé pour l'instant (pas une erreur à corriger sans demande explicite).
+- **Ouverture directe sur un terme précis** via `?term=<id>` dans la route (`useLocalSearchParams`,
+  lu dans un `useEffect` qui réutilise `jumpToEntry`, déjà utilisé en interne pour un terme lié) —
+  sert de cible à `InfoTooltip` (voir §4) quand une carte a un lien « Voir dans le glossaire ».
 
 ### Planétarium 3D (`src/screens/Explore/`, `src/helpers/planetarium/`)
 
@@ -1305,7 +1342,12 @@ ville, pas une liste d'observatoires prédéfinie — choix explicite de l'utili
 
 - **Rôle :** icône « i » qui ouvre une modale flottante **centrée** (titre + description), pour expliquer une carte sans occuper de place dedans en permanence. Généralise les icônes `Info` posées sans action dans `SpaceWeatherScreen.tsx` (champ magnétique, vent solaire).
 - **Différence avec `DayDetailModal`** (`MoonCalendar`) : celle-ci est un panneau du bas (`animationType="slide"`, radius en haut seulement). `InfoTooltip` est centrée (`animationType="fade"`, radius sur les quatre coins), pour un contenu court.
-- **Props :** `title`, `description` (déjà traduits par l'appelant), `iconSize`/`iconColor` facultatifs.
+- **Props :** `title`, `description` (déjà traduits par l'appelant), `iconSize`/`iconColor` facultatifs,
+  `glossaryTermId` facultatif (id d'une entrée de `src/data/glossary/entries.ts`) : ajoute un lien
+  « Voir dans le glossaire » sous la description, qui ferme la modale et pousse vers
+  `/tools/astro-glossary?term=<id>` (voir Glossaire ci-dessus pour la lecture de ce param). Câblé pour
+  l'instant seulement sur `SolarWindCard` (`ventSolaire`) — pas d'entrée glossaire dédiée au champ
+  magnétique/Bz, donc pas câblé sur `MagneticFieldCard`.
 - **Fermeture :** tap sur le fond, ou sur la croix dans l'en-tête de la carte.
 
 ### `ConfirmModal` (`src/components/overlays/ConfirmModal/`)
@@ -1612,10 +1654,14 @@ Une version plein écran est affichée dans une `Modal`.
   zone verrouillée, plutôt que d'en refaire une par écran.
 - **Condition d'affichage :** toujours testée côté appelant via `isProUser(authUser)`, jamais dans le
   composant lui-même.
-- **CTA :** pousse vers `/tools/pro` (écran Astroshare PRO) dans `ProfileScreen`,
-  `LightPollutionMapScreen` et `SatellitesScreen` — voir §2 « Abonnement Astroshare PRO ». La section
-  « Mes satellites » de `SatellitesScreen` a par ailleurs sa condition d'affichage inversée (§7),
-  indépendant de ce câblage.
+- **CTA :** pousse vers `/tools/pro` (écran Astroshare PRO) dans `ProfileScreen`, `SatellitesScreen`
+  et chaque carte verrouillée de `SpaceWeatherScreen` — voir §2 « Abonnement Astroshare PRO ».
+- **`LockedFeatureScreen`** (`src/components/layout/LockedFeatureScreen/`, nouveau) : normalise le
+  bloc « écran entier verrouillé » (`ScreenHeader` + `LockedFeatureCard`, même CTA) pour les écrans
+  qui gatent la totalité de leur contenu plutôt qu'une seule carte — `LightPollutionMapScreen`,
+  `EclipsesScreen`, `ConjunctionsScreen`. Pour gater une seule carte au sein d'un écran qui reste par
+  ailleurs accessible (ex: « Mes satellites », les 4 cartes PRO de Météo spatiale), utiliser
+  `LockedFeatureCard` directement, pas ce composant.
 
 ### `SatelliteGroundTrackMap` (`src/components/charts/SatelliteGroundTrackMap/`)
 
@@ -1833,6 +1879,11 @@ On ne peut pas lancer l'app depuis un agent. Méthodes utilisées jusqu'ici :
   (`MoonPathDiagram`/`MoonShadowDiagram`, qui n'en ont pas besoin). Relief/horizon et export PDF :
   explicitement abandonnés (voir §2), ne pas les remettre sur la liste sans que l'utilisateur le
   redemande.
+- **Éclipses : bouton secondaire de la fiche détail** (bookmark solaire, calendrier+ lunaire) — ajout
+  au calendrier natif (nécessite `expo-calendar`, nouvelle dépendance native → reconstruction du dev
+  client) et/ou lieu favori (nécessite un petit store de lieux favoris, pas encore défini dans ce
+  projet). Resté façade pour l'instant (voir §2 Éclipses), l'utilisateur a choisi de ne traiter que
+  les rappels « M'alerter » dans un premier temps.
 
 ---
 
@@ -1847,7 +1898,6 @@ On ne peut pas lancer l'app depuis un agent. Méthodes utilisées jusqu'ici :
 | Formulaires d'ajout de matériel (`src/screens/Tools/Journal/Gear/**/Add*`), sauf `AddMount` et `AddSetup` | Le bouton `Button` d'enregistrement est `disabled` quand un champ requis manque, sans aucun message : rien ne se passe au clic, sans explication. `AddSetup` affiche une erreur sur le champ nom à la place de `disabled` (voir §4 `Button`) ; les autres formulaires de matériel ne le sont pas encore |
 | `src/i18n/locales/{en,it}/tools/journal/gear/setups/details.json` | `pieceCount_one`/`pieceCount_other` contiennent encore `{{count}}`, alors que `SetupDetails` les appelle sans `count` (le nombre est affiché à part, comme dans le fichier `fr`) : « {{count}} pieces of gear » s'affiche tel quel en anglais et en italien |
 | `src/components/cards/ObjectCardLite/ObjectCardLite.tsx` | Libellé d'accessibilité du bouton de suppression écrit en dur en français (« Retirer de la liste ») |
-| `src/screens/Tools/SatelliteTracker/SatellitesScreen.tsx` | Condition PRO de la section « Mes satellites » inversée (`userIsPro ? <LockedFeatureCard /> : <liste réelle />`) : affiche la carte verrouillée aux comptes PRO et la liste réelle aux comptes non-PRO. Repéré en construisant `LightPollutionMapScreen` (qui, lui, utilise la bonne condition) |
 | `src/i18n/locales/{en,it}/common.json` | Le bloc `lightPollution` (`indicators`, `indicatorDescriptions`, `sqm.numeric`, `limitingMagnitude`) n'existe que dans `fr` : en/it retombent silencieusement sur le français pour tout texte lié à l'échelle de Bortle (`ObservatoryDetails`, `StepTwo`, `LightPollutionMapScreen`) |
 | `src/i18n/locales/{en,it}/auth/profile.json` | `screen.title`/`infos.role` complétés (en/it), mais lacunes encore importantes au-delà : `it` n'a toujours que `screen`/`recap.sessions`/`infos.role`/`infos.subscription`, `en` n'a pas `observations.*` — ProfileScreen retombe silencieusement sur le français pour tout le reste en `en`/`it` |
 | `src/components/overlays/Toast/Toast.tsx` | Composant non terminé (texte en dur « Je suis un toast »), jamais monté ni câblé à un déclencheur nulle part dans l'app — tout retour utilisateur passe pour l'instant par `Alert.alert` natif |
@@ -1873,6 +1923,26 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-19** — même commit — Verrouillage PRO : Météo de l'espace (indice Kp, champ magnétique,
+  vent solaire, évènements récents verrouillés par carte ; échelles NOAA et prévision d'aurores
+  restent gratuites), Éclipses et Conjonctions (écran entier, nouveau composant `LockedFeatureScreen`
+  réutilisé aussi par la carte de pollution lumineuse) ; `tools.ts`/`tools/pro.json` corrigés pour
+  Conjonctions (accès total plutôt que « Planètes » en gratuit, qui contredisait la demande) — §2
+  Météo spatiale, Conjonctions, Carte de pollution lumineuse, §4 `LockedFeatureCard`.
+- **2026-12-19** — même commit — Éclipses : les boutons « M'alerter » programment un rappel local au
+  moment du maximum (même principe que le rappel APOD) ; `InfoTooltip` gagne un lien optionnel vers
+  une entrée du glossaire (`glossaryTermId`), câblé sur le vent solaire ; `GlossaryScreen` s'ouvre
+  maintenant directement sur un terme via `?term=<id>` — §2 Éclipses, Glossaire, §4 `InfoTooltip`.
+- **2026-12-19** — même commit — Nettoyage de TODOs : simulateur de champ branché aux photos réelles
+  du catalogue quand disponibles, recherche insensible aux accents (`ToolsScreen`), zoom sur l'image
+  APOD, avertissement « date estimée » sur les fenêtres de lancement imprécises, réinitialisation de
+  mot de passe enfin fonctionnelle (`AuthContext.resetPassword`), bouton de debug des Réglages limité
+  à `__DEV__`, écran mort `SetNewPasswordScreen` supprimé (jamais routé, sans équivalent sur `main`),
+  condition PRO inversée corrigée sur « Mes satellites » — §2 Simulateur de champ, Authentification,
+  Suivi de satellites.
+- **2026-12-19** — même commit — Suivi de satellites : illustrations réelles (ISS, CSS/Tiangong) sur
+  les cartes station ; `satelliteIllustrations` typé `Record<number, ImageSourcePropType>` (un
+  littéral à clés fixes n'a pas de signature d'index) — §2 Suivi de satellites.
 - **2026-12-18** — même commit — Notifications push : enregistrement de l'appareil par channel
   (`POST`/`DELETE /push/devices`, `GET /push/channels`), `usePushNotifications`, écran Réglages
   `NotificationsScreen` (un interrupteur par channel), activation automatique de tous les channels

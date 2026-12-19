@@ -2,6 +2,11 @@
   "screen": {
     "title": "Conjonctions",
     "subtitle": "Entre deux astres",
+    "locked": {
+      "title": "Calculateur de conjonctions",
+      "description": "Trouvez les rapprochements entre deux astres, avec séparation angulaire, position et heure exacte du maximum.",
+      "cta": "Découvrir Astroshare PRO"
+    },
     "objects": {
       "title": "Objets à comparer",
       "labelA": "Premier objet",

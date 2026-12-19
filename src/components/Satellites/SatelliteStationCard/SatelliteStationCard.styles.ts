@@ -4,53 +4,37 @@ export const satelliteStationCardStyles = {
   card: {
     backgroundColor: app_colors.primary.main,
     borderRadius: radius.heroCard,
-    padding: 10,
     display: "flex" as const,
     flexDirection: "row" as const,
     gap: 10,
 
-    illustrationContainer: {
-      display: "flex" as const,
-      alignItems: "center" as const,
-      justifyContent: "center" as const,
-      width: "25%" as const,
+    image: {
+      width: "30%" as const,
+      height: "100%" as const,
+      borderTopLeftRadius: radius.heroCard,
+      borderBottomLeftRadius: radius.heroCard,
+      resizeMode: "cover" as const,
     },
 
     infos: {
+      flex: 1,
       display: "flex" as const,
       flexDirection: "column" as const,
-      flex: 1,
-      gap: 10,
+      justifyContent: "center" as const,
+      gap: 5,
+      paddingVertical: 10,
+      paddingHorizontal: 5,
 
-      label: {
-        fontFamily: "DMMonoMedium",
-        fontSize: 12,
-        color: withOpacity(app_colors.white, 0.8)
-      },
+      header: {
+        display: "flex" as const,
+        flexDirection: "row" as const,
+        gap: 10,
+        alignItems: "center" as const,
 
-      title: {
-        fontFamily: "ZTNatureBold",
-        fontSize: 20,
-        color: app_colors.white
-      },
-
-      subtitle: {
-        fontFamily: "DMMonoMedium",
-        fontSize: 10,
-        color: withOpacity(app_colors.white, 0.8)
-      },
-
-      nextPassBadge: {
-        backgroundColor: withOpacity(app_colors.white, 0.1),
-        borderRadius: radius.heroCard,
-        paddingVertical: 2,
-        paddingHorizontal: 6,
-        alignSelf: "flex-start" as const,
-
-        text: {
-          fontFamily: "DMMonoMedium",
-          fontSize: 10,
-          color: app_colors.yellow.main
+        title: {
+          fontSize: 18,
+          fontFamily: "ZTNatureBold",
+          color: app_colors.white,
         }
       }
     }

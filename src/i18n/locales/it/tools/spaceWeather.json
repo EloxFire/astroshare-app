@@ -69,6 +69,11 @@
   },
   "magneticField": {
     "title": "Campo magnetico - Bz",
+    "locked": {
+      "title": "Monitora il campo magnetico",
+      "description": "Segui in diretta l'orientamento Bz del campo magnetico interplanetario, uno dei migliori indicatori di rischio aurore.",
+      "cta": "Scopri Astroshare PRO"
+    },
     "tooltip": {
       "title": "Campo magnetico interplanetario (Bz)",
       "description": "Bz misura l'orientamento nord-sud del campo magnetico trasportato dal vento solare. Orientato verso sud (valori negativi), si connette al campo magnetico terrestre e favorisce le aurore. Orientato verso nord (valori positivi), protegge la magnetosfera e limita l'attività geomagnetica. Bt è l'intensità totale del campo, indipendentemente dalla direzione."
@@ -89,6 +94,11 @@
   },
   "solarWind": {
     "title": "Vento solare",
+    "locked": {
+      "title": "Analizza il vento solare",
+      "description": "Velocità, densità e temperatura del vento solare in diretta, per comprendere meglio le condizioni geomagnetiche future.",
+      "cta": "Scopri Astroshare PRO"
+    },
     "tooltip": {
       "title": "Vento solare",
       "description": "Flusso continuo di particelle cariche espulse dal Sole. La sua velocità e densità influenzano l'attività geomagnetica terrestre: più è veloce e denso, più può perturbare la magnetosfera e favorire la comparsa di aurore."
@@ -160,6 +170,11 @@
   },
   "events": {
     "title": "Eventi recenti",
+    "locked": {
+      "title": "Non perdere nessun avviso",
+      "description": "Segui le eruzioni solari significative e gli avvisi NOAA recenti non appena si verificano.",
+      "cta": "Scopri Astroshare PRO"
+    },
     "all": "Vedi tutto",
     "noEvents": "Nessun evento recente",
     "timestamp": {
@@ -185,6 +200,11 @@
   },
   "kpIndex": {
     "title": "Indice Kp",
+    "locked": {
+      "title": "Segui l'attività geomagnetica",
+      "description": "Accedi al grafico completo dell'indice Kp (osservato, previsione) per anticipare le tempeste geomagnetiche.",
+      "cta": "Scopri Astroshare PRO"
+    },
     "trend": {
       "rising": "In aumento",
       "falling": "In diminuzione",

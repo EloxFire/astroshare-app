@@ -4,12 +4,15 @@ import { useTranslation } from "react-i18next";
 import { router } from "expo-router";
 import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 import dayjs from "dayjs";
-import { Info, LocateFixed, MapPin, Search } from "lucide-react-native";
+import { Blend, Info, LocateFixed, MapPin, Search } from "lucide-react-native";
 import { globalStyles } from "../../../helpers/globalStyles";
 import { app_colors } from "../../../helpers/variables";
 import { formatLocaleNumber } from "../../../helpers/format";
 import { useLocation } from "../../../context/LocationContext";
+import { useAuth } from "../../../context/AuthContext";
+import { isProUser } from "../../../helpers/auth/subscription";
 import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHeader";
+import LockedFeatureScreen from "../../../components/layout/LockedFeatureScreen/LockedFeatureScreen";
 import SectionHeader from "../../../components/layout/SectionHeader/SectionHeader";
 import InfoCard from "../../../components/cards/InfoCard/InfoCard";
 import Button from "../../../components/buttons/Button/Button";
@@ -42,6 +45,8 @@ const DEFAULT_MAX_SEPARATION_DEG = "5";
 const ConjunctionsScreen = () => {
   const { t, i18n } = useTranslation("tools/conjunctions");
   const { location, fetchLocation, searchLoading } = useLocation();
+  const { authUser } = useAuth();
+  const userIsPro = isProUser(authUser);
 
   const [objectA, setObjectA] = useState<CatalogObjectDetail | null>(null);
   const [objectB, setObjectB] = useState<CatalogObjectDetail | null>(null);
@@ -180,6 +185,18 @@ const ConjunctionsScreen = () => {
     });
     router.push(`/tools/conjunctions-calculator/${conjunction.midDate.getTime()}?${params.toString()}`);
   };
+
+  if (!userIsPro) {
+    return (
+      <LockedFeatureScreen
+        screenTitle={t("screen.title")}
+        icon={Blend}
+        title={t("screen.locked.title")}
+        description={t("screen.locked.description")}
+        ctaLabel={t("screen.locked.cta")}
+      />
+    );
+  }
 
   return (
     <View style={globalStyles.screen}>

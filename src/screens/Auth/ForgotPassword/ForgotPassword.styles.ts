@@ -45,6 +45,14 @@ export const forgotPasswordScreenStyles = {
 
     },
 
+    errorText: {
+      color: app_colors.red.main,
+      fontSize: 12,
+      fontFamily: "DMMonoMedium",
+      textAlign: "center" as const,
+      marginTop: 4,
+    },
+
     bottomContainer: {
       display: "flex" as const,
       flexDirection: "row" as const,

@@ -3,6 +3,8 @@
 // Quand une valeur de la spec est une fourchette (ex: "11–13 px"), on prend le milieu
 // et on garde la fourchette d'origine en commentaire pour ne rien perdre au passage.
 
+import { ImageSourcePropType } from "react-native";
+
 // Applique une opacité (0–1) à une couleur hex pleine (#RRGGBB) en ajoutant le suffixe alpha hex.
 // RN ne supporte pas rgba() en tant que fonction : seule une string hex/rgba littérale fonctionne.
 export const withOpacity = (hexColor: string, opacity: number): string => {
@@ -288,3 +290,13 @@ export const gaps = {
     after: 10,
   },
 };
+
+
+// Index par norad_id (number) : un littéral à clés fixes n'a pas de signature d'index, TS refuse
+// sinon toute lecture avec une clé non littérale (ex: station.catalog.norad_id).
+export const satelliteIllustrations: Record<number, ImageSourcePropType> = {
+  25544: require("../../assets/images/illustrations/iss.jpg"),
+  48274: require("../../assets/images/illustrations/css.jpg"),
+  // 54017: require("../../assets/images/illustrations/hubble.jpg"),
+  // 20580: require("../../assets/images/illustrations/jwst.jpg"),
+}

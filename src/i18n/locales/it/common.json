@@ -92,6 +92,9 @@
       }
     }
   },
+  "infoTooltip": {
+    "glossaryLink": "Vedi nel glossario"
+  },
   "altitudeChart": {
     "rise": "Levata",
     "set": "Tramonto",

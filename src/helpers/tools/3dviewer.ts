@@ -59,8 +59,11 @@ export const threeDModelsList: ThreeDModel[] = [
     category: "solarsystem"
   },
   {
-    id: "voyager-1",
-    category: "space-probes"
+    id: "voyager",
+    category: "space-probes",
+    modelUrl: "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/v/Voyager.glb",
+    version: 1,
+    source: { name: "NASA", url: "https://science.nasa.gov" },
   },
   {
     id: "ariane-6",

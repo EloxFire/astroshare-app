@@ -32,7 +32,7 @@ const SolarWindCard = ({ solarWind }: SolarWindCardProps) => {
           <Text style={globalStyles.categoryTitle}>{t("solarWind.title")}</Text>
         </View>
 
-        <InfoTooltip title={t("solarWind.tooltip.title")} description={t("solarWind.tooltip.description")} />
+        <InfoTooltip title={t("solarWind.tooltip.title")} description={t("solarWind.tooltip.description")} glossaryTermId="ventSolaire" />
       </View>
 
       <View style={solarWindCardStyles.container}>

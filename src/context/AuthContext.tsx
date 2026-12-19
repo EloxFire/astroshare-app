@@ -3,6 +3,7 @@ import { User } from "../types/auth/User";
 import { auth } from "../../firebaseConfig";
 import { onAuthStateChanged, signInAnonymously, signInWithEmailAndPassword } from "@firebase/auth";
 import { loginRevenueCat, logoutRevenueCat } from "../helpers/revenuecat";
+import i18next from "../i18n";
 
 const AuthContext = createContext<any | null>(null);
 
@@ -210,6 +211,31 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
     await refreshAuthUser();
   }
 
+  // Lien de réinitialisation envoyé par email (route admin-only côté API, pas d'appel Firebase
+  // client direct) — AVANT toute session Firebase, l'utilisateur n'a pas encore de token à
+  // présenter, d'où le header clé admin plutôt qu'un Bearer.
+  const resetPassword = async (email: string) => {
+    try {
+      setAuthLoading(true);
+
+      const response = await fetch(`${process.env.EXPO_PUBLIC_ASTROSHARE_API_URL}/auth/forgot-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": process.env.EXPO_PUBLIC_ADMIN_KEY ?? "",
+        },
+        body: JSON.stringify({ email, locale: i18next.language }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw Object.assign(new Error(data.error ?? "Reset password failed"), { status: response.status });
+      }
+    } finally {
+      setAuthLoading(false);
+    }
+  }
+
   const logoutUser = async () => {
     try {
       setAuthLoading(true);
@@ -234,6 +260,7 @@ export function AuthContextProvider({ children }: AuthProviderProps) {
     logoutUser,
     refreshAuthUser,
     updateUserProfile,
+    resetPassword,
   }
   return (
     <AuthContext.Provider value={value}>

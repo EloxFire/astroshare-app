@@ -34,7 +34,7 @@ type IconButtonCardProps = IconButtonCardBadgeProps & {
   // Carte choisie dans une liste à choix unique (ex: le lieu d'une session) : fond violet clair
   // bordé de violet, comme une CheckboxCard cochée.
   selected?: boolean;
-  withLinkIcon?: boolean; // TODO : icône chevron à droite, pour indiquer que la carte mène vers une autre page
+  withLinkIcon?: boolean; // Icône chevron à droite, pour indiquer que la carte mène vers une autre page
   small?: boolean; // Smaller paddings
   // Carte visuellement estompée et non cliquable, même si `onPress` est fourni (ex : choix
   // indisponible tant qu'une condition préalable n'est pas remplie).

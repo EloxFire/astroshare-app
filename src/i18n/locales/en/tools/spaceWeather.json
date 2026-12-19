@@ -69,6 +69,11 @@
   },
   "magneticField": {
     "title": "Magnetic field - Bz",
+    "locked": {
+      "title": "Monitor the magnetic field",
+      "description": "Follow the interplanetary magnetic field's Bz orientation live, one of the best indicators of aurora risk.",
+      "cta": "Discover Astroshare PRO"
+    },
     "tooltip": {
       "title": "Interplanetary magnetic field (Bz)",
       "description": "Bz measures the north-south orientation of the magnetic field carried by the solar wind. Pointing south (negative values), it connects to Earth's magnetic field and favors auroras. Pointing north (positive values), it shields the magnetosphere and limits geomagnetic activity. Bt is the field's total strength, regardless of direction."
@@ -89,6 +94,11 @@
   },
   "solarWind": {
     "title": "Solar wind",
+    "locked": {
+      "title": "Analyze the solar wind",
+      "description": "Live solar wind speed, density and temperature, to better understand upcoming geomagnetic conditions.",
+      "cta": "Discover Astroshare PRO"
+    },
     "tooltip": {
       "title": "Solar wind",
       "description": "A continuous stream of charged particles ejected by the Sun. Its speed and density drive Earth's geomagnetic activity: the faster and denser it is, the more it can disturb the magnetosphere and trigger auroras."
@@ -160,6 +170,11 @@
   },
   "events": {
     "title": "Recent events",
+    "locked": {
+      "title": "Never miss an alert",
+      "description": "Follow significant solar flares and recent NOAA alerts as soon as they happen.",
+      "cta": "Discover Astroshare PRO"
+    },
     "all": "See all",
     "noEvents": "No recent events",
     "timestamp": {
@@ -185,6 +200,11 @@
   },
   "kpIndex": {
     "title": "Kp index",
+    "locked": {
+      "title": "Track geomagnetic activity",
+      "description": "Get the full Kp index chart (observed, forecast) to anticipate geomagnetic storms.",
+      "cta": "Discover Astroshare PRO"
+    },
     "trend": {
       "rising": "Rising",
       "falling": "Falling",

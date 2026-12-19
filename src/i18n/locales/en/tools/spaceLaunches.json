@@ -43,7 +43,15 @@
     "noSearchResults": "No launch matches your search"
   },
   "calendar": {
-    "weekdays": ["M", "T", "W", "T", "F", "S", "S"],
+    "weekdays": [
+      "M",
+      "T",
+      "W",
+      "T",
+      "F",
+      "S",
+      "S"
+    ],
     "selectedDay": {
       "count_one": "{{count}} launch",
       "count_other": "{{count}} launches"
@@ -58,7 +66,8 @@
       "durationShort": "{{minutes}} min",
       "durationLong": "{{hours}}h{{minutes}}",
       "note": "Liftoff is targeted at window opening. If delayed, it can still launch up to {{closeTime}} — beyond that, it will be postponed.",
-      "noWindowNote": "Precise liftoff time, no extended launch window."
+      "noWindowNote": "Precise liftoff time, no extended launch window.",
+      "approximateWarning": "Estimated date and window, not confirmed to the second."
     },
     "precision": {
       "Minute": "Accurate to the minute",

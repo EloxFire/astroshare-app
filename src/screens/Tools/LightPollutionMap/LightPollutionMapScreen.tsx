@@ -5,9 +5,8 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MapView, { PROVIDER_GOOGLE, UrlTile, type MapPressEvent } from "react-native-maps";
 import { ChevronLeft, LocateFixed, Search, X } from "lucide-react-native";
-import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHeader";
 import { InputWithIcon } from "../../../components/inputs/InputWithIcon/InputWithIcon";
-import LockedFeatureCard from "../../../components/cards/LockedFeatureCard/LockedFeatureCard";
+import LockedFeatureScreen from "../../../components/layout/LockedFeatureScreen/LockedFeatureScreen";
 import Badge from "../../../components/Badges/Badge/Badge";
 import BortleScaleBar from "./components/BortleScaleBar/BortleScaleBar";
 import OpacitySlider from "./components/OpacitySlider/OpacitySlider";
@@ -126,17 +125,12 @@ const LightPollutionMapScreen = () => {
 
   if (!userIsPro) {
     return (
-      <View style={globalStyles.screen}>
-        <ScreenHeader title={t("locked.title")} main={false} />
-        <View style={globalStyles.content}>
-          <LockedFeatureCard
-            title={t("locked.title")}
-            description={t("locked.description")}
-            ctaLabel={t("locked.cta")}
-            onPressCta={() => router.push("/tools/pro", { withAnchor: true })}
-          />
-        </View>
-      </View>
+      <LockedFeatureScreen
+        screenTitle={t("locked.title")}
+        title={t("locked.title")}
+        description={t("locked.description")}
+        ctaLabel={t("locked.cta")}
+      />
     );
   }
 

@@ -93,6 +93,9 @@
       }
     }
   },
+  "infoTooltip": {
+    "glossaryLink": "Voir dans le glossaire"
+  },
   "usefulNightCard": {
     "title": {
       "upcoming": "Nuit utile ce soir",

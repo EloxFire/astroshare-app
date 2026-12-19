@@ -69,6 +69,11 @@
   },
   "magneticField": {
     "title": "Champ magnétique - Bz",
+    "locked": {
+      "title": "Surveillez le champ magnétique",
+      "description": "Suivez en direct l'orientation Bz du champ magnétique interplanétaire, l'un des meilleurs indicateurs de risque d'aurores.",
+      "cta": "Découvrir Astroshare PRO"
+    },
     "tooltip": {
       "title": "Champ magnétique interplanétaire (Bz)",
       "description": "Bz mesure l'orientation nord-sud du champ magnétique porté par le vent solaire. Orienté vers le sud (valeurs négatives), il se connecte au champ magnétique terrestre et favorise les aurores. Orienté vers le nord (valeurs positives), il protège la magnétosphère et limite l'activité géomagnétique. Bt est l'intensité totale du champ, sans tenir compte de sa direction."
@@ -89,6 +94,11 @@
   },
   "solarWind": {
     "title": "Vent solaire",
+    "locked": {
+      "title": "Analysez le vent solaire",
+      "description": "Vitesse, densité et température du vent solaire en direct, pour mieux comprendre les conditions géomagnétiques à venir.",
+      "cta": "Découvrir Astroshare PRO"
+    },
     "tooltip": {
       "title": "Vent solaire",
       "description": "Flux continu de particules chargées éjectées par le Soleil. Sa vitesse et sa densité influencent l'activité géomagnétique terrestre : plus il est rapide et dense, plus il peut perturber la magnétosphère et favoriser l'apparition d'aurores."
@@ -160,6 +170,11 @@
   },
   "events": {
     "title": "Évènements récents",
+    "locked": {
+      "title": "Ne manquez aucune alerte",
+      "description": "Suivez les éruptions solaires significatives et les alertes NOAA récentes dès qu'elles surviennent.",
+      "cta": "Découvrir Astroshare PRO"
+    },
     "all": "Tout voir",
     "noEvents": "Aucun évènement récent",
     "timestamp": {
@@ -185,6 +200,11 @@
   },
   "kpIndex": {
     "title": "Indice Kp",
+    "locked": {
+      "title": "Suivez l'activité géomagnétique",
+      "description": "Accédez au graphique complet de l'indice Kp (observé, prévision) pour anticiper les tempêtes géomagnétiques.",
+      "cta": "Découvrir Astroshare PRO"
+    },
     "trend": {
       "rising": "En hausse",
       "falling": "En baisse",

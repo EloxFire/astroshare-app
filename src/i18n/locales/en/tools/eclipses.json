@@ -20,7 +20,12 @@
       "countdown_one": "T-{{count}}",
       "countdown_other": "T-{{count}}"
     },
-    "empty": "No eclipse found for this period."
+    "empty": "No eclipse found for this period.",
+    "locked": {
+      "title": "Eclipse calculator",
+      "description": "Local circumstances, visibility and path-of-totality map for every solar and lunar eclipse.",
+      "cta": "Discover Astroshare PRO"
+    }
   },
   "list": {
     "notVisible": "Not visible",
@@ -47,7 +52,19 @@
     "belowHorizon": "below horizon",
     "unnamedLocation": "Unnamed location",
     "notifyMe": "Remind me on the day",
+    "notifyMeScheduled": "Reminder set",
     "notifyMoonrise": "Remind me at moonrise",
+    "notifyMoonriseScheduled": "Reminder set",
+    "notification": {
+      "lunar": {
+        "title": "Lunar eclipse underway",
+        "body": "It's happening! Magnitude {{percent}}% — go take a look outside."
+      },
+      "solar": {
+        "title": "Solar eclipse underway",
+        "body": "It's happening! {{percent}}% of the Sun obscured — remember your ISO 12312-2 certified glasses."
+      }
+    },
     "eyeSafety": "Never look at the Sun without a certified ISO 12312-2 solar filter, even during a partial eclipse.",
     "distanceCompass": "{{distance}} km {{compass}}",
     "header": {

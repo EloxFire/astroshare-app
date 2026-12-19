@@ -124,9 +124,9 @@ export const toolsList: AstroshareTool[] = [
   // Conjonctions planétaires / Conjonctions planètes-lune / Conjonctions entre deux astres donnés
   {
     id: "conjunctions-calculator",
-    icon: Blend, 
+    icon: Blend,
     category: "observe",
-    access: "freemium",
+    access: "premium",
     route: "/tools/conjunctions-calculator",
   },
   // Transits de satellites (ISS, Tiangong) devant le Soleil ou la Lune
