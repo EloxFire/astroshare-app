@@ -13,7 +13,8 @@
       "description": "Oltre 71.000 satelliti, stadi di razzi e detriti, da aggiungere con il loro ID NORAD.",
       "cta": "Scopri Astroshare PRO"
     },
-    "addByNoradId": "Aggiungi per ID NORAD"
+    "addByNoradId": "Aggiungi per ID NORAD",
+    "noPass": "Nessun passaggio visibile previsto"
   },
   "featured": {
     "iss": "ISS",

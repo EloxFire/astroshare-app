@@ -41,6 +41,10 @@ const SatelliteStationCard = ({ title, subtitle, altitudeLabel, liveLabel, nextP
           <Satellite size={24} color={app_colors.white} />
           <Text style={satelliteStationCardStyles.card.infos.header.title}>{title}</Text>
         </View>
+        <View style={satelliteStationCardStyles.card.infos.content}>
+          <Text style={satelliteStationCardStyles.card.infos.content.nextPass.title}>Prochain passage visible</Text>
+          <Text style={satelliteStationCardStyles.card.infos.content.nextPass.value}>{nextPassLabel}</Text>
+        </View>
       </View>
 
       {/* <View style={satelliteStationCardStyles.card.infos}>

@@ -21,7 +21,7 @@ export const featuredSatelliteCardStyles = {
 
   noradId: {
     fontFamily: "DMMonoRegular",
-    fontSize: 8.5,
+    fontSize: 10,
     color: app_colors.primary.medium,
   },
 
@@ -41,5 +41,11 @@ export const featuredSatelliteCardStyles = {
       fontSize: 9.5,
       color: app_colors.primary.medium,
     },
+  },
+
+  nextPass: {
+    fontFamily: "DMMonoMedium",
+    fontSize: 10,
+    color: app_colors.primary.main,
   },
 };

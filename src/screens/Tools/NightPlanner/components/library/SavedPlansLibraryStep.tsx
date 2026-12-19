@@ -42,7 +42,14 @@ const SavedPlansLibraryStep = () => {
             ))}
           </View>
         )}
+      
+        <Button
+          icon={Plus}
+          label={t("newPlan")}
+          onPress={goToForm}
+        />
       </View>
+
 
       <ConfirmModal
         visible={planIdPendingDelete !== null}

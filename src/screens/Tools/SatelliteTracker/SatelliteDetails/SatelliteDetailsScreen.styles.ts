@@ -39,6 +39,7 @@ export const satelliteDetailsScreenStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 8,
+    marginBottom: 20,
   },
 
   statsGrid: {

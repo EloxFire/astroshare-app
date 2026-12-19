@@ -13,7 +13,8 @@
       "description": "Plus de 71 000 satellites, étages de fusée et débris, à ajouter avec leur ID NORAD.",
       "cta": "Découvrir Astroshare PRO"
     },
-    "addByNoradId": "Ajouter par ID NORAD"
+    "addByNoradId": "Ajouter par ID NORAD",
+    "noPass": "Aucun passage visible prévu sous 10 jours"
   },
   "featured": {
     "iss": "ISS",

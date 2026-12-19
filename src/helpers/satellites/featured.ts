@@ -6,6 +6,10 @@
 export type FeaturedSatelliteQuery = {
   key: string; // clé stable (traductions, React key), indépendante du nom réellement retourné par l'API
   query: string;
+  // Nom usuel à afficher à la place de `object_name` (ex: "Hubble" plutôt que "HST"), identique dans
+  // les 3 langues (nom propre) — pas la peine de passer par l'i18n pour ça. Facultatif : son absence
+  // retombe sur `object_name` tel que renvoyé par le catalogue (voir SatellitesScreen).
+  displayName?: string;
 };
 
 export const FEATURED_STATIONS: FeaturedSatelliteQuery[] = [
@@ -14,8 +18,8 @@ export const FEATURED_STATIONS: FeaturedSatelliteQuery[] = [
 ];
 
 export const FEATURED_SATELLITES: FeaturedSatelliteQuery[] = [
-  { key: "hubble", query: "HST" },
-  { key: "starlink-1007", query: "STARLINK-1007" },
-  { key: "noaa-19", query: "NOAA 19" },
-  { key: "envisat", query: "ENVISAT" },
+  { key: "hubble", query: "HST", displayName: "Hubble" },
+  { key: "bluewalker-3", query: "BLUEWALKER-3", displayName: "BlueWalker 3" },
+  { key: "chandra", query: "CXO", displayName: "Chandra" },
+  { key: "landsat-9", query: "LANDSAT 9", displayName: "Landsat 9" },
 ];

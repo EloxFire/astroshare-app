@@ -36,6 +36,32 @@ export const satelliteStationCardStyles = {
           fontFamily: "ZTNatureBold",
           color: app_colors.white,
         }
+      },
+
+      content: {
+        display: "flex" as const,
+        flexDirection: "column" as const,
+        alignItems: "flex-start" as const,
+        marginTop: 10,
+        gap: 5,
+
+        nextPass: {
+          title: {
+            fontSize: 10,
+            fontFamily: "DMMonoMedium",
+            color: withOpacity(app_colors.white, 0.7),
+          },
+
+          value: {
+            backgroundColor: withOpacity(app_colors.white, 0.2),
+            paddingVertical: 5,
+            paddingHorizontal: 8,
+            borderRadius: radius.heroCard,
+            fontSize: 12,
+            fontFamily: "ZTNatureRegular",
+            color: app_colors.white,
+          }
+        }
       }
     }
   }

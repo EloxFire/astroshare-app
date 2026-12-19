@@ -13,7 +13,8 @@
       "description": "Over 71,000 satellites, rocket stages and debris, added with their NORAD ID.",
       "cta": "Discover Astroshare PRO"
     },
-    "addByNoradId": "Add by NORAD ID"
+    "addByNoradId": "Add by NORAD ID",
+    "noPass": "No visible pass expected"
   },
   "featured": {
     "iss": "ISS",

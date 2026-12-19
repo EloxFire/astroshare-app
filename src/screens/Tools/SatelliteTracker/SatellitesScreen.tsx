@@ -37,6 +37,12 @@ type StationEntry = {
   nextPassLabel: string | null;
 };
 
+type FeaturedEntry = {
+  catalog: NoradSatellite;
+  displayName?: string;
+  nextPassLabel: string | null;
+};
+
 const SatellitesScreen = () => {
   const { t } = useTranslation("tools/satelliteTracker");
   const { authUser } = useAuth();
@@ -47,7 +53,7 @@ const SatellitesScreen = () => {
   const userIsPro = isProUser(authUser);
 
   const [stations, setStations] = useState<StationEntry[] | null>(null);
-  const [featured, setFeatured] = useState<NoradSatellite[] | null>(null);
+  const [featured, setFeatured] = useState<FeaturedEntry[] | null>(null);
   const [trackedCatalog, setTrackedCatalog] = useState<NoradSatellite[] | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
@@ -76,7 +82,7 @@ const SatellitesScreen = () => {
             catalog,
             altitudeLabel: subPoint ? formatDistanceKm(subPoint.altitude) : null,
             nextPassLabel: nextPass
-              ? `${formatPassDayLabel(new Date(nextPass.startUTC * 1000), formatDate, t)} · ${Math.round(nextPass.maxEl)}°`
+              ? `${formatPassDayLabel(new Date(nextPass.startUTC * 1000), formatDate, t)}   |   ${Math.round(nextPass.maxEl)}°`
               : null,
           };
         })
@@ -86,14 +92,35 @@ const SatellitesScreen = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- formatDate/formatDistanceKm/t changent de closure à chaque render (voir AltitudeChart) ; ne dépend en pratique que de location.
   }, [location?.latitude, location?.longitude]);
 
-  // "À suivre aussi" : juste la fiche catalogue (pas de position live), un seul appel groupé n'est
-  // pas possible ici puisqu'on part de noms (pas d'IDs connus à l'avance) — voir featured.ts.
+  // "À suivre aussi" : fiche catalogue + prochain passage visible (même calcul que les stations
+  // ci-dessus), un seul appel groupé n'est pas possible ici puisqu'on part de noms (pas d'IDs
+  // connus à l'avance) — voir featured.ts.
   useEffect(() => {
+    if (!location) return;
+
     (async () => {
-      const results = await Promise.all(FEATURED_SATELLITES.map(({ query }) => getNoradSatellite(query)));
-      setFeatured(results.filter((result): result is NoradSatellite => result !== null));
+      const entries = await Promise.all(
+        FEATURED_SATELLITES.map(async ({ query, displayName }): Promise<FeaturedEntry | null> => {
+          const [catalog, passes] = await Promise.all([
+            getNoradSatellite(query),
+            getSatellitePasses({ identifier: { name: query }, latitude: location.latitude, longitude: location.longitude, altitude: location.elevation ?? 0 }),
+          ]);
+          if (!catalog) return null;
+
+          const nextPass = passes?.passes?.[0];
+          return {
+            catalog,
+            displayName,
+            nextPassLabel: nextPass
+              ? `${formatPassDayLabel(new Date(nextPass.startUTC * 1000), formatDate, t)} | ${Math.round(nextPass.maxEl)}°`
+              : null,
+          };
+        })
+      );
+      setFeatured(entries.filter((entry): entry is FeaturedEntry => entry !== null));
     })();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- formatDate/t changent de closure à chaque render (voir AltitudeChart) ; ne dépend en pratique que de location.
+  }, [location?.latitude, location?.longitude]);
 
   // "Mes satellites" : un seul appel groupé, puisque ces IDs NORAD sont connus (saisis par
   // l'utilisateur) — voir AddSatelliteModal.
@@ -143,10 +170,10 @@ const SatellitesScreen = () => {
             <View style={{display: "flex", flexDirection: "column", gap: 10, marginTop: 20}}>
               <SectionHeader title={t("screen.others")} />
               <View style={satellitesScreenStyles.featuredGrid}>
-                {featured.map((satellite) => (
+                {featured.map(({ catalog: satellite, displayName, nextPassLabel }) => (
                   <FeaturedSatelliteCard
                     key={satellite.norad_id}
-                    title={satellite.object_name}
+                    title={displayName ?? satellite.object_name}
                     subtitle={t(`objectType.${resolveObjectTypeKey(satellite.object_type.label)}`)}
                     noradId={satellite.norad_id}
                     statusLabel={t(`opsStatus.${resolveOpsStatusKey(satellite.ops_status.label)}`)}
@@ -155,6 +182,7 @@ const SatellitesScreen = () => {
                         ? { background: app_colors.green.light, foreground: app_colors.green.main }
                         : { background: app_colors.red.light, foreground: app_colors.red.main }
                     }
+                    nextPassLabel={nextPassLabel ?? t("screen.noPass")}
                     onPress={() => router.push(`/tools/satellite-tracker/${satellite.norad_id}`)}
                   />
                 ))}
