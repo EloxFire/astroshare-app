@@ -154,6 +154,19 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   `/v3/push/devices`). Un helper qui rajoute `/v3/...` double le préfixe (`.../v3//v3/push/devices`)
   et échoue en 404 — repéré sur `src/helpers/api/push/pushDevices.ts` à l'implémentation des
   notifications push (voir §2 ci-dessous).
+- **`<Svg width="100%" height="100%">` ne suit pas la hauteur d'un parent dérivée de son contenu**
+  (pas une valeur fixe/`flex` simple) : react-native-svg ne la recalcule pas contre la taille Yoga
+  finale dans ce cas. Repéré sur `HeroImageOverlay` : un hero dont la hauteur grandit avec des
+  badges passés sur deux lignes gardait un dégradé figé sur l'ancienne hauteur, plus courte (le bas
+  de l'image restait visible au lieu de se fondre dans `overlayColor`). Fix : mesurer le conteneur
+  (`onLayout`) et passer la largeur/hauteur en pixels, explicitement, au `<Svg>` et à son `<Rect>`
+  plutôt que des `%` (voir §2 Ressources).
+- **Vue en `position: "absolute"` À L'INTÉRIEUR d'une `SafeAreaView`, elle-même positionnée :** le
+  `position: absolute` de l'enfant ignore le padding d'insets posé par la `SafeAreaView` — double
+  absolu, un seul des deux gagne. Pour un bouton flottant qui doit respecter la zone sûre, soit il
+  reste en flux normal dans la `SafeAreaView` (pas de `position` propre, juste une `margin`), soit la
+  `SafeAreaView` elle-même n'est pas absolue. Repéré sur le bouton retour de `ResourceDetailScreen`
+  avant son passage dans `HeroImageOverlay.topContent`.
 
 ### Authentification (`src/context/AuthContext.tsx`)
 
@@ -963,6 +976,61 @@ pré-enregistrée dans `tools.ts` (`id: "astro-glossary"`).
 - **Ouverture directe sur un terme précis** via `?term=<id>` dans la route (`useLocalSearchParams`,
   lu dans un `useEffect` qui réutilise `jumpToEntry`, déjà utilisé en interne pour un terme lié) —
   sert de cible à `InfoTooltip` (voir §4) quand une carte a un lien « Voir dans le glossaire ».
+
+### Ressources (`src/screens/Resources/`, `src/helpers/resources/`, `src/helpers/api/resources/`, `app/resources/`)
+
+Articles d'astronomie rédigés dans l'outil interne Cosmos, servis par l'API DeepAstronomy
+(`/resources*`), lisibles hors ligne une fois téléchargés. Route `/resources` (entrée `tools.ts`
+`id: "resources"`), écran de catégorie `/resources/category/[categoryId]`, détail
+`/resources/[id]`.
+
+- **Récupération via React Query** (`@tanstack/react-query`, première utilisation dans ce projet —
+  `src/helpers/api/queryClient.ts`, `QueryClientProvider` monté dans `app/_layout.tsx`) :
+  `useResourceCategories`, `useResources(categoryId?)`, `useResource(id)`
+  (`src/hooks/useResources.ts`). Pas de champ « à la une » ni « ressource recommandée » côté API : la
+  une de `ResourcesScreen` est la ressource avec le `updatedAt` le plus récent parmi TOUTES les
+  ressources (`useResources()` sans `categoryId`), triées côté client ; elle réapparaît
+  volontairement en tête de « Récemment ajoutées » (correspond à la maquette).
+- **Icônes de catégorie** (`src/screens/Resources/helpers/categoryVisuals.ts`,
+  `getCategoryIcon(categoryIndex)`) : pas de champ icône côté API, donc rotation sur un tableau fixe
+  d'icônes `lucide-react-native` **par position** plutôt qu'un mapping par slug codé en dur — une
+  nouvelle catégorie ajoutée dans Cosmos prend l'icône suivante au lieu de casser silencieusement un
+  mapping incomplet.
+- **Favoris/signets** : vus dans une maquette mais jamais dans la spec API ; décision explicite de
+  l'utilisateur de ne pas les implémenter (pas même en local) — ne pas les réintroduire sans demande.
+- **Rendu markdown** (`src/helpers/resources/markdown/`) : rendu maison jeton par jeton (pas de
+  `react-native-markdown-display`, abandonné, pensé pour React 16-17) au-dessus de `markdown-it@10`.
+  - `resourceContainers.ts` : encadrés `::: bref`/`::: essai` (colorés, avec libellé,
+    `boxContainerNames`), `::: image <largeur%> <alignement>` (`imageLayout.ts`,
+    `parseImageLayout`, pas de fond ni de libellé, voir `renderImageContainer` dans
+    `ResourceMarkdown.tsx`) et `::: espace` (écart vertical nu, voir `renderSpacer`) — tous portés
+    par la même règle de bloc générique `parseContainer`, un simple ajout à
+    `resourceContainerNames` suffit pour un nouveau nom.
+  - `markdownTree.ts` (`buildMarkdownTree`) convertit la liste de jetons à plat de markdown-it en
+    arbre (`MarkdownNode`), hormis les enfants d'un jeton `image` qu'il laisse à plat (texte alt
+    recalculé à la main dans `ResourceMarkdown.tsx`, `flattenTokenText`, puisque markdown-it ne le
+    fait que dans son rendu par défaut, jamais utilisé ici).
+  - **Tableau sans ligne d'en-tête** : Cosmos autorise une ligne d'en-tête entièrement vide (markdown
+    l'impose syntaxiquement). `isEmptyTableHead.ts` détecte ce cas (toutes les cellules d'en-tête
+    vides) ; `renderTable` ne rend alors pas le `thead`, le tableau démarre à la première rangée.
+  - **Images** : seule source autorisée dans le contenu, `asset:<id>` (24 hex), résolue via
+    `getResourceAssetSource` (`offlineStorage.ts`) — toute autre source est une erreur de contenu,
+    jamais affichée (juste un `console.warn` en dev).
+- **Hors ligne** (`src/helpers/resources/offlineStorage.ts`, `expo-file-system` `File`/`Directory`/
+  `Paths`) : `Paths.document/resources/<id>/resource.json` + un fichier par asset
+  (`<assetId>.jpg|png`). Téléchargement dans l'ordre images-puis-manifeste (un manifeste présent
+  garantit que ses assets le sont aussi), sync par révision, assets orphelins supprimés au nettoyage.
+  `useResourceOffline(id)` (`src/hooks/useResourceOffline.ts`) combine ça avec React Query : sync
+  auto si la révision locale est périmée, suppression auto + `removedByTeam` si la ressource
+  téléchargée répond 404 côté API, `download()`/`remove()`/`downloadProgress`.
+  `useDownloadedResources()` rescanne `resources/` à chaque focus d'écran (`useFocusEffect`).
+- **`HeroImageOverlay`** (`src/components/layout/HeroImageOverlay/`, réutilisé par
+  `ResourceDetailScreen` et `FeaturedResourceCard`) : image (ou aplat `fallbackColor` sans URI) +
+  dégradé SVG de contraste + contenu en flux normal (pas absolu, pour que le conteneur grandisse avec
+  des badges qui passent sur deux lignes) + `topContent` optionnel dans sa propre `SafeAreaView
+  edges={["top"]}` (ex: bouton retour). Volontairement PAS `ScrollHeader` : pas de parallax/collapse
+  voulu ici, juste un hero statique dans le `ScrollView` de l'écran. Voir les deux pièges SVG/
+  `SafeAreaView` en §2 ci-dessus.
 
 ### Planétarium 3D (`src/screens/Explore/`, `src/helpers/planetarium/`)
 
@@ -1923,6 +1991,11 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-20** — `ca63a5af` — Ressources : nouvelle fonctionnalité complète (catégories, détail
+  d'une ressource, rendu markdown-it maison avec encadrés `bref`/`essai`/`image`/`espace` et tableaux
+  sans en-tête, téléchargement hors ligne, écran d'accueil à la une/catégories/récemment ajoutées,
+  hero partagé `HeroImageOverlay`) — §2 Ressources, Pièges (SVG qui ne suit pas une hauteur dérivée
+  du contenu, `position: absolute` doublé dans une `SafeAreaView`).
 - **2026-12-19** — même commit — Verrouillage PRO : Météo de l'espace (indice Kp, champ magnétique,
   vent solaire, évènements récents verrouillés par carte ; échelles NOAA et prévision d'aurores
   restent gratuites), Éclipses et Conjonctions (écran entier, nouveau composant `LockedFeatureScreen`
