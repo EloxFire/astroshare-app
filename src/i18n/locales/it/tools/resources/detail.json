@@ -6,5 +6,6 @@
     "remove": "Rimuovi la copia offline"
   },
   "removedByTeam": "Questa risorsa è stata rimossa dal team: la sua copia offline è stata eliminata.",
-  "unavailable": "Questa risorsa non è disponibile offline."
+  "unavailable": "Questa risorsa non è disponibile offline.",
+  "notTranslated": "Questa risorsa non è ancora disponibile in italiano."
 }

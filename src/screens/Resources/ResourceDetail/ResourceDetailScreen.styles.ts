@@ -94,4 +94,21 @@ export const resourceDetailScreenStyles = {
     fontSize: 12.5,
     color: app_colors.red.main,
   },
+
+  // Discret (spec Ressources § 3) : fond doux, pas d'alerte comme `removedBanner`.
+  languageBanner: {
+    flexDirection: "row" as const,
+    alignItems: "flex-start" as const,
+    gap: 8,
+    backgroundColor: app_colors.primary.light,
+    borderRadius: radius.mediumCard,
+    padding: spacing.banner.vertical,
+  },
+
+  languageBannerText: {
+    flex: 1,
+    fontFamily: "DMMonoRegular",
+    fontSize: 12.5,
+    color: app_colors.primary.medium,
+  },
 };

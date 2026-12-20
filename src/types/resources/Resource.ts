@@ -24,6 +24,11 @@ export type ResourceCategory = {
   visible: boolean;
   resourceCount: number;
   updatedAt: string; // ISO 8601
+  // Langue réellement servie (code canonique, ex: 'fr', 'en', 'pt-BR'), choisie par l'API d'après
+  // `?lang=` et son repli (langue demandée → sans région → français) — jamais calculée ici. Une
+  // API pas encore à jour ne l'envoie pas du tout : traité comme 'fr' au seul endroit où la
+  // réponse est lue, voir src/helpers/api/resources/resources.ts.
+  language: string;
 };
 
 export type ResourceSummary = {
@@ -36,12 +41,14 @@ export type ResourceSummary = {
   readingMinutes: number;
   coverAssetId: string | null;
   visible: boolean;
-  // +1 à chaque enregistrement dans Cosmos : indique si une copie locale (resource.json) est
-  // périmée — voir src/helpers/resources/offlineStorage.ts.
+  // +1 à chaque enregistrement dans Cosmos, dans n'importe quelle langue : indique si une copie
+  // locale (resource.json) est périmée — voir src/helpers/resources/offlineStorage.ts.
   revision: number;
   // Octets, contenu + images : affiché avant de lancer "Garder hors ligne".
   downloadSize: number;
   updatedAt: string; // ISO 8601
+  // Voir le commentaire de ResourceCategory.language ci-dessus.
+  language: string;
 };
 
 export type ResourceDetail = ResourceSummary & {

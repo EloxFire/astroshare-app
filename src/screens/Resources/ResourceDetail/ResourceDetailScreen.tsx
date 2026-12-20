@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from "rea
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useTranslation } from "react-i18next";
-import { BookOpen, ChevronLeft, Clock, Download, Trash2 } from "lucide-react-native";
+import { BookOpen, ChevronLeft, Clock, Download, Languages, Trash2 } from "lucide-react-native";
 import { ScreenHeader } from "../../../components/layout/ScreenHeader/ScreenHeader";
 import { HeroImageOverlay } from "../../../components/layout/HeroImageOverlay/HeroImageOverlay";
 import Badge from "../../../components/Badges/Badge/Badge";
@@ -13,6 +13,7 @@ import { app_colors, withOpacity } from "../../../helpers/variables";
 import { formatFileSizeValue } from "../../../helpers/resources/formatFileSize";
 import { getResourceAssetSource } from "../../../helpers/resources/offlineStorage";
 import { parseResourceMarkdown } from "../../../helpers/resources/markdown/parseResourceMarkdown";
+import { isResourceLanguageMismatch } from "../../../helpers/resources/resourceLanguage";
 import { useResourceCategories } from "../../../hooks/useResources";
 import { useResourceOffline } from "../../../hooks/useResourceOffline";
 import { useAppUnits } from "../../../hooks/useAppUnits";
@@ -44,11 +45,23 @@ const ResourceDetailScreen = () => {
     }, [])
   );
 
+  // Repli de l'API jusqu'au français en ligne, ou copie hors ligne téléchargée dans une langue
+  // depuis changée côté app : même bandeau dans les deux cas (spec Ressources § 3).
+  const showLanguageBanner = resource && isResourceLanguageMismatch(resource.language, i18n.language);
+
   const body = (
     <View style={styles.body}>
       {removedByTeam && (
         <View style={styles.removedBanner}>
           <Text style={styles.removedBannerText}>{t("removedByTeam")}</Text>
+        </View>
+      )}
+
+      {showLanguageBanner && (
+        <View style={styles.languageBanner}>
+          <Languages color={app_colors.primary.medium} size={16} />
+          <Text style={styles.languageBannerText}>{t("notTranslated")}</Text>
+          {/* TODO: bouton « Aider à la traduire » vers community.astroshare.fr */}
         </View>
       )}
 

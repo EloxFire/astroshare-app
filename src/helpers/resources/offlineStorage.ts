@@ -102,11 +102,14 @@ export const downloadResource = async (detail: ResourceDetail, onProgress?: (fra
   onProgress?.(1);
 };
 
-// Révision plus récente côté API : retélécharge le JSON (via downloadResource, qui ne retélécharge
-// que les assets manquants) et supprime les fichiers dont l'id a disparu de la nouvelle liste.
+// Révision plus récente OU langue différente de celle de la copie locale (ex: l'app a changé de
+// langue depuis le dernier téléchargement, spec Ressources § 4) : retélécharge le JSON (via
+// downloadResource, qui ne retélécharge que les assets manquants — les images communes aux deux
+// langues restent sur place) et supprime les fichiers dont l'id a disparu de la nouvelle liste.
 export const syncResourceIfStale = async (remote: ResourceDetail): Promise<void> => {
   const local = getLocalResourceDetail(remote.id);
-  if (!local || remote.revision <= local.revision) return;
+  const isStale = local && (remote.revision > local.revision || remote.language !== local.language);
+  if (!local || !isStale) return;
 
   const remoteAssetIds = new Set(remote.assets.map((asset) => asset.id));
   const directory = getResourceDirectory(remote.id);

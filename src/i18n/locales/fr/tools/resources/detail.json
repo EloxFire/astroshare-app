@@ -6,5 +6,6 @@
     "remove": "Supprimer la copie hors ligne"
   },
   "removedByTeam": "Cette ressource a été retirée par l'équipe : sa copie hors ligne a été supprimée.",
-  "unavailable": "Cette ressource n'est pas disponible hors ligne."
+  "unavailable": "Cette ressource n'est pas disponible hors ligne.",
+  "notTranslated": "Cette ressource n'est pas encore disponible en français."
 }
