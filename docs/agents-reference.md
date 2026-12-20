@@ -445,6 +445,16 @@ pas seulement les `+1` manuels de cette fiche.
 - **`isNightNow(location, now?)`** : nuit astronomique (`getAstronomicalNightWindow`) si la position
   est connue, sinon repli sur une plage horaire fixe (pas de dépendance à la météo).
 
+### Accueil : « À voir ce soir » (`src/screens/Home/components/Tonight/`, `src/helpers/catalog/tonightPicks.ts`)
+
+- Réutilise `getTonightPicks` (déjà utilisé par `SearchScreen`) plutôt qu'une logique propre, avec un
+  nouveau paramètre optionnel `options.categories` (passe `kind: "dso"` à `listObjects`, donc exclut
+  les étoiles côté API, plus un filtre `category` côté client) : sur l'accueil, restreint à
+  `["galaxy", "nebula", "cluster"]` — pas d'étoile isolée, moins parlant en un coup d'œil qu'une cible
+  à pointer. `SearchScreen` continue d'appeler la fonction sans `options` (comportement inchangé).
+- Même convention de rafraîchissement que `SearchScreen` : recalcul à chaque focus
+  (`useFocusEffect`), différé via `InteractionManager.runAfterInteractions`.
+
 ### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
 
 - `content.images` de la fiche complète peut maintenant contenir de vraies photos (voir
@@ -2009,6 +2019,9 @@ commit ne pouvant pas contenir son propre identifiant, écris « même commit »
 
 Le détail technique reste dans les sections concernées et dans le message de commit : le journal sert
 à retrouver *quand* et *où* quelque chose a changé.
+
+- **2026-12-21** — même commit — Accueil : « À voir ce soir » affiche enfin de vraies suggestions
+  (`getTonightPicks`, restreint aux galaxies/nébuleuses/amas) au lieu d'un encart vide — §2 Accueil.
 
 Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme la restructuration
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas

@@ -12,5 +12,16 @@ export const tonightStyles = {
       justifyContent: "space-between" as const,
       alignItems: "center" as const,
     }
-  }
+  },
+
+  grid: {
+    display: "flex" as const,
+    flexDirection: "row" as const,
+    flexWrap: "wrap" as const,
+    gap: 10,
+  },
+
+  loader: {
+    paddingVertical: 24,
+  },
 }

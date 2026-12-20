@@ -1,7 +1,7 @@
 import { convertEquatorialToHorizontal, GeographicCoordinate } from "@observerly/astrometry";
 import { getObjectById, listObjects } from "../api/catalog/objects";
 import { getVisibilityWindow } from "../astrometry/night/nightWindow";
-import type { CatalogObjectDetail } from "../../types/catalog/CatalogObject";
+import type { CatalogObjectCategory, CatalogObjectDetail } from "../../types/catalog/CatalogObject";
 
 export type TonightPick = {
   object: CatalogObjectDetail;
@@ -22,11 +22,29 @@ const CANDIDATE_LIST_LIMIT = 200;
 const DETAIL_FETCH_CAP = 20;
 const MAX_PICKS = 4;
 
-export const getTonightPicks = async (observer: GeographicCoordinate, at: Date = new Date()): Promise<TonightPick[]> => {
-  const list = await listObjects({ maxMag: CANDIDATE_MAX_MAGNITUDE, limit: CANDIDATE_LIST_LIMIT });
+export const getTonightPicks = async (
+  observer: GeographicCoordinate,
+  at: Date = new Date(),
+  // Restreint les candidats à ces catégories (ex: widget Accueil qui ne veut que galaxie/nébuleuse/
+  // amas, pas d'étoile) — absent : tout le catalogue, comme sur l'écran Recherche.
+  options?: { categories?: CatalogObjectCategory[] }
+): Promise<TonightPick[]> => {
+  // `category` n'existe que sur le format liste et n'est pas filtrable côté serveur (seul `kind`
+  // l'est) : "dso" exclut déjà les étoiles individuelles (kind "star") de la requête elle-même,
+  // le filtre par catégorie ci-dessous affine ensuite (une catégorie "other" existe aussi au sein
+  // des DSO, ex. quasar — à exclure si seules galaxie/nébuleuse/amas sont demandées).
+  const list = await listObjects({
+    maxMag: CANDIDATE_MAX_MAGNITUDE,
+    limit: CANDIDATE_LIST_LIMIT,
+    kind: options?.categories ? "dso" : undefined,
+  });
   if (!list) return [];
 
-  const brightestCandidates = [...list.data]
+  const candidates = options?.categories
+    ? list.data.filter((object) => options.categories!.includes(object.category as CatalogObjectCategory))
+    : list.data;
+
+  const brightestCandidates = [...candidates]
     .sort((a, b) => (a.magnitude ?? Infinity) - (b.magnitude ?? Infinity))
     .slice(0, DETAIL_FETCH_CAP);
 
