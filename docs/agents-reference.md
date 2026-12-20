@@ -1019,11 +1019,12 @@ Articles d'astronomie rédigés dans l'outil interne Cosmos, servis par l'API De
 - **Hors ligne** (`src/helpers/resources/offlineStorage.ts`, `expo-file-system` `File`/`Directory`/
   `Paths`) : `Paths.document/resources/<id>/resource.json` + un fichier par asset
   (`<assetId>.jpg|png`). Téléchargement dans l'ordre images-puis-manifeste (un manifeste présent
-  garantit que ses assets le sont aussi), sync par révision, assets orphelins supprimés au nettoyage.
-  `useResourceOffline(id)` (`src/hooks/useResourceOffline.ts`) combine ça avec React Query : sync
-  auto si la révision locale est périmée, suppression auto + `removedByTeam` si la ressource
-  téléchargée répond 404 côté API, `download()`/`remove()`/`downloadProgress`.
-  `useDownloadedResources()` rescanne `resources/` à chaque focus d'écran (`useFocusEffect`).
+  garantit que ses assets le sont aussi), sync par révision **ou par langue différente** (voir
+  Traductions ci-dessous), assets orphelins supprimés au nettoyage. `useResourceOffline(id)`
+  (`src/hooks/useResourceOffline.ts`) combine ça avec React Query : sync auto si la copie locale est
+  périmée, suppression auto + `removedByTeam` si la ressource téléchargée répond 404 côté API,
+  `download()`/`remove()`/`downloadProgress`. `useDownloadedResources()` rescanne `resources/` à
+  chaque focus d'écran (`useFocusEffect`).
 - **`HeroImageOverlay`** (`src/components/layout/HeroImageOverlay/`, réutilisé par
   `ResourceDetailScreen` et `FeaturedResourceCard`) : image (ou aplat `fallbackColor` sans URI) +
   dégradé SVG de contraste + contenu en flux normal (pas absolu, pour que le conteneur grandisse avec
@@ -1031,6 +1032,28 @@ Articles d'astronomie rédigés dans l'outil interne Cosmos, servis par l'API De
   edges={["top"]}` (ex: bouton retour). Volontairement PAS `ScrollHeader` : pas de parallax/collapse
   voulu ici, juste un hero statique dans le `ScrollView` de l'écran. Voir les deux pièges SVG/
   `SafeAreaView` en §2 ci-dessus.
+- **Traductions** (`src/helpers/resources/resourceLanguage.ts`, `ResourceCategory.language`/
+  `ResourceSummary.language`) : chaque appel API envoie `?lang=<i18next.language>` ; **c'est l'API qui
+  choisit** la version servie (langue demandée → sans région → français) et renvoie `language`, le
+  code réellement servi — l'app ne calcule jamais de repli elle-même. Absent tant que l'API n'a pas
+  déployé les traductions : normalisé en `'fr'` à un seul endroit (`withDefaultLanguage` dans
+  `resources.ts`), jamais ailleurs.
+  - La langue fait partie de la clé de cache react-query (`resourceQueryKeys`) : un changement de
+    langue (`i18n.language`, réactif via `useTranslation`) relance automatiquement la requête, sans
+    abonnement manuel à `languageChanged`.
+  - **Bandeau « pas encore traduite »** (`ResourceDetailScreen`, sous le hero, avant le contenu) :
+    affiché quand `primaryLanguage(resource.language) !== primaryLanguage(i18n.language)`
+    (`isResourceLanguageMismatch`, compare sans la région — `pt-BR` servi à une app en `pt-BR` ne
+    déclenche rien). Même règle en ligne (repli API vers le français) et hors ligne (copie
+    téléchargée dans une langue, app passée dans une autre depuis). Texte figé par langue (clé
+    `notTranslated`, jamais interpolé : `Intl.DisplayNames` n'est pas fiable sous Hermes, voir
+    `formatLocaleNumber` plus bas). Pas de bandeau sur les catégories.
+  - **Hors ligne** : `syncResourceIfStale` resynchronise aussi quand `remote.language !== local.language`
+    même à révision égale (l'app a changé de langue depuis le téléchargement) — redownload du JSON
+    seulement, les images communes aux deux langues restent en place.
+  - Pas de pastille de langue sur les cartes, pas de sélecteur de langue propre aux ressources, pas
+    de bouton « Aider à la traduire » (TODO laissé dans le code, vers community.astroshare.fr,
+    hors périmètre pour l'instant) — décisions explicites, ne pas les ajouter sans demande.
 
 ### Planétarium 3D (`src/screens/Explore/`, `src/helpers/planetarium/`)
 
@@ -1991,6 +2014,15 @@ Le journal commence avec le commit `8527e2f`. Les changements antérieurs, comme
 i18n, `SelectInput` ou `ImageHeaderScrollView`, sont décrits dans les sections ci-dessus mais n'ont pas
 d'entrée datée.
 
+- **2026-12-20** — `02f51774` — Ressources traduites : chaque appel `/resources` envoie
+  `?lang=<langue app>`, l'API choisit la version servie et renvoie `language` (jamais calculé côté
+  app, absent sur une API pas encore à jour → traité comme `'fr'` à un seul endroit) ; langue dans la
+  clé de cache react-query (recharge auto au changement de langue) ; bandeau « pas encore traduite »
+  sur `ResourceDetailScreen` ; la sync hors ligne se redéclenche aussi sur un changement de langue à
+  révision égale — §2 Ressources (Traductions).
+- **2026-12-20** — `38233aa4` — Image markdown (`::: image`) pleine largeur dans sa carte (coins
+  arrondis en haut seulement), légende avec son propre padding, toujours alignée à gauche quel que
+  soit l'alignement du bloc — §2 Ressources.
 - **2026-12-20** — `ca63a5af` — Ressources : nouvelle fonctionnalité complète (catégories, détail
   d'une ressource, rendu markdown-it maison avec encadrés `bref`/`essai`/`image`/`espace` et tableaux
   sans en-tête, téléchargement hors ligne, écran d'accueil à la une/catégories/récemment ajoutées,
