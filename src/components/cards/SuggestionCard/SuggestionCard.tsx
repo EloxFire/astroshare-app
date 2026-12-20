@@ -5,7 +5,7 @@ import { app_colors } from "../../../helpers/variables"
 
 interface SuggestionCardProps {
   title: string;
-  description: string;
+  description?: string;
   icon: LucideIcon;
   link: string | null;
 }
@@ -16,8 +16,8 @@ const SuggestionCard = ({ title, description, icon: Icon, link }: SuggestionCard
       <Icon size={18} color={app_colors.primary.main} />
       <View style={suggestionCardStyles.card.content} >
         <View>
-          <Text style={suggestionCardStyles.card.content.title}>{title}</Text>
-          <Text style={suggestionCardStyles.card.content.description}>{description}</Text>
+          <Text style={[suggestionCardStyles.card.content.title, !description && { marginBottom: 0 }]}>{title}</Text>
+          {description ? <Text style={suggestionCardStyles.card.content.description}>{description}</Text> : null}
         </View>
         <View style={{ flex: 1, display: "flex", flexDirection: "row", justifyContent: "flex-end", alignItems: "center" }} >
           {link && <ChevronRight size={24} color={app_colors.primary.main} />}

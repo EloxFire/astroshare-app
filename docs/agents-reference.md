@@ -1110,9 +1110,24 @@ Articles d'astronomie rédigés dans l'outil interne Cosmos, servis par l'API De
   - `resourceContainers.ts` : encadrés `::: bref`/`::: essai` (colorés, avec libellé,
     `boxContainerNames`), `::: image <largeur%> <alignement>` (`imageLayout.ts`,
     `parseImageLayout`, pas de fond ni de libellé, voir `renderImageContainer` dans
-    `ResourceMarkdown.tsx`) et `::: espace` (écart vertical nu, voir `renderSpacer`) — tous portés
-    par la même règle de bloc générique `parseContainer`, un simple ajout à
-    `resourceContainerNames` suffit pour un nouveau nom.
+    `ResourceMarkdown.tsx`), `::: espace` (écart vertical nu, voir `renderSpacer`) et
+    `::: suggestion <icône lucide kebab-case> <route expo-router>` (carte `SuggestionCard`, voir
+    juste en dessous) — tous portés par la même règle de bloc générique `parseContainer`, un simple
+    ajout à `resourceContainerNames` suffit pour un nouveau nom.
+  - **`::: suggestion`** (`suggestionBlock.ts`, `renderSuggestion` dans `ResourceMarkdown.tsx`) :
+    premier paragraphe de l'encadré = titre (obligatoire, sinon l'encadré est ignoré avec un
+    `console.warn`), paragraphes suivants = description facultative (mise à plat et jointe par un
+    double saut de ligne). Icône résolue dynamiquement dans `lucide-react-native` par son nom
+    kebab-case passé en `info` (converti en PascalCase) — repli sur `Sparkles` si le nom ne
+    correspond à aucun export, avec un `console.warn` en dev. **Ne jamais importer
+    `lucide-react-native/icons`** : `metro.config.js` a `unstable_enablePackageExports = false`, ce
+    sous-chemin ne se résoudrait pas (le point d'entrée principal du module, lui, reste résolu
+    normalement). Route absente ou invalide (pas un chemin interne commençant par un seul `/`) →
+    carte affichée mais non cliquable (`link={null}`, pas de chevron) ; route valide → enveloppée
+    dans un `Pressable` qui fait `router.push`. `SuggestionCard.description` est optionnelle (texte
+    et marge sous le titre simplement absents si vide) — composant déjà utilisé ailleurs
+    (`TonightView`, `WeatherScreen`) avec une description toujours fournie, comportement inchangé
+    pour ces appels.
   - `markdownTree.ts` (`buildMarkdownTree`) convertit la liste de jetons à plat de markdown-it en
     arbre (`MarkdownNode`), hormis les enfants d'un jeton `image` qu'il laisse à plat (texte alt
     recalculé à la main dans `ResourceMarkdown.tsx`, `flattenTokenText`, puisque markdown-it ne le
@@ -2117,6 +2132,9 @@ commit ne pouvant pas contenir son propre identifiant, écris « même commit »
 Le détail technique reste dans les sections concernées et dans le message de commit : le journal sert
 à retrouver *quand* et *où* quelque chose a changé.
 
+- **2026-12-21** — même commit — Ressources : nouvel encadré `::: suggestion` (icône Lucide +
+  route expo-router facultatives) rendu avec la `SuggestionCard` existante ; sa `description`
+  devient optionnelle — §2 Ressources.
 - **2026-12-21** — même commit — Widgets de l'accueil : nouvelle grille mixte (4 tailles,
   bin-packing) de petits widgets dérivés des outils existants (score d'observabilité, lune, viseur
   polaire, météo, Kp, satellites, lancements, APOD, horloges), activables/désactivables/retaillables/

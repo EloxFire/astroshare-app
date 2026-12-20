@@ -1,11 +1,19 @@
 import React, { Fragment, ReactNode } from "react";
-import { Linking, Text, TextStyle, View } from "react-native";
+import { Linking, Pressable, Text, TextStyle, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
+import { router, type Href } from "expo-router";
 import type Token from "markdown-it/lib/token";
 import { MarkdownNode } from "../../../../../helpers/resources/markdown/markdownTree";
 import { parseImageLayout } from "../../../../../helpers/resources/markdown/imageLayout";
 import { isEmptyTableHead } from "../../../../../helpers/resources/markdown/isEmptyTableHead";
+import {
+  getSuggestionIcon,
+  getSuggestionText,
+  isAppRoute,
+  parseSuggestionSettings,
+} from "../../../../../helpers/resources/markdown/suggestionBlock";
+import SuggestionCard from "../../../../../components/cards/SuggestionCard/SuggestionCard";
 import { ResourceAsset } from "../../../../../types/resources/Resource";
 import { getResourceAssetSource } from "../../../../../helpers/resources/offlineStorage";
 import { resourceMarkdownStyles as styles } from "./ResourceMarkdown.styles";
@@ -245,6 +253,42 @@ const renderSpacer = (node: MarkdownNode, key: React.Key, ctx: RenderContext): R
   </View>
 );
 
+// `::: suggestion <icône> <route>` : premier paragraphe = titre (obligatoire, sinon rien à
+// afficher), suivants = description facultative. Route absente/invalide (pas un chemin interne
+// commençant par un seul "/") → carte non cliquable, sans chevron (voir SuggestionCard).
+const renderSuggestion = (node: MarkdownNode, key: React.Key): ReactNode => {
+  const { icon: iconName, link } = parseSuggestionSettings(node.token.info ?? "");
+  const { title, description } = getSuggestionText(node.children);
+
+  if (title === null) {
+    if (__DEV__) console.warn("[ResourceMarkdown] Encadré suggestion sans titre, ignoré");
+    return null;
+  }
+
+  const icon = getSuggestionIcon(iconName);
+  const card = <SuggestionCard title={title} description={description} icon={icon} link={isAppRoute(link) ? link : null} />;
+
+  if (!isAppRoute(link)) {
+    return (
+      <View key={key} style={styles.suggestionWrapper}>
+        {card}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      key={key}
+      onPress={() => router.push(link as Href)}
+      style={({ pressed }) => [styles.suggestionWrapper, pressed && styles.suggestionPressed]}
+      accessibilityRole="link"
+      accessibilityLabel={title}
+    >
+      {card}
+    </Pressable>
+  );
+};
+
 const renderTableRow = (row: MarkdownNode, index: number, isHeader: boolean, ctx: RenderContext): ReactNode => (
   <View key={index} style={styles.tableRow}>
     {row.children.map((cell, cellIndex) => (
@@ -291,6 +335,8 @@ const renderBlock = (node: MarkdownNode, key: React.Key, ctx: RenderContext): Re
       return renderImageContainer(node, key, ctx);
     case "container_espace":
       return renderSpacer(node, key, ctx);
+    case "container_suggestion":
+      return renderSuggestion(node, key);
     case "code_block":
     case "fence":
       return (

@@ -168,6 +168,16 @@ export const resourceMarkdownStyles = {
     fontFamily: "ZTNatureBold",
   },
 
+  // `::: suggestion` : même marge verticale que les encadrés bref/essai, SuggestionCard gère déjà
+  // son propre fond/padding.
+  suggestionWrapper: {
+    marginBottom: 14,
+  },
+
+  suggestionPressed: {
+    opacity: 0.7,
+  },
+
   codeBlock: {
     backgroundColor: app_colors.primary.light,
     borderRadius: radius.mediumCard,

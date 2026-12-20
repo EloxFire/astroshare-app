@@ -6,12 +6,15 @@ export const boxContainerNames = ['bref', 'essai'] as const;
 export type BoxContainerName = (typeof boxContainerNames)[number];
 
 export const SPACER_CONTAINER_NAME = 'espace';
+export const SUGGESTION_CONTAINER_NAME = 'suggestion';
 
 /**
  * `image` règle la largeur et l'alignement de l'image qu'il entoure (`::: image 50% centre`). `espace`, vide, crée
- * un écart d'une ligne : markdown-it fusionne les lignes vides consécutives en un seul écart.
+ * un écart d'une ligne : markdown-it fusionne les lignes vides consécutives en un seul écart. `suggestion` affiche
+ * une SuggestionCard (icône, route expo-router facultative) à partir du premier paragraphe (titre) et des suivants
+ * (description facultative).
  */
-export const resourceContainerNames = [...boxContainerNames, 'image', SPACER_CONTAINER_NAME] as const;
+export const resourceContainerNames = [...boxContainerNames, 'image', SPACER_CONTAINER_NAME, SUGGESTION_CONTAINER_NAME] as const;
 export type ResourceContainerName = (typeof resourceContainerNames)[number];
 
 const COLON = 0x3a;
