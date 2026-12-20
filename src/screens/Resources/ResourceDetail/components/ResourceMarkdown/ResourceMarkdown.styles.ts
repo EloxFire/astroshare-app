@@ -107,21 +107,23 @@ export const resourceMarkdownStyles = {
     borderRadius: radius.mediumCard,
     borderWidth: 1,
     borderColor: app_colors.primary.light,
-    padding: 4,
     marginBottom: 14,
     overflow: "hidden" as const,
   },
 
   image: {
     width: "100%" as const,
-    borderRadius: radius.mediumCard - 4,
+    borderTopRightRadius: radius.mediumCard - 4,
+    borderTopLeftRadius: radius.mediumCard - 4,
   },
 
   imageCaption: {
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     fontFamily: "DMMonoRegular",
     fontSize: 11.5,
     color: app_colors.primary.medium,
-    textAlign: "center" as const,
+    textAlign: "left" as const,
     marginTop: 6,
   },
 
