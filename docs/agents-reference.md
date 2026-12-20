@@ -2132,6 +2132,10 @@ commit ne pouvant pas contenir son propre identifiant, écris « même commit »
 Le détail technique reste dans les sections concernées et dans le message de commit : le journal sert
 à retrouver *quand* et *où* quelque chose a changé.
 
+- **2026-12-21** — même commit — Visionneuse 3D : modèle Hubble (URL NASA, plus un placeholder) ;
+  clé `voyager-1` renommée en `voyager` dans les 3 langues (`id` du modèle l'utilisait déjà),
+  description mise à jour pour les deux sondes Voyager plutôt que la seule Voyager 1 — pas de
+  section dédiée à cet outil dans ce document.
 - **2026-12-21** — même commit — Ressources : nouvel encadré `::: suggestion` (icône Lucide +
   route expo-router facultatives) rendu avec la `SuggestionCard` existante ; sa `description`
   devient optionnelle — §2 Ressources.

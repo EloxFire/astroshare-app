@@ -75,7 +75,10 @@ export const threeDModelsList: ThreeDModel[] = [
   },
   {
     id: "hubble",
-    category: "satellites"
+    category: "satellites",
+    modelUrl: "https://assets.science.nasa.gov/content/dam/science/psd/solar/2023/09/h/Hubble.glb",
+    version: 1,
+    source: { name: "NASA", url: "https://science.nasa.gov" },
   },
   {
     id: "iss",
