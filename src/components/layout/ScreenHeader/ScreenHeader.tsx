@@ -3,7 +3,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { Image, ImageSourcePropType, Text, TouchableOpacity, View } from "react-native";
 import { router, useFocusEffect, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ChevronLeft, Heart, StarsIcon, UserCircle } from "lucide-react-native";
+import { ChevronLeft, Heart, LayoutGrid, StarsIcon, UserCircle } from "lucide-react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { app_colors } from "../../../helpers/variables";
 import { easedGradientStops } from "../../../helpers/gradients";
@@ -88,6 +88,10 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
     router.push("/tools/pro", { withAnchor: true });
   }
 
+  const handleCustomizeWidgetsPress = () => {
+    router.push("/customize-widgets");
+  }
+
   return (
       <SafeAreaView style={[screenHeaderStyles.container, !main && screenHeaderStyles.container.light, withHero && screenHeaderStyles.container.withHero, noBackground && screenHeaderStyles.container.noBackground, backgroundColor !== undefined && { backgroundColor }]}>
         {
@@ -128,6 +132,11 @@ export const ScreenHeader = ({ title, main = true, disableBackButton = false, su
               <AstroshareFullLogo width={120} height={40} />
               
               <View style={screenHeaderStyles.container.homeHeader.icons}>
+                {/* Personnaliser les widgets de l'accueil */}
+                <TouchableOpacity onPress={() => handleCustomizeWidgetsPress()}>
+                  <LayoutGrid color={app_colors.white} size={22} />
+                </TouchableOpacity>
+
                 <TouchableOpacity onPress={() => handleFavoritesPress()}>
                   <Heart color={app_colors.white} fill={app_colors.white} size={24} />
                 </TouchableOpacity>

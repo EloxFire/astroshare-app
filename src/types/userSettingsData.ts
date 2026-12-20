@@ -14,6 +14,7 @@ import { WorldClockEntry } from "./worldClocks/WorldClockEntry";
 import { ObjectObservationRecord } from "./statistics/ObjectObservationRecord";
 import { SavedNightPlan } from "./nightPlanner/SavedNightPlan";
 import { ScheduledNotification } from "./notifications/ScheduledNotification";
+import { HomeWidgetPreference } from "./widgets/HomeWidget";
 
 export type UserSettingsState = {
   nightMode: false | true;
@@ -23,6 +24,10 @@ export type UserSettingsState = {
   activeObservatoryId: string | null; //uuid d'un observatoire - null = position gps actuelle
   lastKnownLocation: GpsLocation | null; // null = pas encore de position gps connue
   trackedSatellites: number[]; // IDs NORAD suivis (outil Satellites, "Mes satellites")
+  // Widgets de l'accueil (HomeScreen) : lesquels sont actifs et dans quel ordre — voir
+  // CustomizeWidgetsScreen et src/helpers/widgets/widgetsRegistry.ts (mergeWithRegistry comble les
+  // ids manquants, pas de migration de store nécessaire si le registre grandit).
+  homeWidgets: HomeWidgetPreference[];
   units: {
     time: "utc" | "local";
     // Ne compte que si time === "local" : null = fuseau horaire de l'appareil (défaut),
@@ -94,6 +99,9 @@ export type UserSettingsActions = {
   addTrackedSatellite: (noradId: number) => void;
   removeTrackedSatellite: (noradId: number) => void;
   setPinnedTools: (newPinnedTools: [string?, string?, string?, string?, string?]) => void;
+  // Remplace la liste entière (ordre + activation) — CustomizeWidgetsScreen recompose le tableau
+  // complet à chaque changement, pas de diff à faire ici.
+  setHomeWidgets: (newHomeWidgets: HomeWidgetPreference[]) => void;
   setTimeUnit: (newTimeUnit: "utc" | "local") => void;
   setTimezone: (newTimezone: string | null) => void;
   setDistanceUnit: (newDistanceUnit: "km" | "mi") => void;

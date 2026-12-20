@@ -1,9 +1,11 @@
-import { ActivityIndicator, Text, View } from "react-native";
+import { ScrollView, Text, View } from "react-native";
 import { ScreenHeader } from "../../components/layout/ScreenHeader/ScreenHeader";
+import WidgetGrid from "../../components/widgets/WidgetGrid/WidgetGrid";
 import { globalStyles } from "../../helpers/globalStyles";
+import { typography } from "../../helpers/variables";
 import CurrentConditions from "./components/CurrentConditions/CurrentConditions";
 import Tonight from "./components/Tonight/Tonight";
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "../../context/LocationContext";
 import { useWeatherData } from "../../context/WeatherDataContext";
@@ -11,13 +13,16 @@ import { useAuth } from "../../context/AuthContext";
 import { useFocusEffect } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { getHomeGreeting, isNightNow } from "../../helpers/home/greeting";
+import { useUserDataStore } from "../../store/userData.store";
+import { mergeHomeWidgetPreferences } from "../../types/widgets/HomeWidget";
 
 export const HomeScreen = () => {
   const { t } = useTranslation();
 
-  const { gpsLoading: loading, gpsError: error, location } = useLocation();
+  const { location } = useLocation();
   const { observationScore } = useWeatherData();
   const { authUser } = useAuth();
+  const homeWidgetsPreferences = useUserDataStore((state) => state.homeWidgets);
 
   // Pas de reset au blur : chaque écran fixe déjà sa propre couleur à son propre focus, et un reset
   // ici entrerait en course avec l'effet de focus de l'écran suivant (sur stack navigator, le blur
@@ -37,42 +42,29 @@ export const HomeScreen = () => {
     [t, observationScore, location, authUser]
   );
 
+  // Comble les ids manquants (widget ajouté au registre depuis la dernière ouverture de
+  // CustomizeWidgetsScreen) avant de filtrer sur ce qui est réellement activé — voir
+  // mergeHomeWidgetPreferences.
+  const enabledWidgetPreferences = useMemo(
+    () => mergeHomeWidgetPreferences(homeWidgetsPreferences).filter((pref) => pref.enabled),
+    [homeWidgetsPreferences]
+  );
+
   return (
     <View style={globalStyles.screen}>
       <ScreenHeader title={greeting} disableBackButton />
-      <View style={globalStyles.screen.content}>
-        <CurrentConditions />
+      <ScrollView contentContainerStyle={globalStyles.screen.content}>
+        {/* <CurrentConditions /> */}
         <Tonight />
 
-        {/* <Text>{JSON.stringify({ error, loading })}</Text> */}
-
-        {/*  POSITION GPS */}
-        <View>
-          <Text>GPS : </Text>
-          {loading && (
-          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <ActivityIndicator size="large" color="#0000ff" />
-          </View>
-        )}
-
-        {error && (
-          <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <Text>{error}</Text>
-          </View>
-        )}
-
-        {location && !error && !loading && (
-          <View>
-            <Text>Latitude: {location.latitude}</Text>
-            <Text>Longitude: {location.longitude}</Text>
-          </View>
-        )}
+        <View style={{ gap: 10 }}>
+          <Text style={typography.ztNature.cardTitle}>{t("home.widgetsSection")}</Text>
+          <WidgetGrid preferences={enabledWidgetPreferences} />
         </View>
 
-        
-
-
-      </View>
+        {/* TODO: zone d'actualités (petites infos ajoutées dynamiquement depuis la base de
+            données) — specs à venir, ne pas simuler en attendant. */}
+      </ScrollView>
     </View>
   );
 };

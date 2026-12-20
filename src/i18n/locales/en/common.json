@@ -75,6 +75,7 @@
       }
     },
     "tonightSection": "Tonight",
+    "widgetsSection": "Your widgets",
     "conditions": {
       "loading": "Loading...",
       "temperature": {

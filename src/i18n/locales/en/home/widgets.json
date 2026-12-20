@@ -1,0 +1,65 @@
+{
+  "observabilityScore": {
+    "title": "Observability score"
+  },
+  "moonRecap": {
+    "title": "Moon",
+    "nextFullMoon": "Full {{date}}"
+  },
+  "auroraKp": {
+    "title": "Aurora · Kp",
+    "kpCaption": "Kp index",
+    "probability": {
+      "unlikely": "Unlikely",
+      "possible": "Possible",
+      "likely": "Likely",
+      "high": "Very likely"
+    }
+  },
+  "polarScope": {
+    "title": "Polar scope"
+  },
+  "clock": {
+    "title": "Clocks",
+    "sidereal": "Local sidereal time",
+    "utc": "UTC"
+  },
+  "weather": {
+    "title": "Weather",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "clouds": "Cloud cover"
+  },
+  "nextSatellitePass": {
+    "title": "Next pass",
+    "unknown": "Satellite",
+    "noPass": "No visible pass",
+    "loading": "Loading…"
+  },
+  "nextLaunch": {
+    "title": "Next launch",
+    "none": "No launch scheduled",
+    "loading": "Loading…",
+    "daysBefore": "D-{{days}}"
+  },
+  "apod": {
+    "title": "Picture of the day"
+  },
+  "customize": {
+    "title": "Customize home",
+    "subtitle": "Enable, disable and reorder the widgets shown on the home screen.",
+    "sizeLabel": {
+      "1x1": "Small",
+      "2x1": "Wide",
+      "1x2": "Tall",
+      "2x2": "Large"
+    },
+    "dragHandle": "Drag to reorder",
+    "resizeLabel": "Tile size",
+    "satelliteChoice": {
+      "label": "Tracked station (default: ISS, or your PRO tracked satellite)",
+      "iss": "ISS",
+      "css": "CSS"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "observabilityScore": {
+    "title": "Score d'observabilité"
+  },
+  "moonRecap": {
+    "title": "Lune",
+    "nextFullMoon": "PL {{date}}"
+  },
+  "auroraKp": {
+    "title": "Aurores · Kp",
+    "kpCaption": "Indice Kp",
+    "probability": {
+      "unlikely": "Peu probable",
+      "possible": "Possible",
+      "likely": "Probable",
+      "high": "Très probable"
+    }
+  },
+  "polarScope": {
+    "title": "Viseur polaire"
+  },
+  "clock": {
+    "title": "Horloges",
+    "sidereal": "Temps sidéral local",
+    "utc": "TU"
+  },
+  "weather": {
+    "title": "Météo",
+    "temperature": "Température",
+    "humidity": "Humidité",
+    "clouds": "Couverture nuageuse"
+  },
+  "nextSatellitePass": {
+    "title": "Prochain passage",
+    "unknown": "Satellite",
+    "noPass": "Aucun passage visible",
+    "loading": "Chargement…"
+  },
+  "nextLaunch": {
+    "title": "Prochain lancement",
+    "none": "Aucun lancement prévu",
+    "loading": "Chargement…",
+    "daysBefore": "J-{{days}}"
+  },
+  "apod": {
+    "title": "Image du jour"
+  },
+  "customize": {
+    "title": "Personnaliser l'accueil",
+    "subtitle": "Active, désactive et réordonne les widgets affichés sur l'accueil.",
+    "sizeLabel": {
+      "1x1": "Petit",
+      "2x1": "Large",
+      "1x2": "Haut",
+      "2x2": "Grand"
+    },
+    "dragHandle": "Glisser pour réordonner",
+    "resizeLabel": "Taille de la tuile",
+    "satelliteChoice": {
+      "label": "Station suivie (par défaut : ISS, ou votre satellite suivi en PRO)",
+      "iss": "ISS",
+      "css": "CSS"
+    }
+  }
+}

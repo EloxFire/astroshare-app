@@ -8,32 +8,19 @@ import ValueCard from "../../../components/cards/ValueCard/ValueCard";
 import { useLocation } from "../../../context/LocationContext";
 import { convertDecimalLatitudeToDMS } from "../../../helpers/location/convert";
 import dayjs, { Dayjs } from "dayjs";
-import { getConstellation, getHourAngle, getLocalSiderealTime } from "@observerly/astrometry";
+import { getHourAngle, getLocalSiderealTime } from "@observerly/astrometry";
 import PolarScopeReticle from "../../../components/rendering/PolarScopeReticle/PolarScopeReticle";
 import { app_colors, spacing, withOpacity } from "../../../helpers/variables";
 import TabSwitch from "../../../components/inputs/TabSwitch/TabSwitch";
 import { router } from "expo-router";
 import InfoCard from "../../../components/cards/InfoCard/InfoCard";
 import { Stars } from "lucide-react-native";
-
-// Ascension droite de Polaris (alpha Ursae Minoris), en degrés. 37.9546° (2h 31m 49s) est la
-// valeur catalogue J2000.0 ; 45.27° (valeur reprise de la V2) donne un résultat qui correspond à
-// celui de SynScan (référence terrain validée) — on garde donc cette dernière plutôt que la
-// valeur J2000 brute.
-const POLARIS_RIGHT_ASCENSION_DEGREES = 45.27;
-
-// σ Octantis : étoile de référence pour l'alignement polaire austral (pas d'étoile polaire
-// brillante au pôle sud céleste). Coordonnées également quasi-fixes sur l'échelle de temps de
-// cette fonctionnalité.
-const SIGMA_OCTANTIS_RIGHT_ASCENSION_DEGREES = 317.19; // 21h 08m 47s
-const SIGMA_OCTANTIS_DECLINATION_DEGREES = -88.9566;
-
-// Nom de la constellation dérivé d'Observerly (getConstellation) plutôt que codé en dur, pour
-// rester cohérent avec son propre référentiel (limites IAU) plutôt qu'une source séparée.
-const SOUTH_CONSTELLATION_LABEL = (() => {
-  const constellation = getConstellation({ ra: SIGMA_OCTANTIS_RIGHT_ASCENSION_DEGREES, dec: SIGMA_OCTANTIS_DECLINATION_DEGREES });
-  return constellation ? `σ ${constellation.abbreviation}` : "";
-})();
+import {
+  detectHemisphere,
+  POLARIS_RIGHT_ASCENSION_DEGREES,
+  SIGMA_OCTANTIS_RIGHT_ASCENSION_DEGREES,
+  SOUTH_CONSTELLATION_LABEL,
+} from "../../../helpers/astrometry/polarAlignment";
 
 // Convertit des heures décimales (0–24, ou un angle en heures hors de cette plage) en "HH:MM:SS".
 const formatHoursAsClock = (hoursDecimal: number): string => {
@@ -60,11 +47,10 @@ const PolarScopeScreen = () => {
   // est détecté.
   const [sigmaOctantisHourAngleDegrees, setSigmaOctantisHourAngleDegrees] = useState<number | null>(null);
 
-  // Hémisphère déduit de la latitude : au nord on s'aligne sur Polaris, au sud sur l'astérisme de
-  // σ Octantis (pas d'étoile brillante exactement sur le pôle sud céleste). Sert de valeur par
-  // défaut au switch nord/sud ci-dessous, que l'utilisateur peut ensuite basculer manuellement
-  // (ex: pour vérifier l'autre hémisphère, ou si la position n'est pas encore connue).
-  const detectedHemisphere: "north" | "south" = (location?.latitude ?? 0) >= 0 ? "north" : "south";
+  // Sert de valeur par défaut au switch nord/sud ci-dessous, que l'utilisateur peut ensuite
+  // basculer manuellement (ex: pour vérifier l'autre hémisphère, ou si la position n'est pas
+  // encore connue).
+  const detectedHemisphere = detectHemisphere(location?.latitude ?? 0);
   const [selectedHemisphere, setSelectedHemisphere] = useState<"north" | "south" | null>(null);
 
   useEffect(() => {

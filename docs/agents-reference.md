@@ -44,7 +44,7 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
 |---|---|
 | `app/` | Routes `expo-router`, fichiers fins qui rendent un écran de `src/screens/` |
 | `src/screens/` | Écrans, avec leurs sous-composants propres (`components/`) |
-| `src/components/` | Composants réutilisables, un dossier par composant (`X.tsx` + `X.styles.ts`), regroupés par type : `buttons/`, `inputs/`, `overlays/`, `layout/`, `charts/`, `rendering/`, `media/`, `cards/`, `weather/`. `Badges/`, `MapTargetMarker/` et `ChipsContainer/` restent à la racine (seuls de leur genre) |
+| `src/components/` | Composants réutilisables, un dossier par composant (`X.tsx` + `X.styles.ts`), regroupés par type : `buttons/`, `inputs/`, `overlays/`, `layout/`, `charts/`, `rendering/`, `media/`, `cards/`, `weather/`, `widgets/` (grille et chrome communs des widgets d'accueil, voir §2). `Badges/`, `MapTargetMarker/` et `ChipsContainer/` restent à la racine (seuls de leur genre) |
 | `src/helpers/` | Logique pure : `api/`, `astrometry/`, `observatories/`, `variables.ts` (tokens), `globalStyles.ts`, `gradients.ts`… |
 | `src/hooks/` | `useAppFonts`, `useAppUnits` (formatage des unités et dates), `useUpcomingMoonPhases`… |
 | `src/i18n/` | Init i18next, `resources.ts`, fichiers `locales/<langue>/…json` |
@@ -112,6 +112,23 @@ météo, APOD, viseur polaire, météo spatiale), observatoires de l'utilisateur
   opacité d'une couche de carte) sont un `PanResponder` natif sur une zone mesurée au `onLayout` —
   voir `WeatherRadarMap` (calée sur des frames discrètes) et `OpacitySlider` du dossier Pollution
   lumineuse (continue, 0 à 1) pour le gabarit à reprendre plutôt que d'ajouter une dépendance.
+  **En revanche `react-native-gesture-handler` et `react-native-reanimated` SONT déjà installés**
+  (dépendances transitives d'`expo-router`, `GestureHandlerRootView` déjà monté à la racine dans
+  `app/_layout.tsx`) — ne pas supposer qu'un geste plus riche (glisser-déposer, swipe à seuil)
+  demande une nouvelle dépendance native avant d'avoir vérifié `package.json`. Voir `ZoomableImage`,
+  `EclipseCircumstancesSheet` et `DraggableWidgetRow` (§2 Widgets de l'accueil) pour le gabarit
+  `Gesture.Pan()` + `GestureDetector` + `runOnJS` à reprendre.
+- **`ScrollView` dont le `contentContainerStyle` porte un style avec `flex: 1` (ex: le `content`
+  exporté en haut de `globalStyles.ts`, à ne pas confondre avec `globalStyles.screen.content`) :**
+  ça fige la hauteur du conteneur de contenu sur celle du `ScrollView` lui-même et désactive le
+  scroll dès que le contenu dépasse l'écran, silencieusement (le `<ScrollView>` est bien là, rien ne
+  prévient). Repéré sur `CustomizeWidgetsScreen`, signalé comme « il manque une scrollview » alors
+  qu'elle y était déjà. Toujours `globalStyles.screen.content` (pas de `flex`) pour un
+  `contentContainerStyle`.
+- **`ImageSourcePropType` inclut `number`** (ce que renvoie `require()` pour un asset local) : un
+  prop de ce type dans une condition `maProp && style` ne se réduit pas proprement en booléen pour
+  TypeScript (`0` est une valeur valide du type). Calculer `Boolean(maProp)` une fois et l'utiliser
+  dans toutes les conditions plutôt que la valeur brute — voir `WidgetCard.hasBackgroundImage`.
 - **`dayjs.tz(date, fuseauIANA)` (plugin `timezone`) retombe silencieusement sur un offset 0 pour
   TOUT fuseau non-UTC sur Hermes** (vérifié en conditions réelles : `Asia/Tokyo`, `Asia/Kolkata`,
   `Europe/Athens` donnaient tous l'heure UTC) — alors que `Intl.DateTimeFormat` natif, lui, résout
@@ -454,6 +471,86 @@ pas seulement les `+1` manuels de cette fiche.
   à pointer. `SearchScreen` continue d'appeler la fonction sans `options` (comportement inchangé).
 - Même convention de rafraîchissement que `SearchScreen` : recalcul à chaque focus
   (`useFocusEffect`), différé via `InteractionManager.runAfterInteractions`.
+
+### Widgets de l'accueil (`src/components/widgets/`, `src/screens/Home/components/widgets/`, `src/screens/Home/CustomizeWidgets/`, `src/helpers/widgets/`, `src/types/widgets/`)
+
+Grille de petits widgets sous « À voir ce soir », activables/désactivables et réordonnables par
+l'utilisateur, chacun dérivé d'un outil existant (score d'observabilité, lune, viseur polaire,
+météo, Kp/aurores, prochain passage ISS/CSS, prochain lancement, APOD, horloges). Entrée depuis
+l'icône `LayoutGrid` du `ScreenHeader` de l'accueil (`handleCustomizeWidgetsPress`), route
+`/customize-widgets` (`app/(home)/customize-widgets.tsx`). La zone « actus » vue sur la maquette
+(petites infos ajoutées dynamiquement depuis la base de données) reste **hors périmètre** : ne pas
+la construire ni la simuler tant que ses specs ne sont pas données.
+
+- **Préférences** (`HomeWidgetPreference[]` dans `src/types/widgets/HomeWidget.ts`, store
+  `userData.store.ts` → `homeWidgets`, par défaut `getDefaultHomeWidgetPreferences()` = tout activé,
+  dans l'ordre du registre) : `{ id, enabled, size?, satelliteChoice? }`. `size`/`satelliteChoice`
+  sont des champs optionnels typés un par besoin plutôt qu'un `config: Record<string, unknown>`
+  générique — pas d'abstraction avant qu'un deuxième besoin la justifie.
+  `mergeHomeWidgetPreferences(stored)` comble les ids manquants (widget ajouté au registre depuis la
+  dernière ouverture de l'écran) : toujours la liste complète des widgets connus, jamais un
+  sous-ensemble périmé — utilisé à la fois par `HomeScreen` (avant de filtrer sur `enabled`) et par
+  `CustomizeWidgetsScreen`.
+- **Registre** (`src/helpers/widgets/widgetsRegistry.ts`, `HOME_WIDGETS_REGISTRY`) : un élément par
+  widget (`id`, `size` par défaut, `icon`, `titleKey`, composant). Ajouter un widget = un composant
+  dans `src/screens/Home/components/widgets/` + une entrée ici + les clés `home/widgets.json`
+  correspondantes (3 langues) + un id dans `HOME_WIDGET_IDS`.
+- **Grille** (`src/components/widgets/WidgetGrid/`) : 4 tailles (`"1x1"|"2x1"|"1x2"|"2x2"`) sur une
+  grille à 2 colonnes, bin-packing par `packWidgets` (`src/helpers/widgets/widgetGrid.ts`). Tuiles
+  positionnées en absolu à partir de `tileWidth`/`rowHeight`, délibérément **découplés**
+  (`ROW_HEIGHT_RATIO = 0.62`) : une tuile `1x1` est en paysage (plus large que haute), pas carrée,
+  demande explicite sur maquette. La taille effective d'un widget est `pref.size ?? définition.size`
+  du registre (voir Réglages ci-dessous pour l'override utilisateur).
+- **`WidgetCard`** (`src/components/widgets/WidgetCard/`) : chrome commun (icône + titre, overlay de
+  verrouillage PRO optionnel) et un mode **fond image** (`backgroundImage?: ImageSourcePropType`,
+  `ImageBackground` sans `imageStyle` — s'appuie sur `overflow: hidden` + `borderRadius` du
+  conteneur, comme `LockedFeatureCard`) avec un bandeau de contraste (`backgroundScrim`) et un
+  titre blanc. Voir le piège `ImageSourcePropType`/`number` en §2 ci-dessus pour
+  `hasBackgroundImage`.
+- **Réglages** (`CustomizeWidgetsScreen.tsx`) : active/désactive (`SwitchButton`), retaille (4 puces
+  `1x1`/`2x1`/`1x2`/`2x2`, utile pour combler un trou que `packWidgets` laisse parfois sans imposer
+  de réarrangement automatique), configure (puces ISS/CSS pour `nextSatellitePass` — retaper le choix
+  déjà actif revient au comportement par défaut du widget plutôt que de rester bloqué dessus), et
+  réordonne par **glisser-déposer** (`DraggableWidgetRow`, voir le piège gesture-handler/reanimated
+  en §2) :
+  - Poignée dédiée (`GripVertical`) plutôt que la ligne entière, pour ne jamais entrer en conflit
+    avec le switch/les puces ni avec le scroll vertical de l'écran.
+  - `Animated.View layout={LinearTransition}` anime automatiquement les lignes NON tenues vers leur
+    nouvelle position dès que l'ordre change dans le tableau de préférences ; seule la ligne
+    activement glissée est pilotée à la main (`translateY` via `useSharedValue`).
+  - L'index de dépose se calcule au relâchement (`runOnJS`) à partir des hauteurs de chaque ligne
+    mesurées par `onLayout` (pas uniformes : bloc de retaille sur toutes les lignes, bloc
+    satellite en plus sur `nextSatellitePass`) : nombre de lignes (hors celle glissée) dont le
+    centre d'origine est au-dessus du centre de la ligne glissée après translation — évite tout
+    calcul d'index décalé (off-by-one) par rapport à un calcul par seuils.
+- **Widgets swipeables non cliquables** (`ClockWidget` : heure sidérale locale/TU/fuseaux
+  enregistrés ; `WeatherWidget` : température+humidité puis couverture nuageuse, données de
+  `useWeatherData()`, aucun nouvel appel réseau) : `onPress` est volontairement **omis** sur leur
+  `WidgetCard` (son `TouchableOpacity` est déjà `disabled={!handlePress}` dans ce cas) — un
+  `onPress`, même minime, intercepte le geste et rend le swipe interne très difficile.
+- **`MiniPolarScopeReticle`** (`src/components/rendering/PolarScopeReticle/`) : reticle *dédié* au
+  format widget plutôt qu'une réutilisation de `PolarScopeReticle` (ce dernier a des offsets en
+  pixels absolus pensés pour un affichage plein écran, explicitement marqués « ne pas simplifier
+  sans retester sur device » — inutilisables en dessous de ~150px). Taille mesurée par `onLayout`
+  côté `PolarScopeWidget` (responsive, contrairement à l'outil plein écran).
+  - **Piège rencontré** : l'outil réel utilise **deux formules différentes** pour placer l'étoile de
+    référence selon l'hémisphère — `SouthPolarScopeReticle` via `polarToCartesian` (convention du
+    projet : 0° en haut, sens horaire), `NorthPolarScopeReticle` via un calcul `cos`/`sin` brut avec
+    axe Y inversé plus une rotation SVG de 90° supplémentaire sur le point seul. Les deux se
+    ramènent, pour le même angle, à des points relatifs opposés : `(sin θ, cos θ)` au nord contre
+    `(sin θ, −cos θ)` (= `polarToCartesian`) au sud — un miroir horizontal ET vertical entre les deux,
+    vérifié par calcul matriciel de rotation. `MiniPolarScopeReticle` prend donc une prop
+    `hemisphere: "north" | "south"` et reproduit la formule propre à chacune plutôt qu'une seule
+    formule partagée. Les constantes/détection d'hémisphère communes aux deux reticles
+    (`POLARIS_RIGHT_ASCENSION_DEGREES`, `SIGMA_OCTANTIS_*`, `SOUTH_CONSTELLATION_LABEL`,
+    `detectHemisphere`) ont été extraites de `PolarScopeScreen.tsx` vers
+    `src/helpers/astrometry/polarAlignment.ts` pour cette réutilisation, sans changement de
+    comportement sur l'écran outil.
+- **Image en fond plutôt qu'icône**, quand disponible : `NextLaunchWidget` (photo du lanceur,
+  `getLaunchImageUrl`, déjà utilisé par l'outil Lancements), `NextSatellitePassWidget` (illustration
+  ISS/CSS, `satelliteIllustrations` de `variables.ts`, déjà utilisé par `SatelliteStationCard`),
+  `ApodWidget` (`apod.hdurl ?? apod.url` — **jamais `url` seul**, vide ou cassé sur certains posts ;
+  même repli que `ApodScreen`, piège déjà rencontré une fois ici).
 
 ### Illustrations de catégorie quand il n'y a pas de vraie photo (`src/components/CatalogObjectIcon/`, `src/helpers/catalog/categoryIllustration.ts`, `catalogIllustrations.config.ts`)
 
@@ -2020,6 +2117,13 @@ commit ne pouvant pas contenir son propre identifiant, écris « même commit »
 Le détail technique reste dans les sections concernées et dans le message de commit : le journal sert
 à retrouver *quand* et *où* quelque chose a changé.
 
+- **2026-12-21** — même commit — Widgets de l'accueil : nouvelle grille mixte (4 tailles,
+  bin-packing) de petits widgets dérivés des outils existants (score d'observabilité, lune, viseur
+  polaire, météo, Kp, satellites, lancements, APOD, horloges), activables/désactivables/retaillables/
+  réordonnables (glisser-déposer) depuis un nouvel écran de réglages ; `MiniPolarScopeReticle` dédié
+  au format widget (révèle que nord et sud utilisent deux formules différentes pour la même donnée,
+  voir §2 Pièges) — §2 Widgets de l'accueil, Pièges (gesture-handler déjà installé, `ScrollView`
+  `contentContainerStyle` avec `flex:1`, `ImageSourcePropType`/`number`), Arborescence.
 - **2026-12-21** — même commit — Accueil : « À voir ce soir » affiche enfin de vraies suggestions
   (`getTonightPicks`, restreint aux galaxies/nébuleuses/amas) au lieu d'un encart vide — §2 Accueil.
 

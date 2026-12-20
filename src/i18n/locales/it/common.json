@@ -75,6 +75,7 @@
       }
     },
     "tonightSection": "Da vedere stasera",
+    "widgetsSection": "I tuoi widget",
     "conditions": {
       "loading": "Caricamento...",
       "temperature": {

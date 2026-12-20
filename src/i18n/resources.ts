@@ -1,5 +1,6 @@
 // FRENCH IMPORTS
 import common_fr from "./locales/fr/common.json";
+import homeWidgets_fr from "./locales/fr/home/widgets.json";
 import tools_fr from "./locales/fr/tools.json";
 import moon_fr from "./locales/fr/moon.json";
 import search_fr from "./locales/fr/search.json";
@@ -69,6 +70,7 @@ import journalGearSetupsAdd_fr from "./locales/fr/tools/journal/gear/setups/add.
 import journalGearSetupsDetails_fr from "./locales/fr/tools/journal/gear/setups/details.json";
 // ENGLISH IMPORTS
 import common_en from "./locales/en/common.json";
+import homeWidgets_en from "./locales/en/home/widgets.json";
 import tools_en from "./locales/en/tools.json";
 import moon_en from "./locales/en/moon.json";
 import search_en from "./locales/en/search.json";
@@ -138,6 +140,7 @@ import journalGearSetupsAdd_en from "./locales/en/tools/journal/gear/setups/add.
 import journalGearSetupsDetails_en from "./locales/en/tools/journal/gear/setups/details.json";
 // ITALIAN IMPORTS
 import common_it from "./locales/it/common.json";
+import homeWidgets_it from "./locales/it/home/widgets.json";
 import tools_it from "./locales/it/tools.json";
 import moon_it from "./locales/it/moon.json";
 import search_it from "./locales/it/search.json";
@@ -215,6 +218,7 @@ import journalGearSetupsDetails_it from "./locales/it/tools/journal/gear/setups/
 export const resources = {
   fr: {
     common: common_fr,
+    "home/widgets": homeWidgets_fr,
     tools: tools_fr,
     moon: moon_fr,
     search: search_fr,
@@ -285,6 +289,7 @@ export const resources = {
   },
   en: {
     common: common_en,
+    "home/widgets": homeWidgets_en,
     tools: tools_en,
     moon: moon_en,
     search: search_en,
@@ -355,6 +360,7 @@ export const resources = {
   },
   it: {
     common: common_it,
+    "home/widgets": homeWidgets_it,
     tools: tools_it,
     moon: moon_it,
     search: search_it,

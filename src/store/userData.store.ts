@@ -5,6 +5,7 @@ import { create } from 'zustand'
 import { Observatory } from "../types/observatory";
 import { GpsLocation } from "../types/gpsLocation";
 import { ObjectObservationRecord } from "../types/statistics/ObjectObservationRecord";
+import { getDefaultHomeWidgetPreferences } from "../types/widgets/HomeWidget";
 
 const createDefaultObjectObservationRecord = (): ObjectObservationRecord => ({
   favorite: false,
@@ -28,6 +29,9 @@ const defaultUserData: UserSettingsState = {
   // IDs NORAD suivis par l'utilisateur (outil Satellites, "Mes satellites") — purement local,
   // l'API n'a pas de route pour une liste de suivi côté serveur. Réservé aux comptes PRO côté UI.
   trackedSatellites: [],
+  // Tous activés par défaut, dans l'ordre du registre (voir widgetsRegistry.ts) — l'utilisateur
+  // réordonne/désactive ensuite depuis CustomizeWidgetsScreen.
+  homeWidgets: getDefaultHomeWidgetPreferences(),
   units: {
     time: "local",
     timezone: null,
@@ -161,6 +165,7 @@ export const useUserDataStore = create<UserSettingsData>()(
       )),
       removeTrackedSatellite: (noradId: number) => set((state) => ({trackedSatellites: state.trackedSatellites.filter(id => id !== noradId)})),
       setPinnedTools: (newPinnedTools: [string?, string?, string?, string?, string?]) => set({pinnedTools: newPinnedTools}),
+      setHomeWidgets: (newHomeWidgets) => set({ homeWidgets: newHomeWidgets }),
       setTimeUnit: (newTimeUnit: "utc" | "local") => set((state) => ({units: {...state.units, time: newTimeUnit}})),
       setTimezone: (newTimezone: string | null) => set((state) => ({units: {...state.units, timezone: newTimezone}})),
       setDistanceUnit: (newDistanceUnit: "km" | "mi") => set((state) => ({units: {...state.units, distance: newDistanceUnit}})),

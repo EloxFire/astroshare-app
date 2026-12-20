@@ -1,0 +1,65 @@
+{
+  "observabilityScore": {
+    "title": "Punteggio di osservabilità"
+  },
+  "moonRecap": {
+    "title": "Luna",
+    "nextFullMoon": "PL {{date}}"
+  },
+  "auroraKp": {
+    "title": "Aurore · Kp",
+    "kpCaption": "Indice Kp",
+    "probability": {
+      "unlikely": "Improbabile",
+      "possible": "Possibile",
+      "likely": "Probabile",
+      "high": "Molto probabile"
+    }
+  },
+  "polarScope": {
+    "title": "Cercatore polare"
+  },
+  "clock": {
+    "title": "Orologi",
+    "sidereal": "Tempo siderale locale",
+    "utc": "UTC"
+  },
+  "weather": {
+    "title": "Meteo",
+    "temperature": "Temperatura",
+    "humidity": "Umidità",
+    "clouds": "Copertura nuvolosa"
+  },
+  "nextSatellitePass": {
+    "title": "Prossimo passaggio",
+    "unknown": "Satellite",
+    "noPass": "Nessun passaggio visibile",
+    "loading": "Caricamento…"
+  },
+  "nextLaunch": {
+    "title": "Prossimo lancio",
+    "none": "Nessun lancio previsto",
+    "loading": "Caricamento…",
+    "daysBefore": "G-{{days}}"
+  },
+  "apod": {
+    "title": "Immagine del giorno"
+  },
+  "customize": {
+    "title": "Personalizza la home",
+    "subtitle": "Attiva, disattiva e riordina i widget mostrati nella home.",
+    "sizeLabel": {
+      "1x1": "Piccolo",
+      "2x1": "Largo",
+      "1x2": "Alto",
+      "2x2": "Grande"
+    },
+    "dragHandle": "Trascina per riordinare",
+    "resizeLabel": "Dimensione della tessera",
+    "satelliteChoice": {
+      "label": "Stazione seguita (predefinito: ISS, o il tuo satellite seguito in PRO)",
+      "iss": "ISS",
+      "css": "CSS"
+    }
+  }
+}
