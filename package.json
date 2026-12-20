@@ -61,6 +61,8 @@
     "jwt-decode": "^4.0.0",
     "lottie-react-native": "~7.3.8",
     "lucide-react-native": "^1.24.0",
+    "markdown-it": "10.0.0",
+    "punycode": "^2.3.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-i18next": "^17.0.12",
@@ -85,6 +87,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.26.0",
+    "@types/markdown-it": "10.0.2",
     "@types/react": "~19.2.4",
     "@types/three": "^0.185.4",
     "@types/uuid": "^10.0.0",

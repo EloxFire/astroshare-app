@@ -1,0 +1,25 @@
+{
+  "title": "Resources",
+  "subtitle": "Understanding the sky, one topic at a time.",
+  "tabs": {
+    "explore": "Explore",
+    "offline": "Offline ({{count}})"
+  },
+  "featured": {
+    "overline": "Featured"
+  },
+  "sections": {
+    "categories": "Categories",
+    "recent": "Recently added"
+  },
+  "categories": {
+    "resourceCount_one": "{{count}} resource",
+    "resourceCount_other": "{{count}} resources"
+  },
+  "explore": {
+    "empty": "No categories available right now."
+  },
+  "offline": {
+    "empty": "No resources kept offline yet."
+  }
+}

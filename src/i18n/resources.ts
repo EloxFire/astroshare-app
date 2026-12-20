@@ -36,6 +36,11 @@ import checklistsCard_fr from "./locales/fr/tools/checklists/card.json";
 import checklistsCreateModal_fr from "./locales/fr/tools/checklists/createModal.json";
 import checklistsDetail_fr from "./locales/fr/tools/checklists/detail.json";
 import checklistsItemRow_fr from "./locales/fr/tools/checklists/itemRow.json";
+import resourcesMarkdown_fr from "./locales/fr/tools/resources/markdown.json";
+import resourcesCommon_fr from "./locales/fr/tools/resources/common.json";
+import resourcesScreen_fr from "./locales/fr/tools/resources/screen.json";
+import resourcesCategory_fr from "./locales/fr/tools/resources/category.json";
+import resourcesDetail_fr from "./locales/fr/tools/resources/detail.json";
 import spaceWeather_fr from "./locales/fr/tools/spaceWeather.json";
 import weather_fr from "./locales/fr/tools/weather.json";
 import threeDViewer_fr from "./locales/fr/tools/3dviewer.json";
@@ -100,6 +105,11 @@ import checklistsCard_en from "./locales/en/tools/checklists/card.json";
 import checklistsCreateModal_en from "./locales/en/tools/checklists/createModal.json";
 import checklistsDetail_en from "./locales/en/tools/checklists/detail.json";
 import checklistsItemRow_en from "./locales/en/tools/checklists/itemRow.json";
+import resourcesMarkdown_en from "./locales/en/tools/resources/markdown.json";
+import resourcesCommon_en from "./locales/en/tools/resources/common.json";
+import resourcesScreen_en from "./locales/en/tools/resources/screen.json";
+import resourcesCategory_en from "./locales/en/tools/resources/category.json";
+import resourcesDetail_en from "./locales/en/tools/resources/detail.json";
 import spaceWeather_en from "./locales/en/tools/spaceWeather.json";
 import weather_en from "./locales/en/tools/weather.json";
 import threeDViewer_en from "./locales/en/tools/3dviewer.json";
@@ -164,6 +174,11 @@ import checklistsCard_it from "./locales/it/tools/checklists/card.json";
 import checklistsCreateModal_it from "./locales/it/tools/checklists/createModal.json";
 import checklistsDetail_it from "./locales/it/tools/checklists/detail.json";
 import checklistsItemRow_it from "./locales/it/tools/checklists/itemRow.json";
+import resourcesMarkdown_it from "./locales/it/tools/resources/markdown.json";
+import resourcesCommon_it from "./locales/it/tools/resources/common.json";
+import resourcesScreen_it from "./locales/it/tools/resources/screen.json";
+import resourcesCategory_it from "./locales/it/tools/resources/category.json";
+import resourcesDetail_it from "./locales/it/tools/resources/detail.json";
 import spaceWeather_it from "./locales/it/tools/spaceWeather.json";
 import weather_it from "./locales/it/tools/weather.json";
 import threeDViewer_it from "./locales/it/tools/3dviewer.json";
@@ -236,6 +251,11 @@ export const resources = {
     "tools/checklists/createModal": checklistsCreateModal_fr,
     "tools/checklists/detail": checklistsDetail_fr,
     "tools/checklists/itemRow": checklistsItemRow_fr,
+    "tools/resources/markdown": resourcesMarkdown_fr,
+    "tools/resources/common": resourcesCommon_fr,
+    "tools/resources/screen": resourcesScreen_fr,
+    "tools/resources/category": resourcesCategory_fr,
+    "tools/resources/detail": resourcesDetail_fr,
     "tools/spaceWeather": spaceWeather_fr,
     "tools/weather": weather_fr,
     "tools/3dviewer": threeDViewer_fr,
@@ -301,6 +321,11 @@ export const resources = {
     "tools/checklists/createModal": checklistsCreateModal_en,
     "tools/checklists/detail": checklistsDetail_en,
     "tools/checklists/itemRow": checklistsItemRow_en,
+    "tools/resources/markdown": resourcesMarkdown_en,
+    "tools/resources/common": resourcesCommon_en,
+    "tools/resources/screen": resourcesScreen_en,
+    "tools/resources/category": resourcesCategory_en,
+    "tools/resources/detail": resourcesDetail_en,
     "tools/spaceWeather": spaceWeather_en,
     "tools/weather": weather_en,
     "tools/3dviewer": threeDViewer_en,
@@ -366,6 +391,11 @@ export const resources = {
     "tools/checklists/createModal": checklistsCreateModal_it,
     "tools/checklists/detail": checklistsDetail_it,
     "tools/checklists/itemRow": checklistsItemRow_it,
+    "tools/resources/markdown": resourcesMarkdown_it,
+    "tools/resources/common": resourcesCommon_it,
+    "tools/resources/screen": resourcesScreen_it,
+    "tools/resources/category": resourcesCategory_it,
+    "tools/resources/detail": resourcesDetail_it,
     "tools/spaceWeather": spaceWeather_it,
     "tools/weather": weather_it,
     "tools/3dviewer": threeDViewer_it,

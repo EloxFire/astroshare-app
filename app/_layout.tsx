@@ -18,6 +18,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { usePushNotifications } from '../src/hooks/usePushNotifications';
 import { useUserDataStore } from '../src/store/userData.store';
 import { getPushChannels } from '../src/helpers/api/push/pushDevices';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from '../src/helpers/api/queryClient';
 
 dayjs.extend(relativeTime);
 
@@ -83,6 +85,7 @@ export default function RootLayout() {
     // SpaceWeatherScreen) — doit englober tout arbre qui utilise ses gestes, placé ici une fois
     // pour toutes plutôt que dans chaque écran.
     <GestureHandlerRootView style={{ flex: 1 }}>
+    <QueryClientProvider client={queryClient}>
     <AuthContextProvider>
       <LocationProvider>
       <WeatherDataProvider>
@@ -221,10 +224,18 @@ export default function RootLayout() {
             // ça couvre toutes les sous-routes (login, index, etc.) sans avoir à le répéter.
             tabBarStyle: { display: "none" },
           }} />
+          <Tabs.Screen name="resources" options={{
+            href: null, // hide from tab bar
+            // Masque aussi la tabbar elle-même tant qu'on est dans ce groupe : comme tout
+            // resources/* est un seul écran Tabs (grâce au Stack imbriqué dans
+            // app/resources/_layout.tsx), ça couvre toutes les sous-routes sans avoir à le répéter.
+            tabBarStyle: { display: "none" },
+          }} />
         </Tabs>
       </WeatherDataProvider>
       </LocationProvider>
     </AuthContextProvider>
+    </QueryClientProvider>
     </GestureHandlerRootView>
   );
 }

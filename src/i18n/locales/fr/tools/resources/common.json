@@ -1,0 +1,9 @@
+{
+  "levels": {
+    "beginner": "Débutant",
+    "intermediate": "Intermédiaire",
+    "advanced": "Avancé"
+  },
+  "readingMinutes": "{{count}} min de lecture",
+  "offlineIndicator": "Disponible hors ligne"
+}

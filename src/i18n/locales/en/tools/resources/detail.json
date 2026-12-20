@@ -1,0 +1,10 @@
+{
+  "title": "Resource",
+  "updatedAt": "Updated in {{date}}",
+  "download": {
+    "keep": "Keep offline ({{size}} MB)",
+    "remove": "Remove offline copy"
+  },
+  "removedByTeam": "This resource was removed by the team: its offline copy has been deleted.",
+  "unavailable": "This resource is not available offline."
+}

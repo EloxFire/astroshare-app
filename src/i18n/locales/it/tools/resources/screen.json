@@ -1,0 +1,25 @@
+{
+  "title": "Risorse",
+  "subtitle": "Capire il cielo, un argomento alla volta.",
+  "tabs": {
+    "explore": "Esplora",
+    "offline": "Offline ({{count}})"
+  },
+  "featured": {
+    "overline": "In evidenza"
+  },
+  "sections": {
+    "categories": "Categorie",
+    "recent": "Aggiunte di recente"
+  },
+  "categories": {
+    "resourceCount_one": "{{count}} risorsa",
+    "resourceCount_other": "{{count}} risorse"
+  },
+  "explore": {
+    "empty": "Nessuna categoria disponibile al momento."
+  },
+  "offline": {
+    "empty": "Nessuna risorsa salvata offline per ora."
+  }
+}

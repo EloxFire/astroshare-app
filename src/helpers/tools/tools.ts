@@ -169,13 +169,14 @@ export const toolsList: AstroshareTool[] = [
     access: "freemium",
     route: "/tools/night-planner",
   },
-  // Fiches détaillées sur des objets notables / Messier / NGC / Planètes / Lunes / Astéroïdes / Comètes
+  // Articles pédagogiques rédigés dans Cosmos, lisibles hors ligne (voir docs/agents-reference.md)
   {
-    id: "memo-sheets",
+    id: "resources",
     icon: BookIcon,
     category: "learn",
     access: "free",
-    route: "/tools/memo-sheets",
+    // Route hors de /tools/ (comme planetarium → /explore) : écrans sous app/resources/, voir la
+    // spec Ressources.
+    route: "/resources",
   },
-  // 
 ]
