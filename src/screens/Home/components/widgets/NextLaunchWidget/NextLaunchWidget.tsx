@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { Text, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Animated, Text, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Rocket } from "lucide-react-native";
@@ -40,6 +40,16 @@ const NextLaunchWidget = () => {
   const imageUrl = launch ? getLaunchImageUrl(launch.image) : null;
   const onImage = imageUrl !== null;
 
+  // Même traitement "vivant" que NextLaunchCountdown : un petit coup d'oeil sur le chiffre des
+  // secondes à chaque tick, plutôt qu'un texte qui se contente de changer de valeur.
+  const secondsPulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    if (!launch) return;
+    secondsPulse.setValue(1.2);
+    Animated.timing(secondsPulse, { toValue: 1, duration: 400, useNativeDriver: true }).start();
+  }, [countdown.seconds, launch]);
+
   return (
     <WidgetCard
       title={t("nextLaunch.title")}
@@ -49,26 +59,36 @@ const NextLaunchWidget = () => {
     >
       <View style={styles.body}>
         <View style={styles.topRow}>
-          {loaded && launch && (
-            <Text style={[styles.countdown, onImage && styles.textOnImage]} numberOfLines={1}>
-              {t("nextLaunch.daysBefore", { days: countdown.days })} · {String(countdown.hours).padStart(2, "0")}:
-              {String(countdown.minutes).padStart(2, "0")}
-            </Text>
-          )}
+          
         </View>
 
         <View style={styles.bottomRow}>
           {loaded && launch ? (
-            <>
-              <Text style={[styles.name, onImage && styles.textOnImage]} numberOfLines={1}>
-                {launch.mission?.name ?? launch.name}
-              </Text>
+            <View style={{ flex: 1 }}>
               <Text style={[styles.provider, onImage && styles.mutedTextOnImage]} numberOfLines={1}>
                 {launch.launch_service_provider.name}
               </Text>
-            </>
+              <Text style={[styles.name, onImage && styles.textOnImage]} numberOfLines={1}>
+                {launch.mission?.name ?? launch.name}
+              </Text>
+            </View>
           ) : (
             <Text style={styles.empty}>{t(loaded ? "nextLaunch.none" : "nextLaunch.loading")}</Text>
+          )}
+
+          {loaded && launch && (
+            <View style={styles.countdownRow}>
+              <Text style={[styles.countdown, onImage && styles.textOnImage]} numberOfLines={1}>
+                {t("nextLaunch.daysBefore", { days: countdown.days })} | {String(countdown.hours).padStart(2, "0")}:
+                {String(countdown.minutes).padStart(2, "0")}:
+              </Text>
+              <Animated.Text
+                style={[styles.countdown, onImage && styles.textOnImage, { transform: [{ scale: secondsPulse }] }]}
+                numberOfLines={1}
+              >
+                {String(countdown.seconds).padStart(2, "0")}
+              </Animated.Text>
+            </View>
           )}
         </View>
       </View>

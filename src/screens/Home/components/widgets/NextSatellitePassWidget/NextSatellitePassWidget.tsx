@@ -94,24 +94,26 @@ const NextSatellitePassWidget = () => {
       backgroundImage={pass?.illustration ?? undefined}
     >
       <View style={styles.body}>
-        {!onImage && (
-          <View style={styles.badge}>
-            <Satellite size={18} color={app_colors.accent.main} />
-          </View>
-        )}
-        <View style={styles.info}>
-          {loaded && pass ? (
-            <>
-              <Text style={[styles.name, onImage && styles.textOnImage]} numberOfLines={1}>
-                {pass.name}
-              </Text>
-              <Text style={[styles.passLabel, onImage && styles.mutedTextOnImage]} numberOfLines={1}>
-                {pass.passLabel ?? t("nextSatellitePass.noPass")}
-              </Text>
-            </>
-          ) : (
-            <Text style={styles.empty}>{t("nextSatellitePass.loading")}</Text>
+        <View style={styles.contentRow}>
+          {!onImage && (
+            <View style={styles.badge}>
+              <Satellite size={18} color={app_colors.accent.main} />
+            </View>
           )}
+          <View style={styles.info}>
+            {loaded && pass ? (
+              <>
+                <Text style={[styles.name, onImage && styles.textOnImage]} numberOfLines={1}>
+                  {pass.name}
+                </Text>
+                <Text style={[styles.passLabel, onImage && styles.mutedTextOnImage]} numberOfLines={1}>
+                  {pass.passLabel ?? t("nextSatellitePass.noPass")}
+                </Text>
+              </>
+            ) : (
+              <Text style={styles.empty}>{t("nextSatellitePass.loading")}</Text>
+            )}
+          </View>
         </View>
       </View>
     </WidgetCard>

@@ -13,12 +13,15 @@ export const nextLaunchWidgetStyles = {
   },
 
   bottomRow: {
+    display: "flex" as const,
+    flexDirection: "row" as const,
+    alignItems: "flex-end" as const,
     gap: 1,
   },
 
   name: {
     fontFamily: "ZTNatureBold",
-    fontSize: 13,
+    fontSize: 18,
     color: app_colors.primary.main,
   },
 
@@ -34,9 +37,14 @@ export const nextLaunchWidgetStyles = {
     color: app_colors.primary.medium,
   },
 
+  countdownRow: {
+    display: "flex" as const,
+    flexDirection: "row" as const,
+  },
+
   countdown: {
     fontFamily: "DMMonoMedium",
-    fontSize: 11,
+    fontSize: 14,
     color: app_colors.accent.main,
   },
 
@@ -46,7 +54,6 @@ export const nextLaunchWidgetStyles = {
   },
 
   mutedTextOnImage: {
-    color: app_colors.white,
-    opacity: 0.8,
+    color: app_colors.yellow.main,
   },
 };
