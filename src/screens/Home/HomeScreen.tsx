@@ -15,6 +15,7 @@ import { StatusBar } from "expo-status-bar";
 import { getHomeGreeting, isNightNow } from "../../helpers/home/greeting";
 import { useUserDataStore } from "../../store/userData.store";
 import { mergeHomeWidgetPreferences } from "../../types/widgets/HomeWidget";
+import SectionHeader from "../../components/layout/SectionHeader/SectionHeader";
 
 export const HomeScreen = () => {
   const { t } = useTranslation();
@@ -53,12 +54,12 @@ export const HomeScreen = () => {
   return (
     <View style={globalStyles.screen}>
       <ScreenHeader title={greeting} disableBackButton />
-      <ScrollView contentContainerStyle={globalStyles.screen.content}>
+      <ScrollView contentContainerStyle={[globalStyles.screen.content]}>
         {/* <CurrentConditions /> */}
         <Tonight />
 
-        <View style={{ gap: 10 }}>
-          <Text style={typography.ztNature.cardTitle}>{t("home.widgetsSection")}</Text>
+        <View style={{ gap: 10, marginTop: 20 }}>
+          <SectionHeader title={t("home.widgetsSection")} />
           <WidgetGrid preferences={enabledWidgetPreferences} />
         </View>
 

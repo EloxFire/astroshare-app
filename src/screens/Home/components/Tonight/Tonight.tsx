@@ -8,6 +8,7 @@ import { useLocation } from "../../../../context/LocationContext";
 import { getTonightPicks, type TonightPick } from "../../../../helpers/catalog/tonightPicks";
 import type { CatalogObjectCategory } from "../../../../types/catalog/CatalogObject";
 import TonightPickCard from "../../../Search/components/TonightPickCard/TonightPickCard";
+import SectionHeader from "../../../../components/layout/SectionHeader/SectionHeader";
 
 // Mêmes objets "bien placés ce soir" que l'écran Recherche (getTonightPicks), mais restreints au
 // ciel profond "grand public" (galaxie, nébuleuse, amas) : pas d'étoile isolée, moins parlant en un
@@ -44,9 +45,7 @@ export default function Tonight() {
 
   return (
     <View style={tonightStyles.container}>
-      <View style={tonightStyles.container.header}>
-        <Text style={typography.ztNature.cardTitle}>{t("home.tonightSection")}</Text>
-      </View>
+      <SectionHeader title={t("home.tonightSection")} />
 
       {tonightPicks === null ? (
         <ActivityIndicator size="large" color={app_colors.accent.main} style={tonightStyles.loader} />
