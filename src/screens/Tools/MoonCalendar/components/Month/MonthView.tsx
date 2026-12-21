@@ -10,6 +10,8 @@ import DayDetailModal from "./DayDetailModal";
 import MonthlyIlluminationChart from "./MonthlyIlluminationChart";
 import { monthViewStyles } from "./MonthView.styles";
 import { buildMonthGrid, dateKey, isSameDay, startOfMonth, addMonths } from "../../../../../helpers/date/monthGrid";
+import SuggestionCard from "../../../../../components/cards/SuggestionCard/SuggestionCard";
+import { Binoculars } from "lucide-react-native";
 
 // Couleurs de badge pour les 4 phases principales uniquement — les autres jours (croissant/
 // gibbeuse) gardent le fond blanc par défaut de DayCell, avec le % d'illumination en repli (voir
@@ -113,6 +115,13 @@ const MonthView = () => {
       {selectedDate && (
         <DayDetailModal date={selectedDate} observer={observer} onClose={() => setSelectedDate(null)} />
       )}
+
+      <SuggestionCard
+        icon={Binoculars}
+        title={"Pourquoi observer près de la Nouvelle Lune ?"}
+        description="Bla Bla Bla NL"
+        link={"/tools/resources/"}
+      />
     </View>
   );
 };

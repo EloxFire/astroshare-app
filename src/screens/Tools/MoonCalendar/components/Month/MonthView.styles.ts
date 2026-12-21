@@ -57,6 +57,7 @@ export const monthViewStyles = {
     display: "flex" as const,
     flexDirection: "column" as const,
     gap: 4,
+    marginBottom: 20,
   },
 
   weekRow: {
@@ -69,7 +70,7 @@ export const monthViewStyles = {
   // soit la largeur d'écran, vu que la largeur dépend de `flex: 1` sur 7 colonnes.
   dayCell: {
     flex: 1,
-    aspectRatio: 0.75,
+    aspectRatio: 0.85,
     borderRadius: radius.mediumCard,
     backgroundColor: app_colors.white,
     borderWidth: 1,
@@ -84,14 +85,14 @@ export const monthViewStyles = {
 
     dayNumber: {
       color: app_colors.primary.main,
-      fontFamily: "DMMonoMedium",
-      fontSize: 10,
+      fontFamily: "ZTNatureBold",
+      fontSize: 12,
     },
 
     badge: {
       color: app_colors.primary.medium,
       fontFamily: "DMMonoMedium",
-      fontSize: 7.5,
+      fontSize: 10,
       textTransform: "uppercase" as const,
     },
   },
